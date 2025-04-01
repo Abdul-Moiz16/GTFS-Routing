@@ -9,7 +9,7 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>23</maven.compiler.release>
-    <exec.mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.RoutingEngine</exec.mainClass>
+    <exec.mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine</exec.mainClass>
   </properties>
   <dependencyManagement>
     <dependencies>

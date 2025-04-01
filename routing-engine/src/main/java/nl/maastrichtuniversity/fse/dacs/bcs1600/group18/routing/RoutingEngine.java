@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing;
 
 import java.io.EOFException;
 import java.io.IOException;
