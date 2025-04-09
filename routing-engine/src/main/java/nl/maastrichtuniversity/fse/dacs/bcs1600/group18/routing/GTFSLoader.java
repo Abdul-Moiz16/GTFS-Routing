@@ -41,8 +41,7 @@ public class GTFSLoader {
 
             try (InputStream stream = zipFile.getInputStream(routesEntry);
                 BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
-
-                    String header = reader.readLine(); // skip header
+                    
                     String line;
                     int count = 0;
                  System.err.println("\n Reading routes.txt:\n ");
@@ -52,14 +51,37 @@ public class GTFSLoader {
                          if (parts.length >= 5) {
                                  Route route = new Route(parts[0], parts[1], parts[2], parts[3], parts[5]);
                                   System.err.println(route);
-                         }
+                        }
                          count++;
                   }
             }
+
+            ZipEntry tripsEntry = zipFile.getEntry("trips.txt");
+            if (tripsEntry == null)
+                throw new IOException("\n Missing required file: trips.txt \n ");
+
+            try (InputStream stream = zipFile.getInputStream(tripsEntry);
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
+
+    
+                    String line;
+                    int count = 0;
+
+                     System.err.println("\n Reading trips.txt: \n ");
+
+                 while ((line = reader.readLine()) != null && count < 5) {
+                      String[] parts = line.split(",", -1);
+                          if (parts.length >= 4) {
+                          Trip trip = new Trip(parts[0], parts[1], parts[2], parts[3]);
+                            System.err.println(trip);
+                          }
+                         count++;
+
+                    }
+                }
         } catch (IOException e) {
 
             throw new IOException("Failed to load GTFS file: " + e.getMessage());
         }
-
     }
 }
