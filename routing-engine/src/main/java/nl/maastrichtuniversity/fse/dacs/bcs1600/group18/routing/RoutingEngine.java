@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.util.Map;
+
 import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
@@ -32,11 +33,29 @@ public class RoutingEngine {
             }
             if (json instanceof Map<?, ?>) {
                 Map<?, ?> request = (Map<?, ?>) json;
+                // ping
                 if (request.containsKey("ping")) {
                     sendOk(Map.of("pong", request.get("ping")));
                     continue;
                 }
-                // ... process other requests here
+                // load
+                if (request.containsKey("load")) {
+
+                    Object file = request.get("load");
+
+                    if (file instanceof String filename) {
+                        try {
+                            GTFSLoader.load(filename);
+                            sendOk("loaded");
+                            
+                        } catch (Exception e) {
+                            sendError(e.getMessage());
+                            break;
+                        }
+                        continue;
+                    }
+                }
+
             }
             sendError("Bad request");
         }
