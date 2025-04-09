@@ -41,7 +41,7 @@ public class GTFSLoader {
 
             try (InputStream stream = zipFile.getInputStream(routesEntry);
                 BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
-                    
+
                     String line;
                     int count = 0;
                  System.err.println("\n Reading routes.txt:\n ");
@@ -77,6 +77,35 @@ public class GTFSLoader {
                           }
                          count++;
 
+                    }
+                }
+
+                ZipEntry stopTimesEntry = zipFile.getEntry("stop_times.txt");
+                    if (stopTimesEntry == null)
+                          throw new IOException("Missing required file: stop_times.txt");
+
+                try (InputStream stream = zipFile.getInputStream(stopTimesEntry);
+                         BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
+
+                         String headerLine = reader.readLine();
+                         System.err.println(headerLine);
+
+                         String line;
+                         int count = 0;
+                         System.err.println("\n Reading stop_times.txt: \n ");
+                          while ((line = reader.readLine()) != null && count < 5) {
+                          String[] parts = line.split(",", -1);
+                        if (parts.length >= 5) {
+                          StopTime stopTime = new StopTime(
+                                  parts[0],         // trip_id
+                                  parts[1],         // arrival_time
+                                  parts[2],         // departure_time
+                                  parts[3],         // stop_id
+                                Integer.parseInt(parts[4]) // stop_sequence
+                                   );
+                                System.err.println(stopTime);
+                         count++;
+                        }
                     }
                 }
         } catch (IOException e) {
