@@ -15,6 +15,11 @@ public class Transfer {
 
     @Override
     public String toString() {
-        return "Transfer from " + fromStopId + " to " + toStopId + " (" + minTransferTime + "s)";
+        return "Transfer{" +
+               "fromStopId='" + fromStopId + '\'' +
+               ", toStopId='" + toStopId + '\'' +
+               ", transferType=" + transferType +
+               ", minTransferTime=" + minTransferTime +
+               '}';
     }
 }

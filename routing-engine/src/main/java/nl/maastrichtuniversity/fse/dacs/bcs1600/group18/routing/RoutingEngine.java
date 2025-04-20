@@ -47,7 +47,10 @@ public class RoutingEngine {
 
                     if (file instanceof String filename) {
                         try {
-                            GTFSLoader.load(filename);
+                            
+                            GTFSLoader loader = new GTFSLoader();
+                            loader.load(filename);
+
                             sendOk("loaded");
                             
                         } catch (Exception e) {

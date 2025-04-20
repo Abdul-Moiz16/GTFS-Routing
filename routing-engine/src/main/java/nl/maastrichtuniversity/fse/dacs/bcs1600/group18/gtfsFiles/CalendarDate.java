@@ -3,7 +3,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 public class CalendarDate {
     public final String serviceId;
     public final String date;
-    public final int exceptionType; // 1 = added, 2 = removed
+    public final int exceptionType;
 
     public CalendarDate(String serviceId, String date, int exceptionType) {
         this.serviceId = serviceId;
@@ -13,6 +13,10 @@ public class CalendarDate {
 
     @Override
     public String toString() {
-        return serviceId + " => " + (exceptionType == 1 ? "Added" : "Removed") + " on " + date;
+        return "CalendarDate{" +
+                "serviceId='" + serviceId + '\'' +
+                ", date='" + date + '\'' +
+                ", exceptionType=" + exceptionType +
+                '}';
     }
 }
