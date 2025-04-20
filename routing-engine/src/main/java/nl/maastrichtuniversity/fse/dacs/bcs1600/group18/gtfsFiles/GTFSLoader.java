@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 import java.io.BufferedReader;
 import java.io.IOException;

@@ -10,6 +10,8 @@ import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles.GTFSLoader;
+
 public class RoutingEngine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));

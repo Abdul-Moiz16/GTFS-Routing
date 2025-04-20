@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class StopTime {
     public final String tripId;
