@@ -47,11 +47,11 @@ public class GTFSLoader {
             loadFeedInfo(zipFile);
             loadRoutes(zipFile);
             loadShapes(zipFile);
-            loadStopTimes(zipFile);
             loadStops(zipFile);
             loadTransfers(zipFile);
             loadTranslations(zipFile);
             loadTrips(zipFile);
+            loadStopTimes(zipFile);
 
             System.err.println(" GTFS file loaded successfully.");
         } catch (IOException e) {

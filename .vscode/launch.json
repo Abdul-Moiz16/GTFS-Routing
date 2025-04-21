@@ -16,7 +16,7 @@
             "request": "launch",
             "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine",
             "projectName": "routing",
-            "vmArgs": "-Xms512m -Xmx2048m"
+            "vmArgs": "-Xms2048m -Xmx8192m -XX:+UseG1GC"
         }
     ]
 }
