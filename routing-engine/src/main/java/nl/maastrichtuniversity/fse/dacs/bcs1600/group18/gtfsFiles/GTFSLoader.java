@@ -71,11 +71,11 @@ public class GTFSLoader {
             System.err.println("Reading " + name + ":");
             String line;
             int count = 0;
-            while ((line = reader.readLine()) != null && count < 2) {
-                System.err.println("  " + line);
-                count++;
-            }
-            System.err.println();
+           // while ((line = reader.readLine()) != null && count < 2) {
+           //     System.err.println("  " + line);
+           //     count++;
+           // }
+           // System.err.println();
         }
     }
     private void loadAgencies(ZipFile zipFile) throws IOException {
