@@ -10,6 +10,8 @@ import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles.GTFSLoader;
+
 public class RoutingEngine {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
@@ -45,11 +47,14 @@ public class RoutingEngine {
 
                     if (file instanceof String filename) {
                         try {
-                            GTFSLoader.load(filename);
+                            
+                            GTFSLoader loader = new GTFSLoader();
+                            loader.load(filename);
+
                             sendOk("loaded");
                             
                         } catch (Exception e) {
-                            sendError(e.getMessage());
+                            sendError("File not found");
                             break;
                         }
                         continue;
