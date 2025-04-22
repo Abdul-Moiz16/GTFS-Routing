@@ -27,7 +27,8 @@ public class GTFSLoader {
 
     public void load(String zipFilename) throws IOException {
 
-        try (ZipFile zipFile = new ZipFile(zipFilename)) {
+        ZipFile zipFile = new ZipFile(zipFilename);
+
             String[] filesToLoad = {
                 "agency.txt", "calendar.txt", "calendar_dates.txt", "emissions.txt",
                 "fare_attributes.txt", "fare_rules.txt", "feed_info.txt", "routes.txt",
@@ -54,9 +55,6 @@ public class GTFSLoader {
             loadStopTimes(zipFile);
 
             System.err.println(" GTFS file loaded successfully.");
-        } catch (IOException e) {
-            System.err.println(" Error reading GTFS zip: " + e.getMessage());
-        }
         
     }
     private void readSample(ZipFile zipFile, String name) throws IOException {

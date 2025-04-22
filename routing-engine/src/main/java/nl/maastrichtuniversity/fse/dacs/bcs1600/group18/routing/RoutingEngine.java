@@ -54,7 +54,7 @@ public class RoutingEngine {
                             sendOk("loaded");
                             
                         } catch (Exception e) {
-                            sendError(e.getMessage());
+                            sendError("File not found");
                             break;
                         }
                         continue;
