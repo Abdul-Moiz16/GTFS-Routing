@@ -1,25 +1,25 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class Stop {
-    public final String stopId;
-    public final String stopCode;
-    public final String stopName;
-    public final String stopDesc;
-    public final double stopLat;
-    public final double stopLon;
-    public final String zoneId;
-    public final String stopUrl;
-    public final int locationType;
-    public final String parentStation;
-    public final int wheelchairBoarding;
-    public final String platformCode;
-    public final String vehicleType;
-    public final double radius;
+    private final String stopId;
+    private final String stopCode;
+    private final String stopName;
+    private final String stopDesc;
+    private final double stopLat;
+    private final double stopLon;
+    private final String zoneId;
+    private final String stopUrl;
+    private final int locationType;
+    private final String parentStation;
+    private final int wheelchairBoarding;
+    private final int platformCode;
+    private final String vehicleType;
+    private final double radius;
 
     public Stop(String stopId, String stopCode, String stopName, String stopDesc,
                 double stopLat, double stopLon, String zoneId, String stopUrl,
                 int locationType, String parentStation, int wheelchairBoarding,
-                String platformCode, String vehicleType, double radius) {
+                int platformCode, String vehicleType, double radius) {
         this.stopId = stopId;
         this.stopCode = stopCode;
         this.stopName = stopName;
@@ -34,6 +34,48 @@ public class Stop {
         this.platformCode = platformCode;
         this.vehicleType = vehicleType;
         this.radius = radius;
+    }
+    public String getStopId() {
+        return stopId;
+    }
+    public String getStopCode() {
+        return stopCode;
+    }
+    public String getStopName() {
+        return stopName;
+    }
+    public String getStopDesc() {
+        return stopDesc;
+    }
+    public double getStopLat() {
+        return stopLat;
+    }
+    public double getStopLon() {
+        return stopLon;
+    }
+    public String getZoneId() {
+        return zoneId;
+    }
+    public String getStopUrl() {
+        return stopUrl;
+    }
+    public int getLocationType() {
+        return locationType;
+    }
+    public String getParentStation() {
+        return parentStation;
+    }
+    public int getWheelchairBoarding() {
+        return wheelchairBoarding;
+    }
+    public int getPlatformCode() {
+        return platformCode;
+    }
+    public String getVehicleType() {
+        return vehicleType;
+    }
+    public double getRadius() {
+        return radius;
     }
 
     @Override

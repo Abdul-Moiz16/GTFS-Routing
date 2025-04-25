@@ -1,11 +1,11 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class ShapePoint {
-    public final String shapeId;
-    public final double latitude;
-    public final double longitude;
-    public final int sequence;
-    public final double distanceTraveled;
+    private final String shapeId;
+    private final double latitude;
+    private final double longitude;
+    private final int sequence;
+    private final double distanceTraveled;
 
     public ShapePoint(String shapeId, double latitude, double longitude, int sequence, double distanceTraveled) {
         this.shapeId = shapeId;
@@ -13,6 +13,21 @@ public class ShapePoint {
         this.longitude = longitude;
         this.sequence = sequence;
         this.distanceTraveled = distanceTraveled;
+    }
+    public String getShapeId() {
+        return shapeId;
+    }
+    public double getLatitude() {
+        return latitude;
+    }
+    public double getLongitude() {
+        return longitude;
+    }
+    public int getSequence() {
+        return sequence;
+    }
+    public double getDistanceTraveled() {
+        return distanceTraveled;
     }
 
     @Override

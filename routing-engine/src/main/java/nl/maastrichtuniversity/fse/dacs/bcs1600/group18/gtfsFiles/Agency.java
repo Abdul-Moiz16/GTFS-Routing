@@ -1,13 +1,13 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class Agency {
-    public final String agencyId;
-    public final String name;
-    public final String url;
-    public final String timezone;
-    public final String agencyLang;
-    public final String agencyPhone;
-    public final String agencyFareUrl;
+    private final String agencyId;
+    private final String name;
+    private final String url;
+    private final String timezone;
+    private final String agencyLang;
+    private final String agencyPhone;
+    private final String agencyFareUrl;
 
     public Agency(String id, String name, String url, String timezone, String lang, String phone, String fareUrl) {
         this.agencyId = id;
@@ -17,6 +17,27 @@ public class Agency {
         this.agencyLang = lang;
         this.agencyPhone = phone;
         this.agencyFareUrl = fareUrl;
+    }
+    public String getAgencyId() {
+        return agencyId;
+    }
+    public String getName() {
+        return name;
+    }
+    public String getUrl() {
+        return url;
+    }
+    public String getTimezone() {
+        return timezone;
+    }
+    public String getAgencyLang() {
+        return agencyLang;
+    }
+    public String getAgencyPhone() {
+        return agencyPhone;
+    }
+    public String getAgencyFareUrl() {
+        return agencyFareUrl;
     }
 
     @Override

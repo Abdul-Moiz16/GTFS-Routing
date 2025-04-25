@@ -1,21 +1,41 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
+import java.sql.Date;
+
 public class FeedInfo {
-    public final String publisherName;
-    public final String publisherUrl;
-    public final String language;
-    public final String startDate;
-    public final String endDate;
-    public final String version;
+    private final String publisherName;
+    private final String publisherUrl;
+    private final String language;
+    private final Date startDate;
+    private final Date endDate;
+    private final String version;
 
     public FeedInfo(String publisherName, String publisherUrl, String language,
-                    String startDate, String endDate, String version) {
+                    Date startDate, Date endDate, String version) {
         this.publisherName = publisherName;
         this.publisherUrl = publisherUrl;
         this.language = language;
         this.startDate = startDate;
         this.endDate = endDate;
         this.version = version;
+    }
+    public String getPublisherName() {
+        return publisherName;
+    }
+    public String getPublisherUrl() {
+        return publisherUrl;
+    }
+    public String getLanguage() {
+        return language;
+    }
+    public Date getStartDate() {
+        return startDate;
+    }
+    public Date getEndDate() {
+        return endDate;
+    }
+    public String getVersion() {
+        return version;
     }
 
     @Override

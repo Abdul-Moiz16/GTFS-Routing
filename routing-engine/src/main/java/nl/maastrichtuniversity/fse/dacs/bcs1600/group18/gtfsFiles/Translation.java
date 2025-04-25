@@ -1,13 +1,13 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class Translation {
-    public final String tableName;
-    public final String fieldName;
-    public final String language;
-    public final String translation;
-    public final String recordId;
-    public final String recordSubId;
-    public final String fieldValue;
+    private final String tableName;
+    private final String fieldName;
+    private final String language;
+    private final String translation;
+    private final String recordId;
+    private final String recordSubId;
+    private final String fieldValue;
 
     public Translation(String tableName, String fieldName, String language, String translation,
                        String recordId, String recordSubId, String fieldValue) {
@@ -18,6 +18,27 @@ public class Translation {
         this.recordId = recordId;
         this.recordSubId = recordSubId;
         this.fieldValue = fieldValue;
+    }
+    public String getTableName() {
+        return tableName;
+    }
+    public String getFieldName() {
+        return fieldName;
+    }
+    public String getLanguage() {
+        return language;
+    }
+    public String getTranslation() {
+        return translation;
+    }
+    public String getRecordId() {
+        return recordId;
+    }
+    public String getRecordSubId() {
+        return recordSubId;
+    }
+    public String getFieldValue() {
+        return fieldValue;
     }
 
     @Override

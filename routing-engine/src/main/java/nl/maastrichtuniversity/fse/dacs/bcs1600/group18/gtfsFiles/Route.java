@@ -1,13 +1,13 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class Route {
-    public final String routeId;
-    public final String agencyId;
-    public final String routeShortName;
-    public final String routeLongName;
-    public final String routeDesc;
-    public final int routeType;
-    public final String routeUrl;
+    private final String routeId;
+    private final String agencyId;
+    private final String routeShortName;
+    private final String routeLongName;
+    private final String routeDesc;
+    private final int routeType;
+    private final String routeUrl;
 
     public Route(String routeId, String agencyId, String routeShortName, String routeLongName,
                  String routeDesc, int routeType, String routeUrl) {
@@ -18,6 +18,27 @@ public class Route {
         this.routeDesc = routeDesc;
         this.routeType = routeType;
         this.routeUrl = routeUrl;
+    }
+    public String getRouteId() {
+        return routeId;
+    }
+    public String getAgencyId() {
+        return agencyId;
+    }
+    public String getRouteShortName() {
+        return routeShortName;
+    }
+    public String getRouteLongName() {
+        return routeLongName;
+    }
+    public String getRouteDesc() {
+        return routeDesc;
+    }
+    public int getRouteType() {
+        return routeType;
+    }
+    public String getRouteUrl() {
+        return routeUrl;
     }
 
     @Override

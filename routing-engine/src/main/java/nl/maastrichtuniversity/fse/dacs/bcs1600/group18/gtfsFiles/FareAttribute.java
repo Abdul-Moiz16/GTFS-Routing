@@ -1,12 +1,12 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class FareAttribute {
-    public final String fareId;
-    public final double price;
-    public final String currencyType;
-    public final int paymentMethod;
-    public final Integer transfers; // Nullable
-    public final int transferDuration;
+    private final String fareId;
+    private final double price;
+    private final String currencyType;
+    private final int paymentMethod;
+    private final Integer transfers; // Nullable
+    private final int transferDuration;
 
     public FareAttribute(String fareId, double price, String currencyType,
                          int paymentMethod, Integer transfers, int transferDuration) {
@@ -16,6 +16,24 @@ public class FareAttribute {
         this.paymentMethod = paymentMethod;
         this.transfers = transfers;
         this.transferDuration = transferDuration;
+    }
+    public String getFareId() {
+        return fareId;
+    }
+    public double getPrice() {
+        return price;
+    }
+    public String getCurrencyType() {
+        return currencyType;
+    }
+    public int getPaymentMethod() {
+        return paymentMethod;
+    }
+    public Integer getTransfers() {
+        return transfers;
+    }
+    public int getTransferDuration() {
+        return transferDuration;
     }
 
     @Override

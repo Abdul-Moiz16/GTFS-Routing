@@ -1,11 +1,11 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class FareRule {
-    public final String fareId;
-    public final String routeId;
-    public final String originId;
-    public final String destinationId;
-    public final String containsId; // optional
+    private final String fareId;
+    private final String routeId;
+    private final String originId;
+    private final String destinationId;
+    private final String containsId; // optional
 
     public FareRule(String fareId, String routeId, String originId,
                     String destinationId, String containsId) {
@@ -14,6 +14,21 @@ public class FareRule {
         this.originId = originId;
         this.destinationId = destinationId;
         this.containsId = containsId;
+    }
+    public String getFareId() {
+        return fareId;
+    }
+    public String getRouteId() {
+        return routeId;
+    }
+    public String getOriginId() {
+        return originId;
+    }
+    public String getDestinationId() {
+        return destinationId;
+    }
+    public String getContainsId() {
+        return containsId;
     }
 
     @Override

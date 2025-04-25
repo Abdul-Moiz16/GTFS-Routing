@@ -4,10 +4,14 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.sql.Date;
+import java.sql.Time;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.utils.DateUtils;
 
 public class GTFSLoader {
     public List<Trip> trips = new ArrayList<>();
@@ -149,8 +153,19 @@ public class GTFSLoader {
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",", -1);
                 if (parts.length >= 3) {
+                    // Parse the date string into a CalendarDate object
+                    String serviceID= parts[0];
+                    String dateString = parts[1];
+                    String exceptionTypeString = parts[2];
+                    // Convert the date string to a CalendarDate object
+                    String year= dateString.substring(0, 4);
+                    String month= dateString.substring(4, 6);
+                    String day= dateString.substring(6, 8);
+
+                    Date dateObj = Date.valueOf(year + "-" + month + "-" + day);
+                    int exceptionType = Integer.parseInt(exceptionTypeString);
                     CalendarDate date = new CalendarDate(
-                        parts[0], parts[1], Integer.parseInt(parts[2])
+                        serviceID, dateObj, exceptionType
                     );
                     calendarDates.add(date);
                     //System.err.println("CalendarDate loaded: " + date);
@@ -257,9 +272,21 @@ public class GTFSLoader {
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",", -1);
                 if (parts.length >= 6) {
+                    // Parse the date string into a FeedInfo object
+                    String publisherName = parts[0];
+                    String publisherUrl = parts[1];
+                    String language = parts[2];
+                    // Convert the date string to a Date object
+                    String startDateString = parts[3];
+                    String endDateString = parts[4];
+
+                    Date startDate = DateUtils.formatDate(startDateString);
+                    Date endDate = DateUtils.formatDate(endDateString);
+
+                    String version = parts[5];
                     FeedInfo info = new FeedInfo(
-                        parts[0], parts[1], parts[2], parts[3],
-                        parts[4], parts[5]
+                        publisherName, publisherUrl, language, startDate,
+                        endDate, version
                     );
                     feedInfos.add(info);
                     //System.err.println("FeedInfo loaded: " + info);
@@ -345,8 +372,8 @@ public class GTFSLoader {
                 if (parts.length >= 10) {
                     try {
                         String tripId = parts[0];
-                        String arrivalTime = parts[1];
-                        String departureTime = parts[2];
+                        Time arrivalTime = DateUtils.formatTime(parts[1]);
+                        Time departureTime = DateUtils.formatTime(parts[2]);
                         String stopId = parts[3];
                         int stopSequence = safeParseInt(parts[4]);
                         String stopHeadsign = parts[5];
@@ -354,6 +381,7 @@ public class GTFSLoader {
                         int dropOffType = safeParseInt(parts[7]);
                         double shapeDistTraveled = safeParseDouble(parts[8]);
                         int timepoint = safeParseInt(parts[9]);
+                        
     
                         StopTime stopTime = new StopTime(
                             tripId, arrivalTime, departureTime, stopId,
@@ -398,7 +426,7 @@ public class GTFSLoader {
                         int locationType = safeParseInt(parts[8]);
                         String parentStation = parts[9];
                         int wheelchairBoarding = safeParseInt(parts[10]);
-                        String platformCode = parts[11];
+                        int platformCode = Integer.parseInt(parts[11]);
                         String vehicleType = parts[12];
                         double radius = safeParseDouble(parts[13]);
     

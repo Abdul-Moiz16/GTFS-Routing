@@ -1,12 +1,12 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class Emission {
-    public final String routeId;
-    public final String agencyId;
-    public final String routeShortName;
-    public final String type;
-    public final double avgCO2PerVehiclePerKm;
-    public final double avgPassengerCount;
+    private final String routeId;
+    private final String agencyId;
+    private final String routeShortName;
+    private final String type;
+    private final double avgCO2PerVehiclePerKm;
+    private final double avgPassengerCount;
 
     public Emission(String routeId, String agencyId, String routeShortName, String type,
                     double avgCO2PerVehiclePerKm, double avgPassengerCount) {
@@ -17,6 +17,25 @@ public class Emission {
         this.avgCO2PerVehiclePerKm = avgCO2PerVehiclePerKm;
         this.avgPassengerCount = avgPassengerCount;
     }
+    public String getRouteId() {
+        return routeId;
+    }
+    public String getAgencyId() {
+        return agencyId;
+    }
+    public String getRouteShortName() {
+        return routeShortName;
+    }
+    public String getType() {
+        return type;
+    }
+    public double getAvgCO2PerVehiclePerKm() {
+        return avgCO2PerVehiclePerKm;
+    }
+    public double getAvgPassengerCount() {
+        return avgPassengerCount;
+    }
+    
 
     @Override
     public String toString() {

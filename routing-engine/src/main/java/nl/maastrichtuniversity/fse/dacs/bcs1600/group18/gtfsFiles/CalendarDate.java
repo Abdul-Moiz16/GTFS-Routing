@@ -1,14 +1,25 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
-public class CalendarDate {
-    public final String serviceId;
-    public final String date;
-    public final int exceptionType;
+import java.sql.Date;
 
-    public CalendarDate(String serviceId, String date, int exceptionType) {
+public class CalendarDate {
+    private final String serviceId;
+    private final Date date;
+    private final int exceptionType;
+
+    public CalendarDate(String serviceId, Date date, int exceptionType) {
         this.serviceId = serviceId;
         this.date = date;
         this.exceptionType = exceptionType;
+    }
+    public String getServiceId() {
+        return serviceId;
+    }
+    public Date getDate() {
+        return date;
+    }
+    public int getExceptionType() {
+        return exceptionType;
     }
 
     @Override

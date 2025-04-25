@@ -1,10 +1,10 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles;
 
 public class ServiceCalendar {
-    public final String serviceId;
-    public final int monday, tuesday, wednesday, thursday, friday, saturday, sunday;
-    public final String startDate;
-    public final String endDate;
+    private final String serviceId;
+    private final int monday, tuesday, wednesday, thursday, friday, saturday, sunday;
+    private final String startDate;
+    private final String endDate;
 
     public ServiceCalendar(String serviceId, int monday, int tuesday, int wednesday,
                            int thursday, int friday, int saturday, int sunday,
