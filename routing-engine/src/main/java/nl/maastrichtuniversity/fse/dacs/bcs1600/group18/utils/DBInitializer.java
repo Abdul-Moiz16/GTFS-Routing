@@ -1,10 +1,12 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.utils;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
+import io.github.cdimascio.dotenv.Dotenv;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles.Agency;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles.Calendar;
@@ -23,9 +25,22 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.gtfsFiles.Trip;
 
 // DB connection setup
 public class DBInitializer {
-    private static final String JDBC_URL = "jdbc:mysql://localhost:3306/gtfs";
-    private static final String USER     = "username";
-    private static final String PASSWORD = "password";
+    Dotenv dotenv=Dotenv.configure().filename("config.env").load();
+    
+    private static final String JDBC_URL = "jdbc:mysql://localhost:3306/routing_engine";
+    private static final String USER     = "routingengine";
+    private static final String PASSWORD = "Secur3passWord";
+
+    public static void main(String[] args) {
+        try{
+            DBInitializer db=new DBInitializer();
+            db.connect();    
+            db.initializeDatabase(null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        }catch (SQLException ex) {
+            System.out.println(ex.getMessage());
+        };
+
+    }
 
     public static Connection connect() throws SQLException {
         return DriverManager.getConnection(JDBC_URL, USER, PASSWORD);

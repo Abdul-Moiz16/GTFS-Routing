@@ -20,7 +20,7 @@ public class GTFSLoader {
     public List<Route> routes = new ArrayList<>();
     public List<Transfer> transfers = new ArrayList<>();
     public List<CalendarDate> calendarDates = new ArrayList<>();
-    public List<ServiceCalendar> calendars = new ArrayList<>();
+    public List<Calendar> calendars = new ArrayList<>();
     public List<Agency> agencies = new ArrayList<>();
     public List<ShapePoint> shapes = new ArrayList<>();
     public List<FeedInfo> feedInfos = new ArrayList<>();
@@ -120,7 +120,7 @@ public class GTFSLoader {
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",", -1);
                 if (parts.length >= 10) {
-                    ServiceCalendar calendar = new ServiceCalendar(
+                    Calendar calendar = new Calendar(
                         parts[0],
                         Integer.parseInt(parts[1]),
                         Integer.parseInt(parts[2]),
@@ -129,8 +129,8 @@ public class GTFSLoader {
                         Integer.parseInt(parts[5]),
                         Integer.parseInt(parts[6]),
                         Integer.parseInt(parts[7]),
-                        parts[8],
-                        parts[9]
+                        DateUtils.formatDate(parts[8]),
+                        DateUtils.formatDate(parts[9])
                     );
                     calendars.add(calendar);
                     //System.err.println("Calendar loaded: " + calendar);
@@ -168,7 +168,7 @@ public class GTFSLoader {
                         serviceID, dateObj, exceptionType
                     );
                     calendarDates.add(date);
-                    //System.err.println("CalendarDate loaded: " + date);
+                    System.err.println("CalendarDate loaded: " + date);
                 }
             }
         }
@@ -426,7 +426,7 @@ public class GTFSLoader {
                         int locationType = safeParseInt(parts[8]);
                         String parentStation = parts[9];
                         int wheelchairBoarding = safeParseInt(parts[10]);
-                        int platformCode = Integer.parseInt(parts[11]);
+                        int platformCode = safeParseInt(parts[11]);
                         String vehicleType = parts[12];
                         double radius = safeParseDouble(parts[13]);
     
