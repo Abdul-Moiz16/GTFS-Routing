@@ -1,19 +1,33 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.core.AppContext;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GtfsService;
 
 public final class RoutingEngine {
 
     public static void main(String[] args) {
-
-        try (var ctx = AppContext.open()) {      //  <— NO threads!
-            System.out.println("GTFS schema up – backend starting");
-
-            // TODO: service.loadGtfs(zipPath), route(), etc.
-            // ctx.dataSource() is available here
+        if (args.length < 1) {
+            System.err.println("Usage: java RoutingEngine <path-to-gtfs-zip>");
+            return;
         }
 
-        // when we leave the try-block: tables are dropped; file / MySQL clean
+        String zipPath = args[0];
+
+        try (var ctx = AppContext.open()) {
+            System.out.println("GTFS schema up – backend starting");
+
+            // Initialize the GTFS service
+            GtfsService service = new GtfsService(ctx.dataSource());
+
+            // Load GTFS data
+            service.loadGtfsData(zipPath);
+
+            System.out.println("GTFS data loaded successfully.");
+        } catch (Exception e) {
+            System.err.println("Error during GTFS loading: " + e.getMessage());
+            e.printStackTrace();
+        }
+
         System.out.println("Backend stopped – GTFS schema dropped");
     }
 }
