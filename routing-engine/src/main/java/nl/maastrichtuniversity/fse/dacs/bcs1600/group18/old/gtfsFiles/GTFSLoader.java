@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.utils.DateUtils;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.utilss.DateUtils;
 
 public class GTFSLoader {
     public List<Trip> trips = new ArrayList<>();
