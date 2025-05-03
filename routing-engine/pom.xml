@@ -9,7 +9,7 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
-    <exec.mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine</exec.mainClass>
+    <exec.mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.RoutingEngine</exec.mainClass>
   </properties>
   <dependencyManagement>
     <dependencies>
@@ -43,9 +43,20 @@
       <artifactId>sqlite-jdbc</artifactId>
       <version>3.49.1.0</version>
     </dependency>
+    <dependency>
+      <groupId>io.github.cdimascio</groupId>
+      <artifactId>dotenv-java</artifactId>
+      <version>3.2.0</version>
+  </dependency>
+  
 
   </dependencies>
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+    </resources> 
     <plugins>
       <plugin>
         <artifactId>maven-surefire-plugin</artifactId>

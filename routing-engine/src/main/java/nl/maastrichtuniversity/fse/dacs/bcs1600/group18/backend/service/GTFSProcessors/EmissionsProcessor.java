@@ -9,15 +9,18 @@ import java.sql.SQLException;
 public class EmissionsProcessor implements GtfsFileProcessor {
     @Override
     public void process(Connection conn, BufferedReader reader) throws SQLException {
-        String sql = "INSERT INTO emissions (route_id, avg_co2_per_vehicle_per_km, avg_passenger_count) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO emissions (route_id, agency_id, route_short_name, type, avg_co2_per_vehicle_per_km, avg_passenger_count) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             reader.readLine(); // Skip header
             String line;
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",", -1);
                 stmt.setString(1, parts[0]); // route_id
-                stmt.setDouble(2, Double.parseDouble(parts[1])); // avg_co2_per_vehicle_per_km
-                stmt.setDouble(3, Double.parseDouble(parts[2])); // avg_passenger_count
+                stmt.setString(2, parts[1]); // agency_id
+                stmt.setString(3, parts[2]); // route_short_name
+                stmt.setString(4, parts[3]); // type
+                stmt.setDouble(5, Double.parseDouble(parts[4])); // avg_co2_per_vehicle_per_km
+                stmt.setDouble(6, Double.parseDouble(parts[5])); // avg_passenger_count
                 stmt.addBatch();
             }
             stmt.executeBatch();

@@ -1,15 +1,4 @@
-/* =======================================================================
-   GTFS FULL SCHEMA  –  MySQL 8 / MariaDB 10.4 / SQLite 3.33  (May 2025)
-   -----------------------------------------------------------------------
-   • All core, conditionally-required, optional & custom (emissions) files
-   • Foreign-key checks are disabled only while we rebuild everything
-   • Views at the bottom help during development & analytics
-   =======================================================================*/
-
---SET foreign_key_checks = 0;   -- avoid “cannot drop … referenced” errors
-
-/* ---------- 1. CORE GTFS TABLES -------------------------------------- */
-
+SET foreign_key_checks = 0;   
 DROP TABLE IF EXISTS agency;
 CREATE TABLE agency (
     agency_id       VARCHAR(64)  PRIMARY KEY,
@@ -70,7 +59,7 @@ DROP TABLE IF EXISTS calendar_dates;
 CREATE TABLE calendar_dates (
     service_id     VARCHAR(64) NOT NULL,
     date           DATE        NOT NULL,
-    exception_type INTEGER     NOT NULL,  -- 1 = added, 2 = removed
+    exception_type INTEGER     NOT NULL,
     PRIMARY KEY (service_id, date),
     FOREIGN KEY (service_id) REFERENCES calendar(service_id)
 );
@@ -114,7 +103,6 @@ CREATE INDEX idx_stoptimes_stop    ON stop_times (stop_id);
 CREATE INDEX idx_stoptimes_depart  ON stop_times (stop_id, departure_time);
 CREATE INDEX idx_stoptimes_tripseq ON stop_times (trip_id, stop_sequence);
 
-/* ---------- 2. FREQUENCY-BASED SERVICE (conditionally required) ------ */
 
 DROP TABLE IF EXISTS frequencies;
 CREATE TABLE frequencies (
@@ -129,9 +117,7 @@ CREATE TABLE frequencies (
 );
 CREATE INDEX idx_freq_trip ON frequencies (trip_id);
 
-/* ---------- 3. FARES (v1 + v2) -------------------------------------- */
 
--- v1
 DROP TABLE IF EXISTS fare_attributes;
 CREATE TABLE fare_attributes (
     fare_id           VARCHAR(64) PRIMARY KEY,
@@ -158,12 +144,11 @@ CREATE TABLE fare_rules (
 );
 CREATE INDEX idx_farerules_route ON fare_rules (route_id);
 
--- v2 (media, rider categories, products, rules)
 DROP TABLE IF EXISTS fare_media;
 CREATE TABLE fare_media (
     fare_media_id   VARCHAR(64) PRIMARY KEY,
     fare_media_name VARCHAR(255),
-    fare_media_type INTEGER          -- 0=unknown, 1=paper, 2=card …
+    fare_media_type INTEGER
 );
 
 DROP TABLE IF EXISTS rider_categories;
@@ -240,7 +225,6 @@ CREATE TABLE timeframes (
 );
 CREATE INDEX idx_timeframes_group ON timeframes (timeframe_group_id);
 
-/* ---------- 4. SUPPORT / OPTIONAL FILES ----------------------------- */
 
 DROP TABLE IF EXISTS shapes;
 CREATE TABLE shapes (
@@ -303,7 +287,6 @@ CREATE TABLE feed_info (
     feed_contact_url     VARCHAR(255)
 );
 
-/* --- translations: fixed version (no COALESCE in PK, MySQL-safe) ---- */
 DROP TABLE IF EXISTS translations;
 CREATE TABLE translations (
     table_name     VARCHAR(32)  NOT NULL,
@@ -320,7 +303,6 @@ CREATE TABLE translations (
 );
 CREATE INDEX idx_trans_lang ON translations (language);
 
-/* --- attributions ---------------------------------------------------- */
 DROP TABLE IF EXISTS attributions;
 CREATE TABLE attributions (
     attribution_id    VARCHAR(64) PRIMARY KEY,
@@ -342,22 +324,21 @@ CREATE INDEX idx_attr_agency ON attributions (agency_id);
 CREATE INDEX idx_attr_route  ON attributions (route_id);
 CREATE INDEX idx_attr_trip   ON attributions (trip_id);
 
-/* ---------- 5. CUSTOM EXTENSION: emissions.txt ----------------------- */
 
 DROP TABLE IF EXISTS emissions;
 CREATE TABLE emissions (
     route_id                    VARCHAR(64) PRIMARY KEY,
-    avg_co2_per_vehicle_per_km  REAL NOT NULL,   -- grams per vehicle-km
-    avg_passenger_count         REAL NOT NULL,   -- persons per vehicle
-    FOREIGN KEY (route_id) REFERENCES routes(route_id)
+    agency_id                    VARCHAR(64),
+    route_short_name                    VARCHAR(64),
+    type                    VARCHAR(64),
+    avg_co2_per_vehicle_per_km  REAL NOT NULL,   
+    avg_passenger_count         REAL NOT NULL,   
+    FOREIGN KEY (route_id) REFERENCES routes(route_id),
+    FOREIGN KEY (agency_id) REFERENCES agency(agency_id)
 );
 CREATE INDEX idx_emis_vals ON emissions (avg_co2_per_vehicle_per_km,
                                          avg_passenger_count);
 
-/* =====================================================================
-   VIEWS (helpful for dev / analytics)                                  */
-
-/* V1 – route list with agency meta */
 CREATE OR REPLACE VIEW v_routes_with_agency AS
 SELECT
     r.route_id,
@@ -372,7 +353,6 @@ SELECT
 FROM routes r
 LEFT JOIN agency a USING (agency_id);
 
-/* V2 – one row per (stop, route) combination */
 CREATE OR REPLACE VIEW v_stop_routes AS
 SELECT DISTINCT
        st.stop_id,
@@ -381,7 +361,6 @@ FROM stop_times st
 JOIN trips  t USING (trip_id)
 JOIN routes r USING (route_id);
 
-/* V3 – connection-scan edge list (MySQL + SQLite compliant) */
 CREATE OR REPLACE VIEW v_connections AS
 SELECT *
 FROM (
@@ -401,9 +380,8 @@ FROM (
 ) AS c
 WHERE c.to_stop_id IS NOT NULL;
 
-/* V4 – calendar expanded to actual service dates (SQLite dialect) */
 CREATE OR REPLACE VIEW v_calendar_all_dates AS
-WITH RECURSIVE dte(
+WITH RECURSIVE dte (
      service_id, service_date, end_date,
      monday,tuesday,wednesday,thursday,friday,saturday,sunday
 ) AS (
@@ -412,7 +390,7 @@ WITH RECURSIVE dte(
      FROM calendar
      UNION ALL
      SELECT service_id,
-            date(service_date,'+1 day'),
+            DATE_ADD(service_date, INTERVAL 1 DAY),
             end_date,
             monday,tuesday,wednesday,thursday,friday,saturday,sunday
      FROM dte
@@ -422,21 +400,26 @@ base_days AS (
      SELECT service_id, service_date
      FROM dte
      WHERE (
-         (strftime('%w',service_date)='0' AND sunday    =1) OR
-         (strftime('%w',service_date)='1' AND monday    =1) OR
-         (strftime('%w',service_date)='2' AND tuesday   =1) OR
-         (strftime('%w',service_date)='3' AND wednesday =1) OR
-         (strftime('%w',service_date)='4' AND thursday  =1) OR
-         (strftime('%w',service_date)='5' AND friday    =1) OR
-         (strftime('%w',service_date)='6' AND saturday  =1)
+         (DAYOFWEEK(service_date) = 1 AND sunday    = 1) OR
+         (DAYOFWEEK(service_date) = 2 AND monday    = 1) OR
+         (DAYOFWEEK(service_date) = 3 AND tuesday   = 1) OR
+         (DAYOFWEEK(service_date) = 4 AND wednesday = 1) OR
+         (DAYOFWEEK(service_date) = 5 AND thursday  = 1) OR
+         (DAYOFWEEK(service_date) = 6 AND friday    = 1) OR
+         (DAYOFWEEK(service_date) = 7 AND saturday  = 1)
      )
 ),
 added   AS (SELECT service_id, date AS service_date FROM calendar_dates WHERE exception_type = 1),
 removed AS (SELECT service_id, date AS service_date FROM calendar_dates WHERE exception_type = 2)
-SELECT * FROM base_days
-UNION ALL SELECT * FROM added
-EXCEPT     SELECT * FROM removed;
-/* V5 – CO₂ per passenger-km for each route */
+
+SELECT *
+FROM (
+        SELECT * FROM base_days
+        UNION
+        SELECT * FROM added
+) AS combined
+WHERE (service_id, service_date) NOT IN (SELECT service_id, service_date FROM removed);
+
 CREATE OR REPLACE VIEW v_emissions_by_route AS
 SELECT
     r.route_id,
@@ -449,24 +432,18 @@ SELECT
 FROM routes r
 JOIN emissions e USING (route_id);
 
-/* =====================================================================
-   OPTIONAL – uncomment if you actually want spatial indexes in MySQL.
-   MySQL allows ONE geometry column per SPATIAL index, so we generate a
-   POINT column first. Comment out or delete if you don’t need it.       */
-
-
 ALTER TABLE stops
-  ADD COLUMN geom POINT NOT NULL
-    SRID 4326
-    GENERATED ALWAYS AS (ST_SRID(POINT(stop_lon, stop_lat), 4326)) STORED,
+  ADD COLUMN geom POINT NOT NULL,
   ADD SPATIAL INDEX spx_stops (geom);
 
+UPDATE stops
+SET geom = ST_GeomFromText(CONCAT('POINT(', stop_lon, ' ', stop_lat, ')'), 4326);
+
 ALTER TABLE shapes
-  ADD COLUMN geom POINT NOT NULL
-    SRID 4326
-    GENERATED ALWAYS AS (ST_SRID(POINT(shape_pt_lon, shape_pt_lat), 4326)) STORED,
+  ADD COLUMN geom POINT NOT NULL,
   ADD SPATIAL INDEX spx_shapes (geom);
 
+UPDATE shapes
+SET geom = ST_GeomFromText(CONCAT('POINT(', shape_pt_lon, ' ', shape_pt_lat, ')'), 4326);
 
-/* ===================================================================== */
---SET foreign_key_checks = 1;   -- back to normal safety mode
+SET foreign_key_checks = 1;

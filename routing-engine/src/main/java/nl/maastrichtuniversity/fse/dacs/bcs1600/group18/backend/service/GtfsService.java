@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
@@ -48,16 +49,24 @@ public class GtfsService {
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
         try (Connection conn = ds.getConnection()) {
             conn.setAutoCommit(false);
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute("SET foreign_key_checks = 0;");
+            }        
             try (ZipFile zipFile = new ZipFile(zipPath)) {
                 for (ZipEntry entry : zipFile.stream().toList()) {
                     if (!entry.isDirectory()) {
                         processFile(conn, zipFile, entry);
+                        System.out.println("Processed file: " + entry.getName());
                     }
                 }
                 conn.commit();
             } catch (Exception e) {
+                System.out.println(e.getMessage());
                 conn.rollback();
                 throw e;
+            }
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute("SET foreign_key_checks = 1;");
             }
         }
     }

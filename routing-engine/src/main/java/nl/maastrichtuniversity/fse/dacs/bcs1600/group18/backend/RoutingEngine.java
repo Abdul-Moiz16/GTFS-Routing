@@ -6,12 +6,12 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GtfsServ
 public final class RoutingEngine {
 
     public static void main(String[] args) {
-        if (args.length < 1) {
-            System.err.println("Usage: java RoutingEngine <path-to-gtfs-zip>");
-            return;
-        }
+        // if (args.length < 1) {
+        //     System.err.println("Usage: java RoutingEngine <path-to-gtfs-zip>");
+        //     return;
+        // }
 
-        String zipPath = args[0];
+        String zipPath = "/Users/paddu/Downloads/hsl.zip";
 
         try (var ctx = AppContext.open()) {
             System.out.println("GTFS schema up – backend starting");

@@ -7,11 +7,18 @@ import java.sql.SQLException;
 import org.sqlite.SQLiteDataSource;
 import com.mysql.cj.jdbc.MysqlDataSource;
 
+import io.github.cdimascio.dotenv.Dotenv;
+
 public final class DataSourceProvider {
+    private Dotenv dotenv;
 
     public static DataSource build() {
-        String driver = System.getenv().getOrDefault("DB_DRIVER", "sqlite").toLowerCase();
-
+        Dotenv dotenv = Dotenv.configure()
+        .directory("./routing-engine/")
+        .ignoreIfMalformed()
+        .ignoreIfMissing()
+        .load();
+        String driver= dotenv.get("DB_DRIVER", "sqlite").toLowerCase();
         return switch (driver) {
             case "mysql" -> mysql();
             case "sqlite" -> sqlite();

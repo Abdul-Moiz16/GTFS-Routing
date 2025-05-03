@@ -6,7 +6,7 @@
    • Views at the bottom help during development & analytics
    =======================================================================*/
 
-SET foreign_key_checks = 0;   -- avoid “cannot drop … referenced” errors
+--SET foreign_key_checks = 0;   -- avoid “cannot drop … referenced” errors
 
 /* ---------- 1. CORE GTFS TABLES -------------------------------------- */
 
@@ -347,6 +347,9 @@ CREATE INDEX idx_attr_trip   ON attributions (trip_id);
 DROP TABLE IF EXISTS emissions;
 CREATE TABLE emissions (
     route_id                    VARCHAR(64) PRIMARY KEY,
+    agency_id                   VARCHAR(64),
+    route_short_name            VARCHAR(64),
+    type                      VARCHAR(64),
     avg_co2_per_vehicle_per_km  REAL NOT NULL,   -- grams per vehicle-km
     avg_passenger_count         REAL NOT NULL,   -- persons per vehicle
     FOREIGN KEY (route_id) REFERENCES routes(route_id)
@@ -401,9 +404,9 @@ FROM (
 ) AS c
 WHERE c.to_stop_id IS NOT NULL;
 
-/* V4 – calendar expanded to actual service dates (MySQL dialect) */
+/* V4 – calendar expanded to actual service dates (SQLite dialect) */
 CREATE OR REPLACE VIEW v_calendar_all_dates AS
-WITH RECURSIVE dte (
+WITH RECURSIVE dte(
      service_id, service_date, end_date,
      monday,tuesday,wednesday,thursday,friday,saturday,sunday
 ) AS (
@@ -412,7 +415,7 @@ WITH RECURSIVE dte (
      FROM calendar
      UNION ALL
      SELECT service_id,
-            DATE_ADD(service_date, INTERVAL 1 DAY),
+            date(service_date,'+1 day'),
             end_date,
             monday,tuesday,wednesday,thursday,friday,saturday,sunday
      FROM dte
@@ -422,26 +425,20 @@ base_days AS (
      SELECT service_id, service_date
      FROM dte
      WHERE (
-         (DAYOFWEEK(service_date) = 1 AND sunday    = 1) OR
-         (DAYOFWEEK(service_date) = 2 AND monday    = 1) OR
-         (DAYOFWEEK(service_date) = 3 AND tuesday   = 1) OR
-         (DAYOFWEEK(service_date) = 4 AND wednesday = 1) OR
-         (DAYOFWEEK(service_date) = 5 AND thursday  = 1) OR
-         (DAYOFWEEK(service_date) = 6 AND friday    = 1) OR
-         (DAYOFWEEK(service_date) = 7 AND saturday  = 1)
+         (strftime('%w',service_date)='0' AND sunday    =1) OR
+         (strftime('%w',service_date)='1' AND monday    =1) OR
+         (strftime('%w',service_date)='2' AND tuesday   =1) OR
+         (strftime('%w',service_date)='3' AND wednesday =1) OR
+         (strftime('%w',service_date)='4' AND thursday  =1) OR
+         (strftime('%w',service_date)='5' AND friday    =1) OR
+         (strftime('%w',service_date)='6' AND saturday  =1)
      )
 ),
 added   AS (SELECT service_id, date AS service_date FROM calendar_dates WHERE exception_type = 1),
 removed AS (SELECT service_id, date AS service_date FROM calendar_dates WHERE exception_type = 2)
-
-SELECT *
-FROM (
-        SELECT * FROM base_days
-        UNION
-        SELECT * FROM added
-) AS combined
-WHERE (service_id, service_date) NOT IN (SELECT service_id, service_date FROM removed);
-
+SELECT * FROM base_days
+UNION ALL SELECT * FROM added
+EXCEPT     SELECT * FROM removed;
 /* V5 – CO₂ per passenger-km for each route */
 CREATE OR REPLACE VIEW v_emissions_by_route AS
 SELECT
@@ -475,4 +472,4 @@ ALTER TABLE shapes
 
 
 /* ===================================================================== */
-SET foreign_key_checks = 1;   -- back to normal safety mode
+--SET foreign_key_checks = 1;   -- back to normal safety mode
