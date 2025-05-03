@@ -1,0 +1,29 @@
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.core;
+
+import javax.sql.DataSource;
+
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.db.SchemaManager;
+
+public final class AppContext implements AutoCloseable {
+
+    private final DataSource ds;
+    private final SchemaManager schema;
+
+    private AppContext() {
+        this.ds     = DataSourceProvider.build();
+        this.schema = new SchemaManager(ds);
+    }
+
+    public static AppContext open() {          // <— factory
+        return new AppContext();
+    }
+
+    public DataSource dataSource() {           // expose for DAOs / Services
+        return ds;
+    }
+
+    @Override
+    public void close() {
+        schema.close();                        // drops tables & closes DS
+    }
+}
