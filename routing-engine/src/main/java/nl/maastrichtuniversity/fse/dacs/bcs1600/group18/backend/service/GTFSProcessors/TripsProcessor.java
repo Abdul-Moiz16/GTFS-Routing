@@ -9,7 +9,7 @@ import java.sql.SQLException;
 public class TripsProcessor implements GtfsFileProcessor {
     @Override
     public void process(Connection conn, BufferedReader reader) throws SQLException {
-        String sql = "INSERT INTO trips (trip_id, route_id, service_id, trip_headsign, trip_short_name, direction_id, block_id, shape_id, wheelchair_accessible, bikes_allowed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO trips (trip_id, route_id, service_id, trip_headsign, direction_id, shape_id, wheelchair_accessible, bikes_allowed, max_delay) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             reader.readLine(); // Skip header
             String line;
@@ -20,11 +20,10 @@ public class TripsProcessor implements GtfsFileProcessor {
                 stmt.setString(3, parts[2]);
                 stmt.setString(4, parts[3]);
                 stmt.setString(5, parts[4]);
-                stmt.setInt(6, Integer.parseInt(parts[5]));
+                stmt.setInt(6, Parser.safeParseInt(parts[5]));
                 stmt.setString(7, parts[6]);
                 stmt.setString(8, parts[7]);
-                stmt.setInt(9, Integer.parseInt(parts[8]));
-                stmt.setInt(10, Integer.parseInt(parts[9]));
+                stmt.setInt(9, Parser.safeParseInt(parts[8]));
                 stmt.addBatch();
             }
             stmt.executeBatch();

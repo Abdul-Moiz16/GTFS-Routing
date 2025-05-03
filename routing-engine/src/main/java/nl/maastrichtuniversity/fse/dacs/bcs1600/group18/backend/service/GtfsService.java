@@ -57,9 +57,10 @@ public class GtfsService {
                     if (!entry.isDirectory()) {
                         processFile(conn, zipFile, entry);
                         System.out.println("Processed file: " + entry.getName());
+                        conn.commit();
                     }
                 }
-                conn.commit();
+                
             } catch (Exception e) {
                 System.out.println(e.getMessage());
                 conn.rollback();

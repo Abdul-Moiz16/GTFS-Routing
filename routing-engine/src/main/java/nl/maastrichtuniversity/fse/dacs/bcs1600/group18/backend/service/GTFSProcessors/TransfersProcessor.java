@@ -17,8 +17,8 @@ public class TransfersProcessor implements GtfsFileProcessor {
                 String[] parts = line.split(",", -1);
                 stmt.setString(1, parts[0]); // from_stop_id
                 stmt.setString(2, parts[1]); // to_stop_id
-                stmt.setInt(3, Integer.parseInt(parts[2])); // transfer_type
-                stmt.setInt(4, parts.length > 3 ? Integer.parseInt(parts[3]) : 0); // min_transfer_time
+                stmt.setInt(3, Parser.safeParseInt(parts[2])); // transfer_type
+                stmt.setInt(4, parts.length > 3 ? Parser.safeParseInt(parts[3]) : 0); // min_transfer_time
                 stmt.addBatch();
             }
             stmt.executeBatch();

@@ -38,9 +38,6 @@ CREATE TABLE routes (
     route_desc       TEXT,
     route_type       INTEGER,
     route_url        VARCHAR(255),
-    route_color      CHAR(6),
-    route_text_color CHAR(6),
-    route_sort_order INTEGER,
     FOREIGN KEY (agency_id) REFERENCES agency(agency_id)
 );
 CREATE INDEX idx_routes_agency ON routes (agency_id);
@@ -70,12 +67,11 @@ CREATE TABLE trips (
     route_id             VARCHAR(64) NOT NULL,
     service_id           VARCHAR(64) NOT NULL,
     trip_headsign        VARCHAR(255),
-    trip_short_name      VARCHAR(64),
     direction_id         INTEGER,
-    block_id             VARCHAR(64),
     shape_id             VARCHAR(64),
     wheelchair_accessible INTEGER,
     bikes_allowed         INTEGER,
+    max_delay         INTEGER,
     FOREIGN KEY (route_id)   REFERENCES routes(route_id),
     FOREIGN KEY (service_id) REFERENCES calendar(service_id)
 );
@@ -279,19 +275,16 @@ CREATE TABLE feed_info (
     feed_publisher_name  VARCHAR(255) NOT NULL,
     feed_publisher_url   VARCHAR(255) NOT NULL,
     feed_lang            VARCHAR(8)   NOT NULL,
-    default_lang         VARCHAR(8),
     feed_start_date      DATE,
     feed_end_date        DATE,
-    feed_version         VARCHAR(64),
-    feed_contact_email   VARCHAR(255),
-    feed_contact_url     VARCHAR(255)
+    feed_version         VARCHAR(64)
 );
 
 DROP TABLE IF EXISTS translations;
 CREATE TABLE translations (
     table_name     VARCHAR(32)  NOT NULL,
     field_name     VARCHAR(64)  NOT NULL,
-    language       CHAR(2)      NOT NULL,
+    language       CHAR(8)      NOT NULL,
     translation    TEXT         NOT NULL,
     record_id      VARCHAR(64)  NOT NULL DEFAULT '',
     record_sub_id  VARCHAR(64)  NOT NULL DEFAULT '',
@@ -346,8 +339,6 @@ SELECT
     r.route_short_name,
     r.route_long_name,
     r.route_type,
-    r.route_color,
-    r.route_text_color,
     a.agency_url,
     a.agency_timezone
 FROM routes r

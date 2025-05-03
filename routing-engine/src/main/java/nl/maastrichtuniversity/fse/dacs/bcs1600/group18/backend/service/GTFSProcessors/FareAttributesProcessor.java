@@ -16,12 +16,12 @@ public class FareAttributesProcessor implements GtfsFileProcessor {
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(",", -1);
                 stmt.setString(1, parts[0]); // fare_id
-                stmt.setDouble(2, Double.parseDouble(parts[1])); // price
+                stmt.setDouble(2, Parser.safeParseDouble(parts[1])); // price
                 stmt.setString(3, parts[2]); // currency_type
-                stmt.setInt(4, Integer.parseInt(parts[3])); // payment_method
-                stmt.setInt(5, Integer.parseInt(parts[4])); // transfers
+                stmt.setInt(4, Parser.safeParseInt(parts[3])); // payment_method
+                stmt.setInt(5, Parser.safeParseInt(parts[4])); // transfers
                 stmt.setString(6, parts[5]); // agency_id
-                stmt.setInt(7, parts.length > 6 ? Integer.parseInt(parts[6]) : 0); // transfer_duration
+                stmt.setInt(7, parts.length > 6 ? Parser.safeParseInt(parts[6]) : 0); // transfer_duration
                 stmt.addBatch();
             }
             stmt.executeBatch();

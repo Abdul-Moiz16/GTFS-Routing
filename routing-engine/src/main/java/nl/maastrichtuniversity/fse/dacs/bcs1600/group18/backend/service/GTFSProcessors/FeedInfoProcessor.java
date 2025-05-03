@@ -9,7 +9,7 @@ import java.sql.SQLException;
 public class FeedInfoProcessor implements GtfsFileProcessor {
     @Override
     public void process(Connection conn, BufferedReader reader) throws SQLException {
-        String sql = "INSERT INTO feed_info (feed_publisher_name, feed_publisher_url, feed_lang, default_lang, feed_start_date, feed_end_date, feed_version, feed_contact_email, feed_contact_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO feed_info (feed_publisher_name, feed_publisher_url, feed_lang, feed_start_date, feed_end_date, feed_version) VALUES (?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             reader.readLine(); // Skip header
             String line;
@@ -18,12 +18,9 @@ public class FeedInfoProcessor implements GtfsFileProcessor {
                 stmt.setString(1, parts[0]); // feed_publisher_name
                 stmt.setString(2, parts[1]); // feed_publisher_url
                 stmt.setString(3, parts[2]); // feed_lang
-                stmt.setString(4, parts[3]); // default_lang
-                stmt.setString(5, parts[4]); // feed_start_date
-                stmt.setString(6, parts[5]); // feed_end_date
-                stmt.setString(7, parts[6]); // feed_version
-                stmt.setString(8, parts[7]); // feed_contact_email
-                stmt.setString(9, parts[8]); // feed_contact_url
+                stmt.setString(4, parts[3]); // feed_start_date
+                stmt.setString(5, parts[4]); // feed_end_date
+                stmt.setString(6, parts[5]); // feed_version
                 stmt.addBatch();
             }
             stmt.executeBatch();
