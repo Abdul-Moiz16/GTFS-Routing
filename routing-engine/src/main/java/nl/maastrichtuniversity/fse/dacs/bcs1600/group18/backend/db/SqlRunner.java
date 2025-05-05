@@ -1,9 +1,7 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.db;
 
 import javax.sql.DataSource;
-
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.RoutingEngine;
-
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.sql.Connection;
@@ -14,54 +12,71 @@ public final class SqlRunner {
 
     public static void run(DataSource ds, String classpathSql) {
         try (Connection c = ds.getConnection();
-                Statement st = c.createStatement();
-                BufferedReader in = new BufferedReader(
-                        new InputStreamReader(
-                                RoutingEngine.class.getClassLoader().getResourceAsStream(classpathSql)))) {
+             Statement st = c.createStatement();
+             BufferedReader in = new BufferedReader(
+                 new InputStreamReader(
+                     RoutingEngine.class.getClassLoader().getResourceAsStream(classpathSql)))) {
 
+            String delimiter = ";";
             String line;
             int lineNumber = 0;
             int count = 0;
             StringBuilder builder = new StringBuilder();
+
             while ((line = in.readLine()) != null) {
-                lineNumber += 1;
+                lineNumber++;
                 line = line.trim();
 
-                // Skip empty lines and single-line comments.
-                if (line.isEmpty() || line.startsWith("--"))
+                // Skip empty lines and comments
+                if (line.isEmpty() || line.startsWith("--")) {
                     continue;
+                }
 
-                builder.append(line).append(" ");
-                // If the line ends with a semicolon, it
-                // indicates the end of an SQL command.
-                if (line.endsWith(";"))
+                // Handle delimiter change directives
+                if (line.toUpperCase().startsWith("DELIMITER")) {
+                    delimiter = line.substring("DELIMITER".length()).trim();
+                    continue;
+                }
+
+                // Append the SQL fragment
+                builder.append(line).append("\n");
+
+                // Check for end of statement based on current delimiter
+                String sqlSoFar = builder.toString();
+                if (sqlSoFar.trim().endsWith(delimiter)) {
+                    // Strip the delimiter from the end
+                    int endIdx = sqlSoFar.lastIndexOf(delimiter);
+                    String rawSql = sqlSoFar.substring(0, endIdx).trim();
+
+                    // Always terminate with a semicolon for JDBC
+                    String sqlToExecute = rawSql + ";";
+
                     try {
-                        // Execute the SQL command
-                        st.execute(builder.toString());
-                        // Print a success message along with
-                        // the first 15 characters of the
-                        // executed command.
-                        System.out.println(
-                                ++count
-                                        + " Command successfully executed : "
-                                        + builder.substring(
-                                                0,
-                                                Math.min(builder.length(), 50))
-                                        + "...");
+                        st.execute(sqlToExecute);
+                        count++;
+                        System.out.println(count + " Command successfully executed: " +
+                            (rawSql.length() <= 50 ? rawSql : rawSql.substring(0, 50)) + "...");
                         builder.setLength(0);
                     } catch (SQLException e) {
-                        // If an SQLException occurs during
-                        // execution, print an error message and
-                        // stop further execution.
-                        System.err.println(
-                                "At line " + lineNumber + " : "
-                                        + e.getMessage() + "\n");
+                        System.err.println("Error at line " + lineNumber + ": " + e.getMessage());
                         return;
                     }
+                }
             }
+
+            // Execute any remaining SQL (if missing delimiter)
+            String leftover = builder.toString().trim();
+            if (!leftover.isEmpty()) {
+                try {
+                    st.execute(leftover);
+                    System.out.println("Final command executed.");
+                } catch (SQLException e) {
+                    System.err.println("Error executing leftover SQL: " + e.getMessage());
+                }
+            }
+
         } catch (Exception e) {
             throw new RuntimeException("Failed to run SQL script: " + classpathSql, e);
         }
     }
-
 }

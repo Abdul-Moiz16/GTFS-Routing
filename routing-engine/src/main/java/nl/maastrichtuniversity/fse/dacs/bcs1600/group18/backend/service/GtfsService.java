@@ -1,13 +1,24 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service;
 
+import javax.sql.DataSource;
+
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.Environment;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.*;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.utils.ZipUtils;
+
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -71,14 +82,20 @@ public class GtfsService {
                 stmt.execute("SET foreign_key_checks = 0;");
             }        
             try (ZipFile zipFile = new ZipFile(zipPath)) {
-                for (ZipEntry entry : zipFile.stream().toList()) {
-                    if (!entry.isDirectory()) {
-                        processFile(conn, zipFile, entry);
-                        System.out.println("Processed file: " + entry.getName());
-                        conn.commit();
+                String destPath=Environment.getInstance().dotenv.get("STORAGE_DIRECTORY")+"/gtfs";
+                File destDir=new File(destPath);
+
+                if(destDir.mkdirs()|| destDir.exists()){
+                    List<File> files= ZipUtils.unzip(zipPath, destPath);
+
+                    for (File entry : files) {
+                        if (!entry.isDirectory()) {
+                            processFile(conn, zipFile, entry);
+                            System.out.println("Processed file: " + entry.getName());
+                            conn.commit();
+                        }
                     }
                 }
-                
             } catch (Exception e) {
                 System.out.println(e.getMessage());
                 conn.rollback();
@@ -90,16 +107,25 @@ public class GtfsService {
         }
     }
 
-    private void processFile(Connection conn, ZipFile zipFile, ZipEntry entry) throws IOException, SQLException {
+    private void processFile(Connection conn, ZipFile zipFile, File entry) throws IOException, SQLException {
         String fileName = entry.getName();
+        if(entry.getName().equals("stop_times.txt")){
+            processBigFile(conn, entry);
+        }else{
         GtfsFileProcessor processor = processors.get(fileName);
         if (processor != null) {
-            try (InputStream stream = zipFile.getInputStream(entry);
+            try (InputStream stream = new FileInputStream(entry);
                  BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
                 processor.process(conn, reader);
             }
         } else {
             System.err.println("Skipping unrecognized file: " + fileName);
         }
+    }
+    }
+
+    private void processBigFile(Connection conn, File entry) throws IOException, SQLException {
+        StopTimesProcessor processor = new StopTimesProcessor();
+        processor.process(conn,entry.getAbsolutePath());
     }
 }

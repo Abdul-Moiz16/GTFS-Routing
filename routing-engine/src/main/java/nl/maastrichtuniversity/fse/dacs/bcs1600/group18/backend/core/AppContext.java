@@ -2,6 +2,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.core;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.db.DataSourceProvider;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.db.SchemaManager;
 
 public final class AppContext implements AutoCloseable {
