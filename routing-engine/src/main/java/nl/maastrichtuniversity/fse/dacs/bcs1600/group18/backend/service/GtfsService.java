@@ -1,6 +1,14 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service;
 
+import javax.sql.DataSource;
+
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.Environment;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.*;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.utils.ZipUtils;
+
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -8,8 +16,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import javax.sql.DataSource;
@@ -37,10 +45,12 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProc
 public class GtfsService {
     private final DataSource ds;
     private final Map<String, GtfsFileProcessor> processors = new HashMap<>();
+    private final Map<String, AdvancedProcessor> advanced_processors = new HashMap<>();
 
     public GtfsService(DataSource ds) {
         this.ds = ds;
         registerProcessors();
+        registerAdvancedProcessord();
     }
 
     private void registerProcessors() {
@@ -49,8 +59,6 @@ public class GtfsService {
         processors.put("routes.txt", new RoutesProcessor());
         processors.put("calendar.txt", new CalendarProcessor());
         processors.put("calendar_dates.txt", new CalendarDatesProcessor());
-        processors.put("trips.txt", new TripsProcessor());
-        processors.put("stop_times.txt", new StopTimesProcessor());
         processors.put("frequencies.txt", new FrequenciesProcessor());
         processors.put("fare_attributes.txt", new FareAttributesProcessor());
         processors.put("fare_rules.txt", new FareRulesProcessor());
@@ -63,6 +71,10 @@ public class GtfsService {
         processors.put("attributions.txt", new AttributionsProcessor());
         processors.put("emissions.txt", new EmissionsProcessor());
     }
+    private void registerAdvancedProcessord(){
+        advanced_processors.put("stop_times.txt", new StopTimesProcessor());
+        advanced_processors.put("trips.txt", new TripsProcessor());
+    }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
         try (Connection conn = ds.getConnection()) {
@@ -71,14 +83,23 @@ public class GtfsService {
                 stmt.execute("SET foreign_key_checks = 0;");
             }        
             try (ZipFile zipFile = new ZipFile(zipPath)) {
-                for (ZipEntry entry : zipFile.stream().toList()) {
-                    if (!entry.isDirectory()) {
-                        processFile(conn, zipFile, entry);
-                        System.out.println("Processed file: " + entry.getName());
-                        conn.commit();
+                String destPath=Environment.getInstance().dotenv.get("STORAGE_DIRECTORY")+"/gtfs";
+                File destDir=new File(destPath);
+
+                if(destDir.mkdirs()|| destDir.exists()){
+                    List<File> files= ZipUtils.unzip(zipPath, destPath);
+
+                    for (File entry : files) {
+                        if (!entry.isDirectory()) {
+                            processFile(conn, zipFile, entry);
+                            System.out.println("Processed file: " + entry.getName());
+                            entry.delete();
+                            conn.commit();
+                        }
                     }
                 }
-                
+
+                destDir.delete();
             } catch (Exception e) {
                 System.out.println(e.getMessage());
                 conn.rollback();
@@ -90,16 +111,24 @@ public class GtfsService {
         }
     }
 
-    private void processFile(Connection conn, ZipFile zipFile, ZipEntry entry) throws IOException, SQLException {
+    private void processFile(Connection conn, ZipFile zipFile, File entry) throws IOException, SQLException {
         String fileName = entry.getName();
+        if(entry.getName().equals("stop_times.txt")){
+            processBigFile(conn, entry);
+        }else{
         GtfsFileProcessor processor = processors.get(fileName);
         if (processor != null) {
-            try (InputStream stream = zipFile.getInputStream(entry);
+            try (InputStream stream = new FileInputStream(entry);
                  BufferedReader reader = new BufferedReader(new InputStreamReader(stream))) {
                 processor.process(conn, reader);
             }
         } else {
             System.err.println("Skipping unrecognized file: " + fileName);
         }
+    }
+    }
+
+    private void processBigFile(Connection conn, File entry) throws IOException, SQLException {
+        advanced_processors.get(entry.getName()).process(conn,entry.getAbsolutePath());
     }
 }
