@@ -4,11 +4,6 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
-import java.time.Duration;
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
@@ -16,13 +11,11 @@ import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.core.AppContext;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.model.Route;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.model.Stop;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.model.StopTime;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.model.Trip;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.graph.Graph;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.graph.GraphBuilder;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.model.GTFSDataStore;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.model.GTFSLoader;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GtfsService;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.utils.GeoUtils;
-
 
 public class RT2 {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
@@ -40,6 +33,22 @@ public class RT2 {
             // Initialize the GTFS service
             GtfsService service = new GtfsService(ctx.dataSource());
 
+            //GTFSLOADER TO POPULATE GRAPH USING OBJECTS
+
+            GTFSLoader loader = new GTFSLoader();
+            loader.load("C:\\Users\\imoiz\\OneDrive\\Desktop\\Project1-2\\group18\\routing-engine\\src\\main\\java\\n" + //
+                                "l\\maastrichtuniversity\\fse\\dacs\\bcs1600\\group18\\backend\\utils\\hsl.zip"); // Load the zip file
+            
+            GTFSDataStore data = loader.data; // Access the public field after loading
+            
+            GraphBuilder graphBuilder = new GraphBuilder(data);
+            Graph graph = graphBuilder.buildGraph();
+
+            System.out.println("Total nodes in graph: " + graph.getNodeCount());
+            System.out.println("Total edges in graph: " + graph.getEdgeCount());
+
+            graph.printGraph();
+            
             System.err.println("Starting");
         while (true) {
             Object json;

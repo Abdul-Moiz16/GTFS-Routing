@@ -1,9 +1,5 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service;
 
-import javax.sql.DataSource;
-
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.*;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -15,6 +11,28 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+
+import javax.sql.DataSource;
+
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.AgencyProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.AttributionsProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.CalendarDatesProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.CalendarProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.EmissionsProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.FareAttributesProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.FareRulesProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.FeedInfoProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.FrequenciesProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.GtfsFileProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.LevelsProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.PathwaysProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.RoutesProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.ShapesProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.StopTimesProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.StopsProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.TransfersProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.TranslationsProcessor;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors.TripsProcessor;
 
 public class GtfsService {
     private final DataSource ds;

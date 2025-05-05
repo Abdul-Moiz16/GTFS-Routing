@@ -12,6 +12,18 @@ public class Transfer {
         this.transferType = transferType;
         this.minTransferTime = minTransferTime;
     }
+    public String getFromStopId() {
+        return fromStopId;
+    }
+    
+    public String getToStopId() {
+        return toStopId;
+    }
+    
+    public int getMinTransferTime() {
+        return minTransferTime;
+    }
+    
 
     @Override
     public String toString() {
