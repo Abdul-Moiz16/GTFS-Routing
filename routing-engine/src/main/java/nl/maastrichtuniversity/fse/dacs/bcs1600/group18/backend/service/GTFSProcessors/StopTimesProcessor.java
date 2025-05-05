@@ -1,17 +1,12 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.service.GTFSProcessors;
 
-import java.io.BufferedReader;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-public class StopTimesProcessor implements GtfsFileProcessor {
+public class StopTimesProcessor implements AdvancedProcessor {
 
     @Override
-    public void process(Connection conn, BufferedReader reader) throws SQLException {
-        throw new UnsupportedOperationException("BufferedReader is not supported for this processor. Use the file path directly.");
-    }
-
     public void process(Connection conn, String filePath) throws SQLException {
         String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
                      "INTO TABLE stop_times " +

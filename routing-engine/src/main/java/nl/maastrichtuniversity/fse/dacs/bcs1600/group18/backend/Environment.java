@@ -17,7 +17,7 @@ public class Environment
     private Environment()
     {
         this.dotenv = Dotenv.configure()
-        .directory("./routing-engine/")
+        .filename(".env")
         .ignoreIfMalformed()
         .ignoreIfMissing()
         .load();

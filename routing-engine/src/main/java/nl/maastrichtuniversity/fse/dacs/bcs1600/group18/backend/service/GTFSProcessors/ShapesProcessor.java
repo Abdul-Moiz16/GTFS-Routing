@@ -33,4 +33,5 @@ public class ShapesProcessor implements GtfsFileProcessor {
             throw new SQLException("Error reading shapes file", e);
         }
     }
+    
 }
