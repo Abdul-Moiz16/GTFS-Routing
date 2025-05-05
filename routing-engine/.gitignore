@@ -33,3 +33,7 @@ Thumbs.db
 
 # Generated files
 *.generated
+*.classes
+
+#Uncomplete Schema
+gtfs-schema-sqlite.sql
