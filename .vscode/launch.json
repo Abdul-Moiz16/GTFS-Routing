@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "ZipUtils",
+            "request": "launch",
+            "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.utils.ZipUtils",
+            "projectName": "routing-engine"
+        },
+        {
+            "type": "java",
             "name": "RoutingEngine",
             "request": "launch",
             "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.RoutingEngine",
