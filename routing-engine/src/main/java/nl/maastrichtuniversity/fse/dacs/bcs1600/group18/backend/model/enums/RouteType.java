@@ -15,5 +15,5 @@ public enum RouteType {
 
     /** Fast lookup when you parse CSV ints. */
     private static final RouteType[] BY_CODE = values();
-    public static RouteType of(int code) { return BY_CODE[code]; }
+    public static RouteType of(int code) { return BY_CODE[code]; } //test
 }
