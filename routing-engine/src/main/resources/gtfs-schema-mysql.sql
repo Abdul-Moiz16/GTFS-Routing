@@ -1,4 +1,5 @@
 SET foreign_key_checks = 0;   
+SET GLOBAL local_infile=1;
 DROP TABLE IF EXISTS agency;
 CREATE TABLE agency (
     agency_id       VARCHAR(64)  PRIMARY KEY,
@@ -61,11 +62,12 @@ CREATE TABLE calendar_dates (
     FOREIGN KEY (service_id) REFERENCES calendar(service_id)
 );
 
+
 DROP TABLE IF EXISTS trips;
 CREATE TABLE trips (
-    trip_id              VARCHAR(64) PRIMARY KEY,
     route_id             VARCHAR(64) NOT NULL,
     service_id           VARCHAR(64) NOT NULL,
+    trip_id              VARCHAR(64) PRIMARY KEY,
     trip_headsign        VARCHAR(255),
     direction_id         INTEGER,
     shape_id             VARCHAR(64),
@@ -78,6 +80,25 @@ CREATE TABLE trips (
 CREATE INDEX idx_trips_route   ON trips (route_id);
 CREATE INDEX idx_trips_service ON trips (service_id);
 CREATE INDEX idx_trips_shape   ON trips (shape_id);
+
+DROP TABLE IF EXISTS trip_ids;
+CREATE TABLE trip_ids(
+    trip_id                  VARCHAR(64) PRIMARY KEY
+);
+
+DROP TRIGGER IF EXISTS trg_trip_id_insertion;
+
+-- DELIMITER $$
+-- CREATE TRIGGER trg_trip_id_insertion AFTER INSERT ON trips
+-- FOR EACH ROW 
+-- BEGIN 
+-- INSERT INTO trip_ids(trip_id) VALUES(NEW.trip_id)
+-- ON DUPLICATE KEY
+-- UPDATE trip_id=VALUES(NEW.trip_id);
+-- END
+-- $$
+
+-- DELIMITER ;
 
 DROP TABLE IF EXISTS stop_times;
 CREATE TABLE stop_times (
@@ -92,7 +113,7 @@ CREATE TABLE stop_times (
     shape_dist_traveled REAL,
     timepoint         INTEGER,
     PRIMARY KEY (trip_id, stop_sequence),
-    FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
+    FOREIGN KEY (trip_id) REFERENCES trip_ids(trip_id),
     FOREIGN KEY (stop_id) REFERENCES stops(stop_id)
 );
 CREATE INDEX idx_stoptimes_stop    ON stop_times (stop_id);
@@ -108,8 +129,7 @@ CREATE TABLE frequencies (
     headway_secs INTEGER     NOT NULL,
     exact_times  INTEGER,
     prior_period INTEGER,
-    PRIMARY KEY (trip_id, start_time),
-    FOREIGN KEY (trip_id) REFERENCES trips(trip_id)
+    FOREIGN KEY (trip_id) REFERENCES trip_ids(trip_id)
 );
 CREATE INDEX idx_freq_trip ON frequencies (trip_id);
 
@@ -286,13 +306,9 @@ CREATE TABLE translations (
     field_name     VARCHAR(64)  NOT NULL,
     language       CHAR(8)      NOT NULL,
     translation    TEXT         NOT NULL,
-    record_id      VARCHAR(64)  NOT NULL DEFAULT '',
-    record_sub_id  VARCHAR(64)  NOT NULL DEFAULT '',
-    field_value    VARCHAR(255) NOT NULL DEFAULT '',
-    PRIMARY KEY (
-        table_name, field_name, language,
-        record_id, record_sub_id, field_value
-    )
+    record_id      VARCHAR(64)  DEFAULT '',
+    record_sub_id  VARCHAR(64)  DEFAULT '',
+    field_value    VARCHAR(255) DEFAULT ''
 );
 CREATE INDEX idx_trans_lang ON translations (language);
 
@@ -311,7 +327,7 @@ CREATE TABLE attributions (
     attribution_phone VARCHAR(64),
     FOREIGN KEY (agency_id) REFERENCES agency(agency_id),
     FOREIGN KEY (route_id)  REFERENCES routes(route_id),
-    FOREIGN KEY (trip_id)   REFERENCES trips(trip_id)
+    FOREIGN KEY (trip_id)   REFERENCES trip_ids(trip_id)
 );
 CREATE INDEX idx_attr_agency ON attributions (agency_id);
 CREATE INDEX idx_attr_route  ON attributions (route_id);
@@ -438,3 +454,4 @@ UPDATE shapes
 SET geom = ST_GeomFromText(CONCAT('POINT(', shape_pt_lon, ' ', shape_pt_lat, ')'), 4326);
 
 SET foreign_key_checks = 1;
+SET GLOBAL local_infile=0;
