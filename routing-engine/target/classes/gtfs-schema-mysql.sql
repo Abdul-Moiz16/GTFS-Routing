@@ -454,4 +454,3 @@ UPDATE shapes
 SET geom = ST_GeomFromText(CONCAT('POINT(', shape_pt_lon, ' ', shape_pt_lat, ')'), 4326);
 
 SET foreign_key_checks = 1;
-SET GLOBAL local_infile=0;

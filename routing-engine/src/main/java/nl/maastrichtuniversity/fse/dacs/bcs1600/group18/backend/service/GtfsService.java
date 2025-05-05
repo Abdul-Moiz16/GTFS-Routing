@@ -26,10 +26,12 @@ import java.util.zip.ZipFile;
 public class GtfsService {
     private final DataSource ds;
     private final Map<String, GtfsFileProcessor> processors = new HashMap<>();
+    private final Map<String, AdvancedProcessor> advanced_processors = new HashMap<>();
 
     public GtfsService(DataSource ds) {
         this.ds = ds;
         registerProcessors();
+        registerAdvancedProcessord();
     }
 
     private void registerProcessors() {
@@ -38,8 +40,6 @@ public class GtfsService {
         processors.put("routes.txt", new RoutesProcessor());
         processors.put("calendar.txt", new CalendarProcessor());
         processors.put("calendar_dates.txt", new CalendarDatesProcessor());
-        processors.put("trips.txt", new TripsProcessor());
-        processors.put("stop_times.txt", new StopTimesProcessor());
         processors.put("frequencies.txt", new FrequenciesProcessor());
         processors.put("fare_attributes.txt", new FareAttributesProcessor());
         processors.put("fare_rules.txt", new FareRulesProcessor());
@@ -51,6 +51,10 @@ public class GtfsService {
         processors.put("translations.txt", new TranslationsProcessor());
         processors.put("attributions.txt", new AttributionsProcessor());
         processors.put("emissions.txt", new EmissionsProcessor());
+    }
+    private void registerAdvancedProcessord(){
+        advanced_processors.put("stop_times.txt", new StopTimesProcessor());
+        advanced_processors.put("trips.txt", new TripsProcessor());
     }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
@@ -103,7 +107,6 @@ public class GtfsService {
     }
 
     private void processBigFile(Connection conn, File entry) throws IOException, SQLException {
-        StopTimesProcessor processor = new StopTimesProcessor();
-        processor.process(conn,entry.getAbsolutePath());
+        advanced_processors.get(entry.getName()).process(conn,entry.getAbsolutePath());
     }
 }
