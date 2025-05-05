@@ -1,2 +1,0 @@
-feed_publisher_name,feed_publisher_url,feed_lang,feed_start_date,feed_end_date,feed_version
-Helsingin seudun liikenne,http://www.hsl.fi/,fi,20250415,20250613,2025-04-15 23:38:30
