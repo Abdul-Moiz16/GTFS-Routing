@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox alignment="CENTER" spacing="20.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.LoaderController">
+    <padding>
+        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+    </padding>
+    
+    <Label text="Routing Engine - GTFS Loader" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+    <Label text="Please select a GTFS zip file to load" />
+    
+    <HBox alignment="CENTER" spacing="10.0">
+        <TextField fx:id="filePathField" prefWidth="350" editable="false" promptText="No file selected"/>
+        <Button text="Browse..." onAction="#handleBrowseButtonAction"/>
+    </HBox>
+    
+    <ProgressBar fx:id="loadingProgressBar" prefWidth="400" visible="false" />
+    <Label fx:id="statusLabel" text="" />
+    
+    <Button fx:id="startButton" text="Start Application" onAction="#handleStartButtonAction" disable="true" 
+            style="-fx-font-size: 14px;"/>
+</VBox>
