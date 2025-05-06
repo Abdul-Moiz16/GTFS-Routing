@@ -6,6 +6,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Start",
+            "request": "launch",
+            "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start",
+            "projectName": "routing-engine"
+        },
+        {
+            "type": "java",
+            "name": "Start",
+            "request": "launch",
+            "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.frontend.Start",
+            "projectName": "routing-engine"
+        },
+        {
+            "type": "java",
             "name": "ZipUtils",
             "request": "launch",
             "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.backend.utils.ZipUtils",

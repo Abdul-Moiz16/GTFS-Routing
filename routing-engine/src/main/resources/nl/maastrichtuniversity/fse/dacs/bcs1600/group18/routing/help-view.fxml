@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.text.TextFlow?>
+
+<AnchorPane prefHeight="338.0" prefWidth="341.0" style="-fx-background-color: #1e90ff;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.helpController">
+   <children>
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#ddefff" height="314.0" layoutX="8.0" layoutY="10.0" stroke="BLACK" strokeType="INSIDE" width="323.0" />
+      <TextFlow fx:id="HelpText" layoutX="14.0" layoutY="14.0" prefHeight="303.0" prefWidth="310.0" />
+   </children>
+</AnchorPane>

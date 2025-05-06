@@ -8,7 +8,8 @@ Before setting up the application, ensure you have the following installed:
 2. **Maven**: For building and managing dependencies.
 3. **MySQL Database**: Ensure MySQL is installed and running.
 4. **SQLite**: For SQLite-based database operations (optional).
-5. **Environment Variables**: The application uses .env files for configuration.
+5. **JavaFX**: JavaFX sdk installed locally for ensuring a correct functioning of the application.
+6. **Environment Variables**: The application uses .env files for configuration.
 
 ---
 
@@ -85,43 +86,5 @@ mvn package
 Run the application using the following command:
 
 ```bash
-java -jar target/routing-2025.jar
+java --module-path java --module-path /path/to/javafx-sdk//lib --add-modules javafx.controls,javafx.fxml -jar target/routing-2025.jar
 ```
-
-### 3. Interact with the Application
-
-The application accepts JSON-based requests via standard input. Example commands include:
-
-- **Ping**:
-
-  ```json
-  {"ping": "hello"}
-  ```
-
-  Response:
-
-  ```json
-  {"ok": {"pong": "hello"}}
-  ```
-
-- **Load GTFS Data**:
-
-  ```json
-  {"load": "path/to/gtfs.zip"}
-  ```
-
-  Response:
-
-  ```json
-  {"ok": "loaded"}
-  ```
-
-- **Route Request**:
-
-  ```json
-  {
-    "routeFrom": {"lat": 50.8503, "lon": 4.3517},
-    "to": {"lat": 50.9375, "lon": 6.9603},
-    "startingAt": "08:00:00"
-  }
-  ```
