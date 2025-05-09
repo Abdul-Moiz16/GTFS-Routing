@@ -20,8 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.ZipFile;
 
-import javax.sql.DataSource;
-
 public class GtfsService {
     private final DataSource ds;
     private final Map<String, GtfsFileProcessor> processors = new HashMap<>();
@@ -34,26 +32,27 @@ public class GtfsService {
     }
 
     private void registerProcessors() {
-        processors.put("agency.txt", new AgencyProcessor());
-        processors.put("stops.txt", new StopsProcessor());
-        processors.put("routes.txt", new RoutesProcessor());
-        processors.put("calendar.txt", new CalendarProcessor());
-        processors.put("calendar_dates.txt", new CalendarDatesProcessor());
         processors.put("frequencies.txt", new FrequenciesProcessor());
         processors.put("fare_attributes.txt", new FareAttributesProcessor());
         processors.put("fare_rules.txt", new FareRulesProcessor());
-        processors.put("shapes.txt", new ShapesProcessor());
         processors.put("transfers.txt", new TransfersProcessor());
         processors.put("pathways.txt", new PathwaysProcessor());
         processors.put("levels.txt", new LevelsProcessor());
         processors.put("feed_info.txt", new FeedInfoProcessor());
-        processors.put("translations.txt", new TranslationsProcessor());
         processors.put("attributions.txt", new AttributionsProcessor());
         processors.put("emissions.txt", new EmissionsProcessor());
     }
     private void registerAdvancedProcessord(){
+        advanced_processors.put("agency.txt", new AgencyProcessor());
+        advanced_processors.put("calendar.txt", new CalendarProcessor());
+        advanced_processors.put("calendar_dates.txt", new CalendarDatesProcessor());
+        advanced_processors.put("routes.txt", new RoutesProcessor());
+        advanced_processors.put("stops.txt", new StopsProcessor());
         advanced_processors.put("stop_times.txt", new StopTimesProcessor());
+        advanced_processors.put("translations.txt", new TranslationsProcessor());
         advanced_processors.put("trips.txt", new TripsProcessor());
+        advanced_processors.put("shapes.txt", new ShapesProcessor());
+        
     }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
@@ -93,7 +92,7 @@ public class GtfsService {
 
     private void processFile(Connection conn, ZipFile zipFile, File entry) throws IOException, SQLException {
         String fileName = entry.getName();
-        if(entry.getName().equals("stop_times.txt")){
+        if(advanced_processors.containsKey(entry.getName())){
             processBigFile(conn, entry);
         }else{
         GtfsFileProcessor processor = processors.get(fileName);

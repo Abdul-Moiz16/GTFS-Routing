@@ -26,18 +26,18 @@ cd routing-engine
 
 ### 2. Configure the Environment
 
-The application uses a .env file for database configuration. A sample .env file is provided in the `src/main/resources` directory.
+The application uses a .env file for database configuration. A sample .env.example file is provided in the `src/main/resources` directory. Rename to .env and edit accordingly to the necessary parameters.
 
-#### Example .env File
+#### .env.example File
 
 ```properties
-STORAGE_DIRECTORY=/path/to/storage
-DB_DRIVER=mysql
-DB_HOST=localhost
-DB_PORT=3306
-DB_NAME=routing_engine
-DB_USER=routingengine
-DB_PASS=Secur3passWord
+STORAGE_DIRECTORY=your/temp/directory  # Path to temporary directory
+DB_DRIVER=mysql                        # The choices availabel are either mysql or sqlite
+DB_HOST=localhost                      # Your database host (for this project we will use exclusively localhost)
+DB_PORT=3306                           # The database port
+DB_NAME=routing_engine                 # Name of the database we will use
+DB_USER=user_name                      # Name of previously created user
+DB_PASS=password                       # User password
 ```
 
 - Update the values in the .env file to match your database configuration.
@@ -60,13 +60,21 @@ The application requires a MySQL database with the GTFS schema. The schema files
 1. Log in to your MySQL server:
 
    ```bash
-   mysql -u <username> -p
+   mysql -u root -p
    ```
 
 2. Create the database:
 
    ```sql
    CREATE DATABASE routing_engine;
+   ```
+
+3. Create the new user and grant all privileges on the database:
+
+   ```sql
+   CREATE USER 'user_name'@'localhost' IDENTIFIED BY 'password';
+   GRANT ALL PRIVILEGES ON routing_engine.* TO 'user_name'@'localhost';
+   FLUSH PRIVILEGES;
    ```
 
 ---
@@ -78,7 +86,7 @@ The application requires a MySQL database with the GTFS schema. The schema files
 Run the following command to build the application:
 
 ```bash
-mvn package
+mvn clean package
 ```
 
 ### 2. Start the Application
@@ -86,5 +94,5 @@ mvn package
 Run the application using the following command:
 
 ```bash
-java --module-path java --module-path /path/to/javafx-sdk//lib --add-modules javafx.controls,javafx.fxml -jar target/routing-2025.jar
+java --module-path java --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml -jar target/routing-2025.jar
 ```

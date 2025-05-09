@@ -1,32 +1,25 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GTFSProcessors;
 
-import java.io.BufferedReader;
-import java.io.IOException;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Statement;
 
-public class TranslationsProcessor implements GtfsFileProcessor {
+public class TranslationsProcessor implements AdvancedProcessor {
     @Override
-    public void process(Connection conn, BufferedReader reader) throws SQLException {
-        String sql = "INSERT INTO translations (table_name, field_name, language, translation, record_id, record_sub_id, field_value) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            reader.readLine(); // Skip header
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",", -1);
-                stmt.setString(1, parts[0]); // table_name
-                stmt.setString(2, parts[1]); // field_name
-                stmt.setString(3, parts[2]); // language
-                stmt.setString(4, parts[3]); // translation
-                stmt.setString(5, parts[4]); // record_id
-                stmt.setString(6, parts[5]); // record_sub_id
-                stmt.setString(7, parts[6]); // field_value
-                stmt.addBatch();
-            }
-            stmt.executeBatch();
-        } catch (IOException e) {
-            throw new SQLException("Error reading translations file", e);
+        public void process(Connection conn, String filePath) throws SQLException {
+        String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
+                     "INTO TABLE translations " +
+                     "FIELDS TERMINATED BY ',' " +
+                     "ENCLOSED BY '\"' " +
+                     "LINES TERMINATED BY '\\n' " +
+                     "IGNORE 1 ROWS " + // Skip the header row
+                     "(table_name, field_name, language, translation, record_id, record_sub_id, field_value);";
+
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute(sql);
+            System.out.println("Successfully loaded translations from file: " + filePath);
+        } catch (SQLException e) {
+            throw new SQLException("Error loading translations file: " + e.getMessage(), e);
         }
     }
 }

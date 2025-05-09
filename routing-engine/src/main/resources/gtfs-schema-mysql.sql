@@ -439,18 +439,4 @@ SELECT
 FROM routes r
 JOIN emissions e USING (route_id);
 
-ALTER TABLE stops
-  ADD COLUMN geom POINT NOT NULL,
-  ADD SPATIAL INDEX spx_stops (geom);
-
-UPDATE stops
-SET geom = ST_GeomFromText(CONCAT('POINT(', stop_lon, ' ', stop_lat, ')'), 4326);
-
-ALTER TABLE shapes
-  ADD COLUMN geom POINT NOT NULL,
-  ADD SPATIAL INDEX spx_shapes (geom);
-
-UPDATE shapes
-SET geom = ST_GeomFromText(CONCAT('POINT(', shape_pt_lon, ' ', shape_pt_lat, ')'), 4326);
-
 SET foreign_key_checks = 1;
