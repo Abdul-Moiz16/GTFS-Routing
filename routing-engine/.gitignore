@@ -34,6 +34,7 @@ Thumbs.db
 # Generated files
 *.generated
 *.classes
+*.env
 
 #Uncomplete Schema
 gtfs-schema-sqlite.sql
