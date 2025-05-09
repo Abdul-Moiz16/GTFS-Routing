@@ -17,9 +17,9 @@ public class TripsProcessor implements AdvancedProcessor {
 
         try (Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
-            System.out.println("Successfully loaded stop_times from file: " + filePath);
+            System.out.println("Successfully loaded trips from file: " + filePath);
         } catch (SQLException e) {
-            throw new SQLException("Error loading stop_times file: " + e.getMessage(), e);
+            throw new SQLException("Error loading trips file: " + e.getMessage(), e);
         }
     }
 

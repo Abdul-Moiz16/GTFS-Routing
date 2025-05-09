@@ -1,28 +1,25 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GTFSProcessors;
 
-import java.io.BufferedReader;
-import java.io.IOException;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.sql.Statement;
 
-public class CalendarDatesProcessor implements GtfsFileProcessor {
+public class CalendarDatesProcessor implements AdvancedProcessor {
     @Override
-    public void process(Connection conn, BufferedReader reader) throws SQLException {
-        String sql = "INSERT INTO calendar_dates (service_id, date, exception_type) VALUES (?, ?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            reader.readLine(); // Skip header
-            String line;
-            while ((line = reader.readLine()) != null) {
-                String[] parts = line.split(",", -1);
-                stmt.setString(1, parts[0]);
-                stmt.setString(2, parts[1]);
-                stmt.setInt(3, Integer.parseInt(parts[2]));
-                stmt.addBatch();
-            }
-            stmt.executeBatch();
-        } catch (IOException e) {
-            throw new SQLException("Error reading calendar_dates file", e);
+        public void process(Connection conn, String filePath) throws SQLException {
+        String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
+                     "INTO TABLE calendar_dates " +
+                     "FIELDS TERMINATED BY ',' " +
+                     "ENCLOSED BY '\"' " +
+                     "LINES TERMINATED BY '\\n' " +
+                     "IGNORE 1 ROWS " + // Skip the header row
+                     "(service_id, date, exception_type);";
+
+        try (Statement stmt = conn.createStatement()) {
+            stmt.execute(sql);
+            System.out.println("Successfully loaded calendar_dates from file: " + filePath);
+        } catch (SQLException e) {
+            throw new SQLException("Error loading calendar_dates file: " + e.getMessage(), e);
         }
     }
 }
