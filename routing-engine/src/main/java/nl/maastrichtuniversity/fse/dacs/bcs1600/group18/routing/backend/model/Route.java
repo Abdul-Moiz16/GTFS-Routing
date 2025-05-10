@@ -5,19 +5,15 @@ public class Route {
     public final String agencyId;
     public final String routeShortName;
     public final String routeLongName;
-    public final String routeDesc;
-    public final int routeType;
-    public final String routeUrl;
+    public String routeDesc;
+    public int routeType;
+    public String routeUrl;
 
-    public Route(String routeId, String agencyId, String routeShortName, String routeLongName,
-                 String routeDesc, int routeType, String routeUrl) {
+    public Route(String routeId, String agencyId, String routeShortName, String routeLongName) {
         this.routeId = routeId;
         this.agencyId = agencyId;
         this.routeShortName = routeShortName;
         this.routeLongName = routeLongName;
-        this.routeDesc = routeDesc;
-        this.routeType = routeType;
-        this.routeUrl = routeUrl;
     }
     public String getRouteId() {
         return this.routeId;

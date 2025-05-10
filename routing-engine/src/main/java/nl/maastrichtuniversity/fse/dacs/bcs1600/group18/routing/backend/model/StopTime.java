@@ -8,24 +8,18 @@ public class StopTime {
     private final String departureTime;
     private final String stopId;
     private final int stopSequence;
-    private final String stopHeadsign;
-    private final int pickupType;
-    private final int dropOffType;
-    private final double shapeDistTraveled;
-    private final int timepoint;
+    private String stopHeadsign;
+    private int pickupType;
+    private int dropOffType;
+    private double shapeDistTraveled;
+    private int timepoint;
 
-    public StopTime(String tripId, String arrivalTime, String departureTime, String stopId, int stopSequence,
-                    String stopHeadsign, int pickupType, int dropOffType, double shapeDistTraveled, int timepoint) {
+    public StopTime(String tripId, String arrivalTime, String departureTime, String stopId, int stopSequence) {
         this.tripId = tripId;
         this.arrivalTime = arrivalTime;
         this.departureTime = departureTime;
         this.stopId = stopId;
         this.stopSequence = stopSequence;
-        this.stopHeadsign = stopHeadsign;
-        this.pickupType = pickupType;
-        this.dropOffType = dropOffType;
-        this.shapeDistTraveled = shapeDistTraveled;
-        this.timepoint = timepoint;
     }
 
     public int getStopSequence() {
