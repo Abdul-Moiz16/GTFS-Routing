@@ -2,6 +2,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db;
 
 import javax.sql.DataSource;
 import java.nio.file.Path;
+import java.sql.Connection;
 import java.sql.SQLException;
 
 import org.sqlite.SQLiteDataSource;
@@ -10,6 +11,7 @@ import com.mysql.cj.jdbc.MysqlDataSource;
 import io.github.cdimascio.dotenv.Dotenv;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.Environment;
 public final class DataSourceProvider {
+    private static Connection connection;
 
     public static DataSource build() {
         Dotenv dotenv =Environment.getInstance().dotenv;
@@ -19,6 +21,15 @@ public final class DataSourceProvider {
             case "sqlite" -> sqlite(dotenv);
             default -> throw new IllegalArgumentException("Unsupported DB_DRIVER=" + driver);
         };
+    }
+
+    public static Connection getConnection(){
+        if(connection.equals(null)){
+            System.out.println("Error with getconnection");
+            //build();
+        }
+
+        return connection;
     }
 
     /* ---------------- private helpers ------------------ */
@@ -34,6 +45,8 @@ public final class DataSourceProvider {
             ds.setPassword(dotenv.get("DB_PASS", ""));
             ds.setAllowMultiQueries(true);
             ds.setAllowLoadLocalInfile(true);
+
+            connection=ds.getConnection();
         } catch (SQLException e) {
             throw new RuntimeException("Failed to configure MySQL DataSource", e);
         }
@@ -47,6 +60,8 @@ public final class DataSourceProvider {
                     .getOrDefault("SQLITE_PATH", System.getProperty("java.io.tmpdir")))
                     .resolve("gtfs.db");
             ds.setUrl("jdbc:sqlite:" + dbPath);
+
+            connection=ds.getConnection();
         } catch (Exception e) {
             throw new RuntimeException("Failed to configure SQLite DataSource", e);
 

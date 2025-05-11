@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.enums;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums;
 
 /**
  * Enum representing the expected columns in stops.txt

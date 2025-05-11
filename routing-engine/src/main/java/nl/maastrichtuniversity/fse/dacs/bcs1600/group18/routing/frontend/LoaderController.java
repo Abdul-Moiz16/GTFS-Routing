@@ -12,10 +12,12 @@ import javafx.scene.control.TextField;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.RoutingEngineService;
-
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.RoutingEngine;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.core.AppContext;
 import java.io.File;
 import java.io.IOException;
+
+import javax.sql.DataSource;
 
 public class LoaderController {
     @FXML
@@ -28,13 +30,14 @@ public class LoaderController {
     private Label statusLabel;
 
     private File selectedFile;
-    private RoutingEngineService routingEngineService;
+    private RoutingEngine routingEngine;
 
     @FXML
     private void initialize() {
         // Initialize the routing engine service
         try {
-            routingEngineService = new RoutingEngineService();
+            DataSource ds = AppContext.getInstance().dataSource();
+            routingEngine = new RoutingEngine(ds);
             statusLabel.setText("Routing engine initialized. Please select a GTFS file.");
         } catch (Exception e) {
             statusLabel.setText("Error initializing routing engine: " + e.getMessage());
@@ -58,7 +61,7 @@ public class LoaderController {
     }
 
     @FXML
-    private void handleStartButtonAction(ActionEvent event) {
+    private void handleStartButtonAction(ActionEvent event) throws IOException{
         if (selectedFile == null) {
             statusLabel.setText("Please select a file first");
             return;
@@ -67,8 +70,12 @@ public class LoaderController {
         loadingProgressBar.setVisible(true);
         startButton.setDisable(true);
         statusLabel.setText("Loading GTFS data...");
-
-        routingEngineService.loadGtfsData(selectedFile.getAbsolutePath())
+        String requestString="""
+                {"load":"%s"}
+                """;
+        String json=String.format(requestString, selectedFile.getAbsolutePath());
+        
+        routingEngine.request(json)
             .thenAccept(success -> {
                 Platform.runLater(() -> {
                     statusLabel.setText("GTFS data loaded successfully!");
@@ -99,6 +106,6 @@ public class LoaderController {
         
         // Get the controller and pass the routing engine service
         MainController controller = fxmlLoader.getController();
-        controller.setRoutingEngineService(routingEngineService);
+        controller.setRoutingEngine(routingEngine);
     }
 }

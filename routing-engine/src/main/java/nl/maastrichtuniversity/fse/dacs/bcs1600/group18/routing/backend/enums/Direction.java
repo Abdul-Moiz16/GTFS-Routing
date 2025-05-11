@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.enums;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums;
 
 /** trips.direction_id – 0 = outbound, 1 = inbound. */
 public enum Direction {

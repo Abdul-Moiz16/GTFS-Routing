@@ -19,7 +19,7 @@ import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.RoutingEngineService;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.RoutingEngine;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.Layers.RouteLayer;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.Layers.StopLayer;
 
@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 
 public class MainController implements Initializable {
-    private RoutingEngineService routingEngineService;
+    private RoutingEngine routingEngine;
 
     @FXML private ComboBox<Stop> FromSearchBox;
     private StopSearcher stopSearcher;
@@ -160,8 +160,8 @@ public class MainController implements Initializable {
         helpStage.setScene(scene);
         helpStage.show();
     }
-    public void setRoutingEngineService(RoutingEngineService routingEngineService) {
-        this.routingEngineService = routingEngineService;
+    public void setRoutingEngine(RoutingEngine outingEngine) {
+        this.routingEngine = outingEngine;
         // Now you can use the routing engine service to call backend methods
         // For example, to find routes between stops
     }

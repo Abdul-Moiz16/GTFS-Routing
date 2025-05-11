@@ -1,10 +1,10 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model;
 
-public class TransfersKey {
+public class TransferKey {
     private String fromStopId;
     private String toStopId;
     
-    public TransfersKey(String fromStopId, String toStopId) {
+    public TransferKey(String fromStopId, String toStopId) {
         this.fromStopId = fromStopId;
         this.toStopId = toStopId;
     }

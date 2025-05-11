@@ -3,14 +3,17 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service
 import javax.sql.DataSource;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.Environment;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.AgencyDao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.CalendarDao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.CalendarDatesDao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.Dao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.RouteDao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.StopDao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.StopTimeDao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao.TripDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.AgencyDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.CalendarDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.CalendarDatesDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.Dao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.RouteDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.ShapeDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopTimeDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.TripDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.ZipUtils;
 
 import java.io.File;
@@ -24,7 +27,7 @@ import java.util.Map;
 import java.util.zip.ZipFile;
 
 public class GtfsService {
-    private final DataSource ds;
+    private final DaoFactory daoFactory;
     private final Map<String, Dao<?,?>> processors = new HashMap<>();
 
     private static final List<String> FILE_PROCESS_ORDER = List.of(
@@ -38,24 +41,24 @@ public class GtfsService {
         "shapes.txt"
     );
 
-    public GtfsService(DataSource ds) {
-        this.ds = ds;
+    public GtfsService(DaoFactory daoFactory) {
+        this.daoFactory = daoFactory;
         registerProcessors();
     }
 
     private void registerProcessors() {
-        processors.put("agency.txt", new AgencyDao(ds));
-        processors.put("calendar.txt", new CalendarDao(ds));
-        processors.put("calendar_dates.txt", new CalendarDatesDao(ds));
-        processors.put("routes.txt", new RouteDao(ds));
-        processors.put("stops.txt", new StopDao(ds));
-        processors.put("stop_times.txt", new StopTimeDao(ds));
-        processors.put("trips.txt", new TripDao(ds));
-        //processors.put("shapes.txt", new ShapesDao());
+        processors.put("agency.txt", daoFactory.getAgencyDao());
+        processors.put("calendar.txt", daoFactory.getCalendarDao());
+        processors.put("calendar_dates.txt", daoFactory.getCalendarDatesDao());
+        processors.put("routes.txt", daoFactory.getRouteDao());
+        processors.put("stops.txt", daoFactory.getStopDao());
+        processors.put("stop_times.txt", daoFactory.getStopTimeDao());
+        processors.put("trips.txt", daoFactory.getTripDao());
+        processors.put("shapes.txt", daoFactory.getShapeDao());
     }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
-        try (Connection conn = ds.getConnection()) {
+        try (Connection conn = DataSourceProvider.getConnection()) {
             conn.setAutoCommit(false);
             try (Statement stmt = conn.createStatement()) {
                 stmt.execute("SET foreign_key_checks = 0;");
@@ -77,14 +80,6 @@ public class GtfsService {
                         }
 
                     }
-                    // for (File entry : files) {
-                    //     if (!entry.isDirectory()) {
-                    //         processFile(conn, zipFile, entry);
-                    //         System.out.println("Processed file: " + entry.getName());
-                    //         entry.delete();
-                    //         conn.commit();
-                    //     }
-                    // }
                 }
 
                 destDir.delete();

@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,9 +11,9 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Transfer;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.TransfersKey;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.TransferKey;
 
-public class TransferDao implements Dao<Transfer, TransfersKey> {
+public class TransferDao implements Dao<Transfer, TransferKey> {
     protected final DataSource ds;
 
     public TransferDao(DataSource ds) {
@@ -41,7 +41,7 @@ public class TransferDao implements Dao<Transfer, TransfersKey> {
     }
 
     @Override
-    public Transfer findById(TransfersKey id) throws SQLException{
+    public Transfer findById(TransferKey id) throws SQLException{
         Connection connection= ds.getConnection();
         String sql = "SELECT * FROM transfers WHERE (from_stop_id, to_stop_id) = (?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {

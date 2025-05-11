@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -82,6 +82,39 @@ public class StopDao implements Dao<Stop, String> {
             throw new SQLException("Error finding all stops: " + e.getMessage(), e);
         }
         return stops;
+    }
+    public List<Stop> findStopsNear(double lat, double lon, double maxDistanceKm) throws SQLException {
+        List<Stop> nearbyStops = new ArrayList<>();
+        Connection connection = ds.getConnection();
+        
+        // Find stops within walking distance using Haversine formula
+        String sql = "SELECT stop_id, stop_name, stop_lat, stop_lon, " +
+                     "6371 * ACOS(COS(RADIANS(?)) * COS(RADIANS(stop_lat)) * " +
+                     "COS(RADIANS(stop_lon) - RADIANS(?)) + SIN(RADIANS(?)) * " +
+                     "SIN(RADIANS(stop_lat))) AS distance " +
+                     "FROM stops " +
+                     "HAVING distance < ? " +
+                     "ORDER BY distance";
+        
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            stmt.setDouble(1, lat);
+            stmt.setDouble(2, lon);
+            stmt.setDouble(3, lat);
+            stmt.setDouble(4, maxDistanceKm);
+            
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    nearbyStops.add(new Stop(
+                        rs.getString("stop_id"),
+                        rs.getString("stop_name"),
+                        rs.getDouble("stop_lat"),
+                        rs.getDouble("stop_lon")
+                    ));
+                }
+            }
+        }
+        
+        return nearbyStops;
     }
 
 

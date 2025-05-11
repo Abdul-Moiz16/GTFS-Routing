@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.dao;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
 import java.sql.SQLException;
 import java.util.*;
