@@ -25,8 +25,7 @@ CREATE TABLE stops (
     location_type        INTEGER,
     parent_station       VARCHAR(64),
     stop_timezone        VARCHAR(64),
-    wheelchair_boarding  INTEGER,
-    FOREIGN KEY (parent_station) REFERENCES stops(stop_id)
+    wheelchair_boarding  INTEGER
 );
 CREATE INDEX idx_stops_lat_lon ON stops (stop_lat, stop_lon);
 
@@ -81,30 +80,11 @@ CREATE INDEX idx_trips_route   ON trips (route_id);
 CREATE INDEX idx_trips_service ON trips (service_id);
 CREATE INDEX idx_trips_shape   ON trips (shape_id);
 
-DROP TABLE IF EXISTS trip_ids;
-CREATE TABLE trip_ids(
-    trip_id                  VARCHAR(64) PRIMARY KEY
-);
-
-DROP TRIGGER IF EXISTS trg_trip_id_insertion;
-
--- DELIMITER $$
--- CREATE TRIGGER trg_trip_id_insertion AFTER INSERT ON trips
--- FOR EACH ROW 
--- BEGIN 
--- INSERT INTO trip_ids(trip_id) VALUES(NEW.trip_id)
--- ON DUPLICATE KEY
--- UPDATE trip_id=VALUES(NEW.trip_id);
--- END
--- $$
-
--- DELIMITER ;
-
 DROP TABLE IF EXISTS stop_times;
 CREATE TABLE stop_times (
     trip_id           VARCHAR(64) NOT NULL,
-    arrival_time      VARCHAR(8),
-    departure_time    VARCHAR(8),
+    arrival_time      VARCHAR(8) NOT NULL,
+    departure_time    VARCHAR(8) NOT NULL,
     stop_id           VARCHAR(64) NOT NULL,
     stop_sequence     INTEGER     NOT NULL,
     stop_headsign     VARCHAR(255),
@@ -112,134 +92,14 @@ CREATE TABLE stop_times (
     drop_off_type     INTEGER,
     shape_dist_traveled REAL,
     timepoint         INTEGER,
-    PRIMARY KEY (trip_id, stop_sequence),
-    FOREIGN KEY (trip_id) REFERENCES trip_ids(trip_id),
+    PRIMARY KEY (trip_id, stop_sequence,arrival_time,departure_time),
+    FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
     FOREIGN KEY (stop_id) REFERENCES stops(stop_id)
 );
 CREATE INDEX idx_stoptimes_stop    ON stop_times (stop_id);
 CREATE INDEX idx_stoptimes_depart  ON stop_times (stop_id, departure_time);
 CREATE INDEX idx_stoptimes_tripseq ON stop_times (trip_id, stop_sequence);
 
-
-DROP TABLE IF EXISTS frequencies;
-CREATE TABLE frequencies (
-    trip_id      VARCHAR(64) NOT NULL,
-    start_time   VARCHAR(8)  NOT NULL,
-    end_time     VARCHAR(8)  NOT NULL,
-    headway_secs INTEGER     NOT NULL,
-    exact_times  INTEGER,
-    prior_period INTEGER,
-    FOREIGN KEY (trip_id) REFERENCES trip_ids(trip_id)
-);
-CREATE INDEX idx_freq_trip ON frequencies (trip_id);
-
-
-DROP TABLE IF EXISTS fare_attributes;
-CREATE TABLE fare_attributes (
-    fare_id           VARCHAR(64) PRIMARY KEY,
-    price             REAL,
-    currency_type     CHAR(3),
-    payment_method    INTEGER,
-    transfers         INTEGER,
-    agency_id         VARCHAR(64),
-    transfer_duration INTEGER,
-    FOREIGN KEY (agency_id) REFERENCES agency(agency_id)
-);
-CREATE INDEX idx_fare_attr_agency ON fare_attributes (agency_id);
-
-DROP TABLE IF EXISTS fare_rules;
-CREATE TABLE fare_rules (
-    fare_id        VARCHAR(64) NOT NULL,
-    route_id       VARCHAR(64),
-    origin_id      VARCHAR(64),
-    destination_id VARCHAR(64),
-    contains_id    VARCHAR(64),
-    PRIMARY KEY (fare_id, route_id, origin_id, destination_id, contains_id),
-    FOREIGN KEY (fare_id)  REFERENCES fare_attributes(fare_id),
-    FOREIGN KEY (route_id) REFERENCES routes(route_id)
-);
-CREATE INDEX idx_farerules_route ON fare_rules (route_id);
-
-DROP TABLE IF EXISTS fare_media;
-CREATE TABLE fare_media (
-    fare_media_id   VARCHAR(64) PRIMARY KEY,
-    fare_media_name VARCHAR(255),
-    fare_media_type INTEGER
-);
-
-DROP TABLE IF EXISTS rider_categories;
-CREATE TABLE rider_categories (
-    rider_category_id   VARCHAR(64) PRIMARY KEY,
-    rider_category_name VARCHAR(255),
-    rider_category_desc TEXT,
-    eligibility_url     VARCHAR(255)
-);
-
-DROP TABLE IF EXISTS fare_products;
-CREATE TABLE fare_products (
-    fare_product_id   VARCHAR(64) PRIMARY KEY,
-    fare_product_name VARCHAR(255),
-    fare_media_id     VARCHAR(64),
-    amount            REAL,
-    currency          CHAR(3),
-    rider_category_id VARCHAR(64),
-    FOREIGN KEY (fare_media_id)     REFERENCES fare_media(fare_media_id),
-    FOREIGN KEY (rider_category_id) REFERENCES rider_categories(rider_category_id)
-);
-CREATE INDEX idx_fareprod_media ON fare_products (fare_media_id);
-CREATE INDEX idx_fareprod_rider ON fare_products (rider_category_id);
-
-DROP TABLE IF EXISTS fare_leg_rules;
-CREATE TABLE fare_leg_rules (
-    id                  INTEGER PRIMARY KEY,
-    fare_product_id     VARCHAR(64) NOT NULL,
-    leg_group_id        VARCHAR(64),
-    from_stop_id        VARCHAR(64),
-    to_stop_id          VARCHAR(64),
-    from_area_id        VARCHAR(64),
-    to_area_id          VARCHAR(64),
-    from_zone_id        VARCHAR(64),
-    to_zone_id          VARCHAR(64),
-    route_id            VARCHAR(64),
-    route_type          INTEGER,
-    timeframe_group_id  VARCHAR(64),
-    rule_priority       INTEGER,
-    FOREIGN KEY (fare_product_id) REFERENCES fare_products(fare_product_id),
-    FOREIGN KEY (route_id)        REFERENCES routes(route_id)
-);
-CREATE INDEX idx_legrule_product ON fare_leg_rules (fare_product_id);
-CREATE INDEX idx_legrule_route   ON fare_leg_rules (route_id);
-
-DROP TABLE IF EXISTS fare_leg_join_rules;
-CREATE TABLE fare_leg_join_rules (
-    from_leg_group_id VARCHAR(64) NOT NULL,
-    to_leg_group_id   VARCHAR(64) NOT NULL,
-    from_stop_id      VARCHAR(64),
-    to_stop_id        VARCHAR(64),
-    PRIMARY KEY (from_leg_group_id, to_leg_group_id, from_stop_id, to_stop_id)
-);
-
-DROP TABLE IF EXISTS fare_transfer_rules;
-CREATE TABLE fare_transfer_rules (
-    from_leg_group_id     VARCHAR(64) NOT NULL,
-    to_leg_group_id       VARCHAR(64) NOT NULL,
-    transfer_count        INTEGER,
-    duration_limit        INTEGER,
-    duration_limit_type   INTEGER,
-    allowed_transfer_flag INTEGER,
-    PRIMARY KEY (from_leg_group_id, to_leg_group_id, transfer_count)
-);
-
-DROP TABLE IF EXISTS timeframes;
-CREATE TABLE timeframes (
-    timeframe_group_id VARCHAR(64) NOT NULL,
-    service_id         VARCHAR(64) NOT NULL,
-    start_time         VARCHAR(8),
-    end_time           VARCHAR(8),
-    PRIMARY KEY (timeframe_group_id, service_id, start_time),
-    FOREIGN KEY (service_id) REFERENCES calendar(service_id)
-);
-CREATE INDEX idx_timeframes_group ON timeframes (timeframe_group_id);
 
 
 DROP TABLE IF EXISTS shapes;
@@ -263,76 +123,6 @@ CREATE TABLE transfers (
     FOREIGN KEY (from_stop_id) REFERENCES stops(stop_id),
     FOREIGN KEY (to_stop_id)   REFERENCES stops(stop_id)
 );
-
-DROP TABLE IF EXISTS pathways;
-CREATE TABLE pathways (
-    pathway_id             VARCHAR(64) PRIMARY KEY,
-    from_stop_id           VARCHAR(64) NOT NULL,
-    to_stop_id             VARCHAR(64) NOT NULL,
-    pathway_mode           INTEGER,
-    is_bidirectional       INTEGER,
-    length                 REAL,
-    traversal_time         INTEGER,
-    stair_count            INTEGER,
-    max_slope              REAL,
-    min_width              REAL,
-    signposted_as          VARCHAR(255),
-    reversed_signposted_as VARCHAR(255),
-    FOREIGN KEY (from_stop_id) REFERENCES stops(stop_id),
-    FOREIGN KEY (to_stop_id)   REFERENCES stops(stop_id)
-);
-CREATE INDEX idx_path_from_to ON pathways (from_stop_id, to_stop_id);
-
-DROP TABLE IF EXISTS levels;
-CREATE TABLE levels (
-    level_id    VARCHAR(64) PRIMARY KEY,
-    level_index REAL NOT NULL,
-    level_name  VARCHAR(255)
-);
-
-DROP TABLE IF EXISTS feed_info;
-CREATE TABLE feed_info (
-    feed_publisher_name  VARCHAR(255) NOT NULL,
-    feed_publisher_url   VARCHAR(255) NOT NULL,
-    feed_lang            VARCHAR(8)   NOT NULL,
-    feed_start_date      DATE,
-    feed_end_date        DATE,
-    feed_version         VARCHAR(64)
-);
-
-DROP TABLE IF EXISTS translations;
-CREATE TABLE translations (
-    table_name     VARCHAR(32)  NOT NULL,
-    field_name     VARCHAR(64)  NOT NULL,
-    language       CHAR(8)      NOT NULL,
-    translation    TEXT         NOT NULL,
-    record_id      VARCHAR(64)  DEFAULT '',
-    record_sub_id  VARCHAR(64)  DEFAULT '',
-    field_value    VARCHAR(255) DEFAULT ''
-);
-CREATE INDEX idx_trans_lang ON translations (language);
-
-DROP TABLE IF EXISTS attributions;
-CREATE TABLE attributions (
-    attribution_id    VARCHAR(64) PRIMARY KEY,
-    agency_id         VARCHAR(64),
-    route_id          VARCHAR(64),
-    trip_id           VARCHAR(64),
-    organization_name VARCHAR(255) NOT NULL,
-    is_producer       INTEGER,
-    is_operator       INTEGER,
-    is_authority      INTEGER,
-    attribution_url   VARCHAR(255),
-    attribution_email VARCHAR(255),
-    attribution_phone VARCHAR(64),
-    FOREIGN KEY (agency_id) REFERENCES agency(agency_id),
-    FOREIGN KEY (route_id)  REFERENCES routes(route_id),
-    FOREIGN KEY (trip_id)   REFERENCES trip_ids(trip_id)
-);
-CREATE INDEX idx_attr_agency ON attributions (agency_id);
-CREATE INDEX idx_attr_route  ON attributions (route_id);
-CREATE INDEX idx_attr_trip   ON attributions (trip_id);
-
 
 DROP TABLE IF EXISTS emissions;
 CREATE TABLE emissions (

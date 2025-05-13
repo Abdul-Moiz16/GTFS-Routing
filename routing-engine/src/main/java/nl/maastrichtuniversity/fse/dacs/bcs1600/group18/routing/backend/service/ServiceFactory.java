@@ -2,18 +2,20 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service
 
 import javax.sql.DataSource;
 
-public class ServiceFactory {
-    private final DataSource ds;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 
-    public ServiceFactory(DataSource ds) {
-        this.ds = ds;
+public class ServiceFactory {
+    private final DaoFactory daoFactory;
+
+    public ServiceFactory(DaoFactory daoFactory) {
+        this.daoFactory = daoFactory;
     }
 
     public GtfsService createGtfsService() {
-        return new GtfsService(ds);
+        return new GtfsService(daoFactory);
     }
 
     public RoutingService createRoutingService() {
-        return new RoutingService(ds);
+        return new RoutingService(daoFactory);
     }
 }

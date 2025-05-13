@@ -6,6 +6,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "RoutingEngine",
+            "request": "launch",
+            "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.RoutingEngine",
+            "projectName": "routing-engine"
+        },
+        {
+            "type": "java",
+            "name": "RT2",
+            "request": "launch",
+            "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.RT2",
+            "projectName": "routing-engine"
+        },
+        {
+            "type": "java",
             "name": "Start",
             "request": "launch",
             "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start",

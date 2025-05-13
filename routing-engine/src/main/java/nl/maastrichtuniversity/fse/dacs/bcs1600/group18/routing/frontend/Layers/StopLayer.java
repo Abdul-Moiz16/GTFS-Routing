@@ -24,7 +24,8 @@ public class StopLayer extends MapLayer {
         loadBusStopsFromCSV(csvPath);
     }
 
-    private void loadBusStopsFromCSV(String path) {
+    private void loadBusStopsFromCSV(String path){
+        
         try (Reader reader = new InputStreamReader(getClass().getResourceAsStream(path));
              CSVReader csvReader = new CSVReader(reader)) {
 

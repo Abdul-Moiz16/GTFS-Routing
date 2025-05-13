@@ -44,8 +44,9 @@ public class Graph {
                 System.out.println("Stop " + edge.getFromStopId() + " to Stop " + edge.getToStopId() +
                                 " (time: " + edge.getDistance() + ")");
                 printed++;
-                if (printed >= 10) return;  // limit to first 10 unique connections
+                if (printed >= 5) break;  // limit to first 10 unique connections
             }
+            if (printed >= 10) return;
         }
     }
 
