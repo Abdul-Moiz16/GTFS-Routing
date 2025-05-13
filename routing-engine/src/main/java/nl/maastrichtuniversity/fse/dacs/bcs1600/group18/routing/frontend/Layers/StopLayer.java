@@ -14,28 +14,37 @@ import com.opencsv.CSVReader;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 
 public class StopLayer extends MapLayer {
 
+    private final Connection conn;
+
     private final ObservableList<Pair<MapPoint, Node>> stops = FXCollections.observableArrayList();
 
-    public StopLayer(String csvPath) {
-        loadBusStopsFromCSV(csvPath);
+    public StopLayer(Connection conn) {
+        this.conn = conn;
+        loadBusStopsFromDB();
     }
 
-    private void loadBusStopsFromCSV(String path) {
-        try (Reader reader = new InputStreamReader(getClass().getResourceAsStream(path));
-             CSVReader csvReader = new CSVReader(reader)) {
+    private void loadBusStopsFromDB() {
+        String query = """
+            SELECT stop_name, stop_lat, stop_lon 
+            FROM stops
+            WHERE stop_lat IS NOT NULL AND stop_lon IS NOT NULL
+            """;
 
-            List<String[]> rows = csvReader.readAll();
-            for (int i = 1; i < rows.size(); i++) { // Skip header
-                String[] parts = rows.get(i);
-                if (parts.length < 6) continue;
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(query)) {
 
-                String name = parts[2].replaceAll("\"", "").trim(); // stop_name
-                double lat = Double.parseDouble(parts[4].trim());   // stop_lat
-                double lon = Double.parseDouble(parts[5].trim());   // stop_lon
+            while (rs.next()) {
+                String name = rs.getString("stop_name");
+                double lat = rs.getDouble("stop_lat");
+                double lon = rs.getDouble("stop_lon");
 
                 MapPoint stopPoint = new MapPoint(lat, lon);
                 Circle marker = new Circle(3.5, Color.DEEPSKYBLUE);
@@ -47,10 +56,9 @@ public class StopLayer extends MapLayer {
                 stops.add(new Pair<>(stopPoint, marker));
                 getChildren().add(marker);
             }
-
             this.markDirty();
-        } catch (Exception e) {
-            System.err.println("Failed to load bus stops: " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("Database error loading stops: " + e.getMessage());
         }
     }
 

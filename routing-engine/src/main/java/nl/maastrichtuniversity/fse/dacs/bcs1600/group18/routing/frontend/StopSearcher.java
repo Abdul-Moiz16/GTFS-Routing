@@ -4,42 +4,73 @@ import com.opencsv.CSVReader;
 
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class StopSearcher {
 
+    private final Connection conn;
     private final List<Stop> stopList = new ArrayList<>();
 
-    public StopSearcher(String csvPath) {
-        loadStops(csvPath);
+    public StopSearcher(Connection conn) {
+        this.conn = conn;
+        loadStopsFromDB();
     }
 
-    private void loadStops(String path) {
-        try (Reader reader = new InputStreamReader(getClass().getResourceAsStream(path));
-             CSVReader csvReader = new CSVReader(reader)) {
+    private void loadStopsFromDB() {
+        String query = "SELECT stop_name, stop_lat, stop_lon FROM stops";
 
-            List<String[]> rows = csvReader.readAll();
-            for (int i = 1; i < rows.size(); i++) { // Skip header
-                String[] parts = rows.get(i);
-                if (parts.length < 6) continue;
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(query)) {
 
-                String name = parts[2].replaceAll("\"", "").trim(); // stop_name
-                double lat = Double.parseDouble(parts[4].trim());   // stop_lat
-                double lon = Double.parseDouble(parts[5].trim());   // stop_lon
-
+            while (rs.next()) {
+                String name = rs.getString("stop_name");
+                double lat = rs.getDouble("stop_lat");
+                double lon = rs.getDouble("stop_lon");
                 stopList.add(new Stop(name, lat, lon));
             }
-        } catch (Exception e) {
-            System.err.println("Error loading stops: " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("Database error loading stops: " + e.getMessage());
         }
     }
 
     public List<Stop> search(String query) {
-        if (query == null || query.isEmpty()) return List.of();
-        return stopList.stream()
-                .filter(stop -> stop.getName().toLowerCase().contains(query.toLowerCase()))
-                .collect(Collectors.toList());
+        String cleanQuery = "%" + normalizeInput(query) + "%";
+        String sql = """
+            SELECT stop_name, stop_lat, stop_lon
+            FROM stops
+            WHERE LOWER(REPLACE(stop_name, ' ', '')) LIKE LOWER(REPLACE(?, ' ', ''))
+            ORDER BY 
+                CASE 
+                    WHEN stop_name = ? THEN 0  -- Exact raw match
+                    ELSE 1 
+                END,
+                LENGTH(stop_name)
+            LIMIT 10
+            """;
+
+        List<Stop> results = new ArrayList<>();
+        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, cleanQuery);
+            stmt.setString(2, query.trim());  // Raw match attempt
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                results.add(new Stop(
+                        rs.getString("stop_name"),  // Preserve original formatting
+                        rs.getDouble("stop_lat"),
+                        rs.getDouble("stop_lon")
+                ));
+            }
+        } catch (SQLException e) {
+            System.err.println("Search error: " + e.getMessage());
+        }
+        return results;
+    }
+
+    private String normalizeInput(String input) {
+        return input.trim().replaceAll("\\s+", " ");  // Clean whitespace
     }
 }
