@@ -104,8 +104,5 @@ public class LoaderController {
         currentStage.setScene(scene);
         currentStage.setTitle("Routing Engine");
         
-        // Get the controller and pass the routing engine service
-        MainController controller = fxmlLoader.getController();
-        controller.setRoutingEngine(routingEngine);
     }
 }
