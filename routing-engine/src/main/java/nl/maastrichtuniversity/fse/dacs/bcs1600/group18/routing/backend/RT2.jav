@@ -46,7 +46,7 @@ public class RT2 {
             //GTFSLOADER TO POPULATE GRAPH USING OBJECTS
 
             loader = new GTFSLoader();
-            loader.load("/Users/paddu/Downloads/gtfs.zip"); // Load the zip file
+            loader.load("C:\Users\imoiz\Downloads\hsl.zip"); // Load the zip file
             
             GTFSDataStore data = loader.data; // Access the public field after loading
             
