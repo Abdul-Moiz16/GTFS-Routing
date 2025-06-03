@@ -26,7 +26,7 @@ public final class DataSourceProvider {
     public static Connection getConnection(){
         if(connection.equals(null)){
             System.out.println("Error with getconnection");
-            //build();
+            build();
         }
 
         return connection;

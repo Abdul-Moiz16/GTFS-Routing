@@ -25,7 +25,8 @@ CREATE TABLE stops (
     location_type        INTEGER,
     parent_station       VARCHAR(64),
     stop_timezone        VARCHAR(64),
-    wheelchair_boarding  INTEGER
+    wheelchair_boarding  INTEGER,
+    vehicle_type  INTEGER
 );
 CREATE INDEX idx_stops_lat_lon ON stops (stop_lat, stop_lon);
 
@@ -83,15 +84,15 @@ CREATE INDEX idx_trips_shape   ON trips (shape_id);
 DROP TABLE IF EXISTS stop_times;
 CREATE TABLE stop_times (
     trip_id           VARCHAR(64) NOT NULL,
-    arrival_time      VARCHAR(8) NOT NULL,
-    departure_time    VARCHAR(8) NOT NULL,
+    arrival_time      TIME NOT NULL,
+    departure_time    TIME NOT NULL,
     stop_id           VARCHAR(64) NOT NULL,
     stop_sequence     INTEGER     NOT NULL,
-    stop_headsign     VARCHAR(255),
-    pickup_type       INTEGER,
-    drop_off_type     INTEGER,
-    shape_dist_traveled REAL,
-    timepoint         INTEGER,
+    -- stop_headsign     VARCHAR(255),
+    -- pickup_type       INTEGER,
+    -- drop_off_type     INTEGER,
+    -- shape_dist_traveled REAL,
+    -- timepoint         INTEGER,
     PRIMARY KEY (trip_id, stop_sequence,arrival_time,departure_time),
     FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
     FOREIGN KEY (stop_id) REFERENCES stops(stop_id)

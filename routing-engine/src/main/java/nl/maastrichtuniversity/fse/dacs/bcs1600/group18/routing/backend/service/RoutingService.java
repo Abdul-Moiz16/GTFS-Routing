@@ -4,8 +4,10 @@ import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.algorithms.ShortestPathAlgorithms;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph.Graph;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph.GraphBuilder;
@@ -59,6 +61,11 @@ public class RoutingService {
         Map<String, Object> routeInfo = new HashMap<>();
         routeInfo.put("nodes", graph.getNodeCount());
         routeInfo.put("edges", graph.getEdgeCount());
+
+        List<Integer> aStarStops= ShortestPathAlgorithms.aStarOnGraph(graph, -1, -2);
+        for(int node:aStarStops){
+            System.out.println(node);
+        }
 
         return routeInfo;
     }

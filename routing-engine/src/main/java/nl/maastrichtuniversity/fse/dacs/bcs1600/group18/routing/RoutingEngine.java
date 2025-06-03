@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing;
 
 import java.io.BufferedReader;
 import java.io.EOFException;
@@ -32,8 +32,8 @@ public final class RoutingEngine {
     }
 
     public static void main(String[] args) throws IOException{
-        DataSource ds = DataSourceProvider.build();
-        RoutingEngine routingEngine = new RoutingEngine(ds);
+        //DataSource ds = AppContext.getInstance().dataSource();
+        RoutingEngine routingEngine = new RoutingEngine(DataSourceProvider.build());
         while (true) {
             BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
             String request = reader.readLine();

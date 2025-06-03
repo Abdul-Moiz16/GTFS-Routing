@@ -23,36 +23,19 @@ public class StopTimeDao implements Dao<StopTime,StopTimeKey> {
     @Override
     public void bulkLoad(String filePath) throws SQLException {
         Connection connection= ds.getConnection();
-        String CREATE_TEMP= "CREATE TEMPORARY TABLE stop_times_tmp ( "+
-                            "trip_id VARCHAR(255), " +
-                            "arrival_time TIME, " +
-                            "departure_time TIME, " +
-                            "stop_id VARCHAR(255), " +
-                            "stop_sequence INT, " +
-                            "stop_headsign VARCHAR(255), " +
-                            "pickup_type INT, " +
-                            "drop_off_type INT, " +
-                            "shape_dist_traveled DOUBLE, " +
-                            "timepoint INT " +
-                            ");";
-                            
         String LOAD = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
-                     "INTO TABLE stop_times_tmp " +
+                     //"INTO TABLE stop_times_tmp " +
+                     "INTO TABLE stop_times " +
                      "FIELDS TERMINATED BY ',' " +
                      "ENCLOSED BY '\"' " +
                      "LINES TERMINATED BY '\\n' " +
                      "IGNORE 1 ROWS " + // Skip the header row
-                     "(trip_id, arrival_time, departure_time, stop_id, stop_sequence, stop_headsign, pickup_type, drop_off_type, shape_dist_traveled, timepoint);";
-
-        String INSERT=  "INSERT INTO stop_times SELECT * FROM stop_times_tmp "+
-                        "WHERE EXISTS ( SELECT 1 FROM trips WHERE trips.trip_id = stop_times_tmp.trip_id )"+
-                        "AND EXISTS ( SELECT 1 FROM stops WHERE stops.stop_id = stop_times_tmp.stop_id );";
-        try (Statement createStmt = connection.createStatement()) {
-            createStmt.execute(CREATE_TEMP);
-            createStmt.execute(LOAD);
+                     "(trip_id, arrival_time, departure_time, stop_id, stop_sequence);";//, stop_headsign, pickup_type, drop_off_type, shape_dist_traveled, timepoint);";
+        
+            try (Statement createStmt = connection.createStatement()) {
 
             createStmt.execute("SET foreign_key_checks = 0;");
-            createStmt.execute(INSERT);
+            createStmt.execute(LOAD);
             createStmt.execute("SET foreign_key_checks = 1;");
         }
         

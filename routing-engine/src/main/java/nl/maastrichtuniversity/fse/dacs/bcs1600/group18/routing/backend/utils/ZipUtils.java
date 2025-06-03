@@ -10,29 +10,42 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public class ZipUtils {
-        public static List<File> unzip(String zipFile, String destFolder) throws IOException {
-            List<File> files=new ArrayList<>();
+    private static final List<String> FILE_PROCESS_ORDER = List.of(
+            "agency.txt",
+            "calendar.txt",
+            "calendar_dates.txt",
+            "routes.txt",
+            "trips.txt",
+            "stops.txt",
+            "stop_times.txt",
+            "shapes.txt");
+
+    public static List<File> unzip(String zipFile, String destFolder) throws IOException {
+        List<File> files = new ArrayList<>();
         try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFile))) {
             ZipEntry entry;
             byte[] buffer = new byte[1024];
             while ((entry = zis.getNextEntry()) != null) {
-                File newFile = new File(destFolder + File.separator + entry.getName());
-                if (entry.isDirectory()) {
-                    newFile.mkdirs();
-                } else {
-                    new File(newFile.getParent()).mkdirs();
-                    try (FileOutputStream fos = new FileOutputStream(newFile)) {
-                        int length;
-                        while ((length = zis.read(buffer)) > 0) {
-                            fos.write(buffer, 0, length);
+                if (FILE_PROCESS_ORDER.contains(entry.getName())) {
+                    File newFile = new File(destFolder + File.separator + entry.getName());
+                    if (entry.isDirectory()) {
+                        newFile.mkdirs();
+                    } else {
+                        new File(newFile.getParent()).mkdirs();
+                        try (FileOutputStream fos = new FileOutputStream(newFile)) {
+                            int length;
+                            while ((length = zis.read(buffer)) > 0) {
+                                fos.write(buffer, 0, length);
+                            }
                         }
+                        files.add(newFile);
                     }
-                    files.add(newFile);
                 }
             }
         }
         return files;
     }
+
     public static void main(String[] args) {
         try {
             // Zip files

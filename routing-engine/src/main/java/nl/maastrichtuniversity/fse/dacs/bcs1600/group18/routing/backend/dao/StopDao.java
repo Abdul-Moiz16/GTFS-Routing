@@ -29,7 +29,7 @@ public class StopDao implements Dao<Stop, String> {
                      "ENCLOSED BY '\"' " +
                      "LINES TERMINATED BY '\\n' " +
                      "IGNORE 1 ROWS " + // Skip the header row
-                     "(stop_id, stop_code, stop_name, stop_desc, stop_lat, stop_lon, zone_id, stop_url, location_type, parent_station, stop_timezone, wheelchair_boarding);";
+                     "(stop_id, stop_code, stop_name, stop_desc, stop_lat, stop_lon, zone_id, stop_url, location_type, parent_station, stop_timezone, wheelchair_boarding,vehicle_type);";
 
         try (Statement stmt = connection.createStatement()) {
             stmt.execute(sql);

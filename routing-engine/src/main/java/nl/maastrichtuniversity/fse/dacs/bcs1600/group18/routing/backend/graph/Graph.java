@@ -54,9 +54,18 @@ public class Graph {
     public int getNodeCount() {
         return nodes.size();
     }
+    public Map<Integer,StopNode> getNodes() {
+        return nodes;
+    }
+    public List<StopNode> getNodesList() {
+        return new ArrayList<>(nodes.values());
+    }
     
     public int getEdgeCount() {
         return adj_listMap.values().stream().mapToInt(List::size).sum();
+    }
+    public Map<Integer,List< ConnectionEdge>> getConnectionEdges() {
+        return adj_listMap;
     }
     public void addEdge(ConnectionEdge edge) {
         adj_listMap.get(edge.getFromStopId()).add(edge);

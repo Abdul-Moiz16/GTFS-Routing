@@ -2,7 +2,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db;
 
 import javax.sql.DataSource;
 
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.RoutingEngine;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
