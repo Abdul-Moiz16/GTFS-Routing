@@ -146,7 +146,6 @@
       <version>3.1.1</version>
       <configuration>
           <mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine</mainClass>
-          <cleanupDaemonThreads>false</cleanupDaemonThreads>
       </configuration>
       <executions>
           <execution>
