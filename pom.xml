@@ -140,6 +140,24 @@
             </execution>
         </executions>
     </plugin>
+    <plugin>
+      <groupId>org.codehaus.mojo</groupId>
+      <artifactId>exec-maven-plugin</artifactId>
+      <version>3.1.1</version>
+      <configuration>
+          <mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine</mainClass>
+          <cleanupDaemonThreads>false</cleanupDaemonThreads>
+      </configuration>
+      <executions>
+          <execution>
+              <goals>
+                  <goal>java</goal>
+              </goals>
+          </execution>
+      </executions>
+  </plugin>
+
+
 
     </plugins>
   </build>
