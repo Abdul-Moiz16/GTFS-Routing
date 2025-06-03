@@ -84,4 +84,19 @@ public class ShortestPathAlgorithmsTest {
 
         assertTrue(result.isEmpty(), "A* should return empty list when no path exists");
     }
+    @Test
+    void testAStarSameSourceAndTarget() {
+        Map<Integer, List<Edge>> graph = new HashMap<>();
+        graph.put(0, List.of(new Edge(1, 2.0)));
+        graph.put(1, List.of(new Edge(2, 1.0)));
+        graph.put(2, List.of());
+
+        Map<Integer, Coordinate> coords = new HashMap<>();
+        coords.put(0, new Coordinate(0, 0));
+        coords.put(1, new Coordinate(1, 0));
+        coords.put(2, new Coordinate(2, 0));
+
+        List<Integer> result = ShortestPathAlgorithms.aStar(graph, 2, 2, coords);
+        assertEquals(List.of(2), result, "A* path from node to itself should be [2]");
+    }
 }
