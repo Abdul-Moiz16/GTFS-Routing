@@ -51,6 +51,9 @@ public final class RoutingEngine {
             if (body.startsWith("\"") && body.endsWith("\"")) {
                 body = body.substring(1, body.length() - 1);
             }
+            if (body.contains("\\")){
+                body = body.replace("\\", "\\\\");
+            }
             requestReader = new JSONReader(new StringReader(body));
             Map<?, ?> responseMap = new HashMap<>();
             Object json = null;

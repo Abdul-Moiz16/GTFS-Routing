@@ -70,10 +70,7 @@ public class LoaderController {
         loadingProgressBar.setVisible(true);
         startButton.setDisable(true);
         statusLabel.setText("Loading GTFS data...");
-        String requestString="""
-                {"load":"%s"}
-                """;
-        String json=String.format(requestString, selectedFile.getAbsolutePath());
+        String json=String.format("{\"load\":\"%s\"}", selectedFile.getAbsolutePath());
         
         routingEngine.request(json)
             .thenAccept(success -> {
