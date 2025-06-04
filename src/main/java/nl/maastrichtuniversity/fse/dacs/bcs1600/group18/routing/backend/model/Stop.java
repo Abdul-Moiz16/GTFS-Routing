@@ -1,5 +1,7 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model;
 
+import javafx.scene.shape.Circle;
+
 public class Stop {
     private final String stopId;
     private  String stopCode;
@@ -15,6 +17,7 @@ public class Stop {
     private  String platformCode;
     private  String vehicleType;
     private  double radius;
+    private Circle marker;
 
     public Stop(String stopId, String stopName, double stopLat, double stopLon) {
         this.stopId = stopId;
@@ -35,6 +38,8 @@ public class Stop {
     public String getStopName() {
         return this.stopName;
     }
+
+    public void setMarker(Circle marker) { this.marker = marker; }
     
     @Override
     public String toString() {

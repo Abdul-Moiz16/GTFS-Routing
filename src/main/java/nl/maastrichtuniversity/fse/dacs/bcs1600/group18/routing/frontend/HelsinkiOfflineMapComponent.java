@@ -1,0 +1,355 @@
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend;
+
+
+import javafx.geometry.Point2D;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Tooltip;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Pane;
+
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.HashSet;
+
+import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.stage.Stage;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.io.File;
+
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
+
+
+
+public class HelsinkiOfflineMapComponent extends StackPane {
+
+    private static final String TILE_DIRECTORY = "FinalHelsinkiTiles";
+    private static final int TILE_SIZE = 256;
+    private static final int MIN_ZOOM = 10;
+    private static final int MAX_ZOOM = 14;
+
+    // Helsinki center coordinates
+    private static final double CENTER_LAT = 60.1699;
+    private static final double CENTER_LON = 24.9384;
+    private static final int INITIAL_ZOOM = 12;
+
+    private final Pane mapPane = new Pane();
+    private final Map<String, Image> tileImageCache = new HashMap<>();
+    private final Map<String, ImageView> tileViewCache = new HashMap<>();
+    private final Map<String, Circle> stopMarkers = new HashMap<>();
+
+    private double currentZoom = INITIAL_ZOOM;
+    private double translateX = 0;
+    private double translateY = 0;
+    private double mapWidth = 500;
+    private double mapHeight = 500;
+
+    private StopDao stopDao;
+
+
+    public HelsinkiOfflineMapComponent() {
+        this.getChildren().add(mapPane);
+        this.setPrefSize(600, 600);
+        mapPane.setPrefSize(this.getPrefWidth(), this.getPrefHeight());
+
+        // Initialize database connection
+        try {
+            stopDao = new StopDao(DataSourceProvider.build());
+        } catch (Exception e) {
+            System.err.println("Failed to initialize database connection: " + e.getMessage());
+            e.printStackTrace();
+        }
+
+        setupMouseControls(this);
+        centerMap(CENTER_LAT, CENTER_LON);
+        refreshMap();
+
+
+        updateTiles();
+        updateBusStops();
+    }
+
+    private void centerMap(double lat, double lon) {
+        Point2D centerPoint = latLonToPixel(lat, lon, currentZoom);
+        translateX = -centerPoint.getX() + mapWidth / 2;
+        translateY = -centerPoint.getY() + mapHeight / 2;
+    }
+
+    private Point2D latLonToPixel(double lat, double lon, double zoom) {
+        double scale = Math.pow(2, zoom);
+        double sinLat = Math.sin(Math.toRadians(lat));
+
+        double x = (lon + 180) / 360 * scale * TILE_SIZE;
+        double y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale * TILE_SIZE;
+
+        return new Point2D(x, y);
+    }
+
+    private Point2D pixelToLatLon(double x, double y, double zoom) {
+        double scale = Math.pow(2, zoom);
+        double lon = (x / (TILE_SIZE * scale)) * 360 - 180;
+        double latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (TILE_SIZE * scale))));
+        double lat = Math.toDegrees(latRad);
+        return new Point2D(lat, lon);
+    }
+
+    private void setupMouseControls(Pane root) {
+        final double[] dragStartX = {0};
+        final double[] dragStartY = {0};
+
+        root.setOnMousePressed(event -> {
+            dragStartX[0] = event.getX();
+            dragStartY[0] = event.getY();
+        });
+
+        root.setOnMouseDragged(event -> {
+            double deltaX = event.getX() - dragStartX[0];
+            double deltaY = event.getY() - dragStartY[0];
+
+            translateX += deltaX;
+            translateY += deltaY;
+
+            dragStartX[0] = event.getX();
+            dragStartY[0] = event.getY();
+
+            updateTiles();
+        });
+
+        root.setOnScroll(event -> {
+            double zoomFactor = event.getDeltaY() > 0 ? 1 : -1;
+            double newZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, currentZoom + zoomFactor));
+
+            if (newZoom != currentZoom) {
+                double mouseX = event.getX();
+                double mouseY = event.getY();
+
+                // Convert mouse position to geographic coordinates
+                Point2D mouseGeo = pixelToLatLon(mouseX - translateX, mouseY - translateY, currentZoom);
+
+                currentZoom = newZoom;
+
+                // Convert back to pixel coordinates at new zoom
+                Point2D newMousePixel = latLonToPixel(mouseGeo.getX(), mouseGeo.getY(), currentZoom);
+
+                // Adjust translation to keep mouse position fixed
+                translateX = mouseX - newMousePixel.getX();
+                translateY = mouseY - newMousePixel.getY();
+
+                updateTiles();
+                updateBusStops();
+            }
+        });
+    }
+
+
+    private void updateTiles() {
+        // Calculate visible area in tile coordinates
+        double visibleMinX = -translateX;
+        double visibleMinY = -translateY;
+        double visibleMaxX = visibleMinX + mapWidth;
+        double visibleMaxY = visibleMinY + mapHeight;
+
+        // Calculate tile range
+        int minTileX = (int) Math.floor(visibleMinX / TILE_SIZE);
+        int minTileY = (int) Math.floor(visibleMinY / TILE_SIZE);
+        int maxTileX = (int) Math.ceil(visibleMaxX / TILE_SIZE);
+        int maxTileY = (int) Math.ceil(visibleMaxY / TILE_SIZE);
+
+        // Calculate max tiles at this zoom level
+        int maxTiles = (int) Math.pow(2, (int) currentZoom);
+        Set<String> visibleTileKeys = new HashSet<>();
+
+        // Create set of visible tile keys
+        for (int x = minTileX; x <= maxTileX; x++) {
+            for (int y = minTileY; y <= maxTileY; y++) {
+                // Wrap tiles horizontally
+                int wrappedX = ((x % maxTiles) + maxTiles) % maxTiles;
+
+                if (y >= 0 && y < maxTiles) {
+                    String tileKey = (int)currentZoom + "_" + wrappedX + "_" + y;
+                    visibleTileKeys.add(tileKey);
+                }
+            }
+        }
+
+        // Remove tiles that are no longer visible
+        tileViewCache.entrySet().removeIf(entry -> {
+            if (!visibleTileKeys.contains(entry.getKey())) {
+                mapPane.getChildren().remove(entry.getValue());
+                return true;
+            }
+            return false;
+        });
+
+        // Update positions of existing tiles
+        for (Map.Entry<String, ImageView> entry : tileViewCache.entrySet()) {
+            String key = entry.getKey();
+            ImageView imageView = entry.getValue();
+            String[] parts = key.split("_");
+            int x = Integer.parseInt(parts[1]);
+            int y = Integer.parseInt(parts[2]);
+            imageView.setTranslateX(x * TILE_SIZE + translateX);
+            imageView.setTranslateY(y * TILE_SIZE + translateY);
+        }
+
+        // Load and display visible tiles
+        for (int x = minTileX; x <= maxTileX; x++) {
+            for (int y = minTileY; y <= maxTileY; y++) {
+                int wrappedX = ((x % maxTiles) + maxTiles) % maxTiles;
+                if (y >= 0 && y < maxTiles) {
+                    loadAndDisplayTile((int) currentZoom, wrappedX, y);
+                }
+            }
+        }
+        updateBusStops();
+    }
+
+    private void loadAndDisplayTile(int zoom, int x, int y) {
+        String tileKey = zoom + "_" + x + "_" + y;
+
+        // Skip if already loaded
+        if (tileViewCache.containsKey(tileKey)) {
+            return;
+        }
+
+        // Try to get from image cache first
+        Image image = tileImageCache.get(tileKey);
+
+        if (image == null) {
+            File tileFile = new File(TILE_DIRECTORY, zoom + "/" + x + "/" + y + ".png");
+            if (tileFile.exists()) {
+                try {
+                    image = new Image(tileFile.toURI().toString());
+                    tileImageCache.put(tileKey, image);
+                } catch (Exception e) {
+                    System.err.println("Error loading tile: " + tileFile);
+                    return;
+                }
+            } else {
+                // You could display a placeholder here
+                return;
+            }
+        }
+
+        ImageView imageView = new ImageView(image);
+        imageView.setTranslateX(x * TILE_SIZE + translateX);
+        imageView.setTranslateY(y * TILE_SIZE + translateY);
+
+        tileViewCache.put(tileKey, imageView);
+        mapPane.getChildren().add(imageView);
+    }
+
+
+    private void updateBusStops() {
+        // Clear existing markers
+        stopMarkers.values().forEach(marker -> mapPane.getChildren().remove(marker));
+        stopMarkers.clear();
+
+        if (stopDao == null) return;
+
+        try {
+            List<Stop> stops = stopDao.findAll();
+
+            for (Stop stop : stops) {
+                Point2D point = latLonToPixel(stop.getLat(), stop.getLon(), currentZoom);
+                double x = point.getX() + translateX;
+                double y = point.getY() + translateY;
+
+                if (x >= 0 && x <= mapWidth && y >= 0 && y <= mapHeight) {
+                    Circle marker = new Circle(5); // Size of the circle
+                    marker.setFill(Color.BLUE); // Fill color
+                    marker.setStroke(Color.DARKBLUE); // Outline color
+                    marker.setStrokeWidth(1.5); // Outline thickness
+                    marker.setCenterX(x);
+                    marker.setCenterY(y);
+                    marker.setUserData(stop);
+
+                    // Add tooltip with stop name
+                    Tooltip.install(marker, new Tooltip(stop.getStopName()));
+
+                    // Add click handler
+                    marker.setOnMouseClicked(this::handleStopClick);
+
+                    mapPane.getChildren().add(marker);
+                    stopMarkers.put(stop.getStopId(), marker);
+                    stop.setMarker(marker);
+                }
+
+            }
+        } catch (SQLException e) {
+            showErrorAlert("Database Error", "Failed to load stops", e.getMessage());
+        }
+    }
+
+
+    private void handleStopClick(MouseEvent event) {
+        ImageView marker = (ImageView) event.getSource();
+        Stop stop = (Stop) marker.getUserData();
+        showStopDetails(stop);
+    }
+
+    private void setupMarkerInteraction(ImageView marker, Stop stop) {
+        marker.setUserData(stop);
+
+        // Tooltip with stop name and platform (if available)
+        String tooltipText = stop.getStopName();
+
+        Tooltip.install(marker, new Tooltip(tooltipText));
+
+        marker.setOnMouseClicked(this::handleStopClick);
+    }
+
+    private void showStopDetails(Stop stop) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Stop Information");
+        alert.setHeaderText(stop.getStopName());
+
+        StringBuilder content = new StringBuilder();
+        content.append("ID: ").append(stop.getStopId()).append("\n");
+        content.append("Coordinates: ").append(String.format("%.6f, %.6f", stop.getLat(), stop.getLon())).append("\n");
+
+        alert.setContentText(content.toString());
+        alert.showAndWait();
+    }
+
+    private void showErrorAlert(String title, String header, String content) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(header);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+
+
+    public void setMapSize(double width, double height) {
+        // Validate minimum size
+        double newWidth = Math.max(100, width);
+        double newHeight = Math.max(100, height);
+
+        // Update dimensions
+        this.mapWidth = newWidth;
+        this.mapHeight = newHeight;
+
+        // Resize the map pane
+        this.setPrefSize(newWidth, newHeight);
+        mapPane.setPrefSize(newWidth, newHeight);
+
+
+        // Update the visible tiles and stops
+        refreshMap();
+    }
+
+
+    public void refreshMap() {
+        updateTiles();
+        updateBusStops();
+    }
+}

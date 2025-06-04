@@ -61,6 +61,6 @@
       <Button layoutX="152.0" layoutY="277.0" mnemonicParsing="false" onAction="#extraInfo" style="-fx-background-color: #ddefff;" text="+" />
       <Button layoutX="574.0" layoutY="10.0" mnemonicParsing="false" onAction="#help" text="Help" />
       <TextFlow fx:id="routeTime" layoutX="28.0" layoutY="284.0" prefHeight="19.0" prefWidth="98.0" />
-      <StackPane fx:id="mapContainer" layoutX="209" layoutY="47" onMousePressed="#clickCheckPress" onMouseReleased="#clickCheckRelease" prefHeight="525" prefWidth="447" />
+      <StackPane fx:id="mapContainer" layoutX="209" layoutY="47" prefHeight="525" prefWidth="447" />
    </children>
 </AnchorPane>
