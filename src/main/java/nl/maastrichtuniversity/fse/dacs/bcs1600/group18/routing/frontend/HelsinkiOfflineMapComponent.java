@@ -31,6 +31,8 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.St
 
 public class HelsinkiOfflineMapComponent extends StackPane {
 
+    private static HelsinkiOfflineMapComponent instance;
+
     private static final String TILE_DIRECTORY = "FinalHelsinkiTiles";
     private static final int TILE_SIZE = 256;
     private static final int MIN_ZOOM = 10;
@@ -47,12 +49,20 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     private final Map<String, Circle> stopMarkers = new HashMap<>();
 
     private double currentZoom = INITIAL_ZOOM;
+    public double getCurrentZoom() { return currentZoom; }
     private double translateX = 0;
     private double translateY = 0;
     private double mapWidth = 500;
     private double mapHeight = 500;
 
     private StopDao stopDao;
+
+    public static HelsinkiOfflineMapComponent getInstance() {
+        if (instance == null) {
+            instance = new HelsinkiOfflineMapComponent();
+        }
+        return instance;
+    }
 
     public StopDao getStopDao() {
         return this.stopDao;

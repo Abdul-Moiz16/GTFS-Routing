@@ -38,6 +38,7 @@ public class Stop {
     public String getStopName() {
         return this.stopName;
     }
+    public String getVehicleType() { return this.vehicleType; }
 
     public void setMarker(Circle marker) { this.marker = marker; }
     
