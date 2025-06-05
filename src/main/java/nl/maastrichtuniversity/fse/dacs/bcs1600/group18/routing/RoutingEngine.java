@@ -17,6 +17,7 @@ import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.core.AppContext;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GtfsService;
@@ -32,17 +33,19 @@ public final class RoutingEngine {
     }
 
     public static void main(String[] args) throws IOException{
-        //DataSource ds = AppContext.getInstance().dataSource();
-        RoutingEngine routingEngine = new RoutingEngine(DataSourceProvider.build());
-        while (true) {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-            String request = reader.readLine();
-            try{
-                Map<?, ?> response = routingEngine.request(request).get();
-            }catch(Exception ex){
+        try(AppContext context = AppContext.getInstance()){
+            RoutingEngine routingEngine = new RoutingEngine(DataSourceProvider.build());
+            while (true) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+                String request = reader.readLine();
+                try{
+                    Map<?, ?> response = routingEngine.request(request).get();
+                }catch(Exception ex){
 
+                }
             }
         }
+        
     }
 
     public CompletableFuture<Map<?, ?>> request(String bodyString) throws IOException {
