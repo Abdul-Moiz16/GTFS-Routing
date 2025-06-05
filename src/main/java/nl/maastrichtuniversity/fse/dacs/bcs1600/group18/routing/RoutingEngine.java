@@ -18,7 +18,6 @@ import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GtfsService;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.RoutingService;
 
@@ -27,13 +26,13 @@ public final class RoutingEngine {
     private JSONReader requestReader;
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
 
-    public RoutingEngine(DataSource ds) {
-        this.daoFactory = new DaoFactory(ds);
+    public RoutingEngine() {
+        this.daoFactory = new DaoFactory();
     }
 
     public static void main(String[] args) throws IOException{
         //DataSource ds = AppContext.getInstance().dataSource();
-        RoutingEngine routingEngine = new RoutingEngine(DataSourceProvider.build());
+        RoutingEngine routingEngine = new RoutingEngine();
         while (true) {
             BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
             String request = reader.readLine();

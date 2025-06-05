@@ -10,19 +10,14 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Calendar;
 
 public class CalendarDao implements Dao<Calendar, String> {
     
-    protected final DataSource ds;
-    
-    public CalendarDao(DataSource ds) {
-        this.ds = ds;
-    }
-    
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String path = filePath.replace("\\", "/");
         
         String sql = "LOAD DATA LOCAL INFILE '" + path + "' " +
@@ -43,7 +38,7 @@ public class CalendarDao implements Dao<Calendar, String> {
 
     @Override
     public Calendar findById(String id) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String sql = "SELECT * FROM calendar WHERE service_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id);
@@ -70,7 +65,7 @@ public class CalendarDao implements Dao<Calendar, String> {
     
     @Override
     public List<Calendar> findAll() throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Calendar> calendars = new ArrayList<>();
         String sql = "SELECT * FROM calendar";
         try (Statement stmt = connection.createStatement()) {

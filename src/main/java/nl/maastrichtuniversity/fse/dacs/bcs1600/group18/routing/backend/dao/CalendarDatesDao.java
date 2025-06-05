@@ -10,19 +10,14 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.CalendarDate;
 
 public class CalendarDatesDao implements Dao<CalendarDate, CalendarDate.CalendarDateId> {
     
-    protected final DataSource ds;
-    
-    public CalendarDatesDao(DataSource ds) {
-        this.ds = ds;
-    }
-    
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String path = filePath.replace("\\", "/");
         
         String sql = "LOAD DATA LOCAL INFILE '" + path + "' " +
@@ -43,7 +38,7 @@ public class CalendarDatesDao implements Dao<CalendarDate, CalendarDate.Calendar
 
     @Override
     public CalendarDate findById(CalendarDate.CalendarDateId id) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String sql = "SELECT * FROM calendar_dates WHERE service_id = ? AND date = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id.getServiceId());
@@ -64,7 +59,7 @@ public class CalendarDatesDao implements Dao<CalendarDate, CalendarDate.Calendar
     
     @Override
     public List<CalendarDate> findAll() throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<CalendarDate> calendarDates = new ArrayList<>();
         String sql = "SELECT * FROM calendar_dates";
         try (Statement stmt = connection.createStatement()) {
@@ -83,7 +78,7 @@ public class CalendarDatesDao implements Dao<CalendarDate, CalendarDate.Calendar
     }
     
     public List<CalendarDate> findByServiceId(String serviceId) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<CalendarDate> calendarDates = new ArrayList<>();
         String sql = "SELECT * FROM calendar_dates WHERE service_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {

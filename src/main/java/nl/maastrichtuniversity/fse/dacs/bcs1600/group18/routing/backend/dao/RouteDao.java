@@ -10,18 +10,14 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Route;
 
 public class RouteDao implements Dao<Route,String> {
-    protected final DataSource ds;
-
-    public RouteDao(DataSource ds) {
-        this.ds = ds;
-    }
 
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String path=filePath.replace("\\", "/");
         String sql = "LOAD DATA LOCAL INFILE ? " +
                      "INTO TABLE routes " +
@@ -42,7 +38,7 @@ public class RouteDao implements Dao<Route,String> {
 
     @Override
     public Route findById(String id) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
                 String sql = "SELECT * FROM stops WHERE route_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id);
@@ -63,7 +59,7 @@ public class RouteDao implements Dao<Route,String> {
     
     @Override
     public List<Route> findAll() throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Route> routes = new ArrayList<>();
         String sql = "SELECT * FROM routes";
         try (Statement stmt = connection.createStatement()) {

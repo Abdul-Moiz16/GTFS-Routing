@@ -10,18 +10,15 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Transfer;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.TransferKey;
 
 public class TransferDao implements Dao<Transfer, TransferKey> {
-    protected final DataSource ds;
 
-    public TransferDao(DataSource ds) {
-        this.ds = ds;
-    }
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String path=filePath.replace("\\", "/");
         String sql = "LOAD DATA LOCAL INFILE ? " +
                      "INTO TABLE transfers " +
@@ -42,7 +39,7 @@ public class TransferDao implements Dao<Transfer, TransferKey> {
 
     @Override
     public Transfer findById(TransferKey id) throws SQLException{
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String sql = "SELECT * FROM transfers WHERE (from_stop_id, to_stop_id) = (?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id.getFromStopId());
@@ -64,7 +61,7 @@ public class TransferDao implements Dao<Transfer, TransferKey> {
 
     @Override
     public List<Transfer> findAll() throws SQLException{
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Transfer> transfers = new ArrayList<>();
         String sql = "SELECT * FROM transfers";
         try (Statement stmt = connection.createStatement()) {

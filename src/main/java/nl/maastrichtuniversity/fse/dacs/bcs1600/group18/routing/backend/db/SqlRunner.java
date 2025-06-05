@@ -1,7 +1,5 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db;
 
-import javax.sql.DataSource;
-
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine;
 
 import java.io.BufferedReader;
@@ -12,8 +10,8 @@ import java.sql.Statement;
 
 public final class SqlRunner {
 
-    public static void run(DataSource ds, String classpathSql) {
-        try (Connection c = ds.getConnection();
+    public static void run(String classpathSql) {
+        try (Connection c = DbConnection.getInstance();
              Statement st = c.createStatement();
              BufferedReader in = new BufferedReader(
                  new InputStreamReader(

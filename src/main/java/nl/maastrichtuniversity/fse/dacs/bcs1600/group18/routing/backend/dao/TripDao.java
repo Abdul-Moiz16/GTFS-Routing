@@ -15,20 +15,15 @@ import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph.ConnectionEdge;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Trip;
 
 public class TripDao implements Dao<Trip, String> {
-    protected final DataSource ds;
-
-    public TripDao(DataSource ds) {
-        this.ds = ds;
-    }
-
     @Override
     public void bulkLoad(String filePath) throws SQLException {
         String path = filePath.replace("\\", "/");
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String sql = "LOAD DATA LOCAL INFILE ? " +
                 "INTO TABLE trips " +
                 "FIELDS TERMINATED BY ',' " +
@@ -49,7 +44,7 @@ public class TripDao implements Dao<Trip, String> {
 
     @Override
     public Trip findById(String id) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String sql = "SELECT * FROM trips WHERE trip_id = ?";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
@@ -70,7 +65,7 @@ public class TripDao implements Dao<Trip, String> {
 
     @Override
     public List<Trip> findAll() throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Trip> trips = new ArrayList<>();
         String sql = "SELECT * FROM trips";
         try (Statement stmt = connection.createStatement()) {
@@ -97,7 +92,7 @@ public class TripDao implements Dao<Trip, String> {
      */
     public List<ConnectionEdge> findAllConnectionEdges() throws SQLException {
         List<ConnectionEdge> connections = new ArrayList<>();
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
 
         // This query:
         // 1. Joins consecutive stops in each trip
@@ -167,7 +162,6 @@ public class TripDao implements Dao<Trip, String> {
     Connection connection = null;
     
     try {
-        connection = ds.getConnection();
         
         // Simplified non-recursive query for direct connections
         String sql = "SELECT " +
@@ -189,7 +183,7 @@ public class TripDao implements Dao<Trip, String> {
                 "STR_TO_DATE(st2.arrival_time, '%H:%i:%s')) >= 0 " +
                 "ORDER BY min_duration";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        try (PreparedStatement stmt =DbConnection.getInstance().prepareStatement(sql)) {
             stmt.setString(1, timeStr);
             
             try (ResultSet rs = stmt.executeQuery()) {

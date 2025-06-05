@@ -10,18 +10,13 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Agency;
 
 public class AgencyDao implements Dao<Agency, String> {
-    
-    protected final DataSource ds;
-    
-    public AgencyDao(DataSource ds) {
-        this.ds = ds;
-    }
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String path=filePath.replace("\\", "/");
 
         String sql = "LOAD DATA LOCAL INFILE ? " +
@@ -43,7 +38,7 @@ public class AgencyDao implements Dao<Agency, String> {
 
     @Override
     public Agency findById(String id) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String sql = "SELECT * FROM agency WHERE agency_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id);
@@ -67,7 +62,7 @@ public class AgencyDao implements Dao<Agency, String> {
     
     @Override
     public List<Agency> findAll() throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Agency> agencies = new ArrayList<>();
         String sql = "SELECT * FROM agency";
         try (Statement stmt = connection.createStatement()) {

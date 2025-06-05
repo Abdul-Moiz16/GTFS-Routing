@@ -10,18 +10,14 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
 public class StopDao implements Dao<Stop, String> {
 
-    protected final DataSource ds;
-    
-    public StopDao(DataSource ds) {
-        this.ds = ds;
-    }
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
 
         String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
                      "INTO TABLE stops " +
@@ -44,7 +40,7 @@ public class StopDao implements Dao<Stop, String> {
 
     @Override
     public Stop findById(String id) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
                 String sql = "SELECT * FROM stops WHERE stop_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id);
@@ -65,7 +61,7 @@ public class StopDao implements Dao<Stop, String> {
     
     @Override
     public List<Stop> findAll() throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Stop> stops = new ArrayList<>();
         String sql = "SELECT * FROM stops";
         try (Statement stmt = connection.createStatement()) {
@@ -85,7 +81,7 @@ public class StopDao implements Dao<Stop, String> {
     }
     public List<Stop> findStopsNear(double lat, double lon, double maxDistanceKm) throws SQLException {
         List<Stop> nearbyStops = new ArrayList<>();
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         
         // Find stops within walking distance using Haversine formula
         String sql = "SELECT stop_id, stop_name, stop_lat, stop_lon, " +

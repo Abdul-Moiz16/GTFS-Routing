@@ -10,19 +10,15 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.StopTime;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.StopTimeKey;
 
 public class StopTimeDao implements Dao<StopTime,StopTimeKey> {
 
-    protected final DataSource ds;
-
-    public StopTimeDao(DataSource ds) {
-        this.ds = ds;
-    }
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String LOAD = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
                      //"INTO TABLE stop_times_tmp " +
                      "INTO TABLE stop_times " +
@@ -44,7 +40,7 @@ public class StopTimeDao implements Dao<StopTime,StopTimeKey> {
 
     @Override
     public StopTime findById(StopTimeKey id) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
                 String sql = "SELECT * FROM stop_times WHERE (trip_id,stop_sequence) = (?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id.getTripId());
@@ -67,7 +63,7 @@ public class StopTimeDao implements Dao<StopTime,StopTimeKey> {
     
     @Override
     public List<StopTime> findAll() throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<StopTime> stopTimes = new ArrayList<>();
         String sql = "SELECT * FROM stop_times";
         try (Statement stmt = connection.createStatement()) {
@@ -88,7 +84,7 @@ public class StopTimeDao implements Dao<StopTime,StopTimeKey> {
     }
 
     public List<StopTime> findListByTripId(String tripId) throws SQLException{
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<StopTime> stopTimes = new ArrayList<>();
         String sql="SELECT * FROM stop_times WHERE trip_id = ?";
         try(PreparedStatement stmt = connection.prepareStatement(sql)){

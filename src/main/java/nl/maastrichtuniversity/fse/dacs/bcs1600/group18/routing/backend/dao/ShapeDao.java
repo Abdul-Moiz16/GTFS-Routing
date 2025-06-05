@@ -10,19 +10,14 @@ import java.util.List;
 
 import javax.sql.DataSource;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Shape;
 
 public class ShapeDao implements Dao<Shape, Shape.ShapeId> {
     
-    protected final DataSource ds;
-    
-    public ShapeDao(DataSource ds) {
-        this.ds = ds;
-    }
-    
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String path = filePath.replace("\\", "/");
         
         String sql = "LOAD DATA LOCAL INFILE '" + path + "' " +
@@ -43,7 +38,7 @@ public class ShapeDao implements Dao<Shape, Shape.ShapeId> {
 
     @Override
     public Shape findById(Shape.ShapeId id) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         String sql = "SELECT * FROM shapes WHERE shape_id = ? AND shape_pt_sequence = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id.getShapeId());
@@ -66,7 +61,7 @@ public class ShapeDao implements Dao<Shape, Shape.ShapeId> {
     
     @Override
     public List<Shape> findAll() throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Shape> shapes = new ArrayList<>();
         String sql = "SELECT * FROM shapes";
         try (Statement stmt = connection.createStatement()) {
@@ -90,7 +85,7 @@ public class ShapeDao implements Dao<Shape, Shape.ShapeId> {
      * Find all shape points for a specific shape ID, ordered by sequence
      */
     public List<Shape> findByShapeId(String shapeId) throws SQLException {
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Shape> shapes = new ArrayList<>();
         String sql = "SELECT * FROM shapes WHERE shape_id = ? ORDER BY shape_pt_sequence";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
