@@ -38,13 +38,14 @@ public final class DataSourceProvider {
         
         MysqlDataSource ds = new MysqlDataSource();
         try {
-            ds.setServerName(dotenv.get("DB_HOST", "dbmachine"));
-            ds.setPort(Integer.parseInt(dotenv.get("DB_PORT", "3306")));
-            ds.setDatabaseName(dotenv.get("DB_NAME", "dbname"));
-            ds.setUser(dotenv.get("DB_USER", "routeengine"));
-            ds.setPassword(dotenv.get("DB_PASS", "ejludjujhaiHofvegEbwinJethsUv8"));
-            ds.setAllowMultiQueries(true);
-            ds.setAllowLoadLocalInfile(true);
+            ds.setUrl("jdbc:mysql://routeengine:ejludjujhaiHofvegEbwinJethsUv8@dbmachine:3306/dbname");
+            // ds.setServerName(dotenv.get("DB_HOST", "dbmachine"));
+            // ds.setPort(Integer.parseInt(dotenv.get("DB_PORT", "3306")));
+            // ds.setDatabaseName(dotenv.get("DB_NAME", "dbname"));
+            // ds.setUser(dotenv.get("DB_USER", "routeengine"));
+            // ds.setPassword(dotenv.get("DB_PASS", "ejludjujhaiHofvegEbwinJethsUv8"));
+            // ds.setAllowMultiQueries(true);
+            // ds.setAllowLoadLocalInfile(true);
 
             connection=ds.getConnection();
         } catch (SQLException e) {
