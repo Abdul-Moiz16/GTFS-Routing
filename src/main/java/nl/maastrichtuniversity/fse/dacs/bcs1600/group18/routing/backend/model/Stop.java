@@ -39,6 +39,7 @@ public class Stop {
         return this.stopName;
     }
     public String getVehicleType() { return this.vehicleType; }
+    public int getWheelchairBoarding() { return this.wheelchairBoarding; }
 
     public void setMarker(Circle marker) { this.marker = marker; }
     
