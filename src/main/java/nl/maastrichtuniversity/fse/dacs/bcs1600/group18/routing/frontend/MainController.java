@@ -46,16 +46,18 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 public class MainController implements Initializable {
-    
-//    private final StopLayer layerStop = new StopLayer("/stops.csv");
-//    MapView mapView = new MapView();
+
     private HelsinkiOfflineMapComponent mapComponent = HelsinkiOfflineMapComponent.getInstance();
     private StopDao stopDao = mapComponent.getStopDao();
 
+
     double PressCoordX;
     double PressCoordY;
+    double ReleaseCoordX;
+    double ReleaseCoordY;
 
     private boolean isRoutingMode = false;
     private Point2D routingStartPoint;
@@ -66,6 +68,14 @@ public class MainController implements Initializable {
     private ComboBox<String> fromComboBox;
     @FXML
     private ComboBox<String> toComboBox;
+
+    @FXML
+    private void handleSearchClear(ActionEvent event) {
+        ComboBox<String> source = (ComboBox<String>) event.getSource();
+        source.getSelectionModel().clearSelection();
+        source.getEditor().clear();
+        map.clearHighlights();
+    }
 
     private final ObservableList<String> allStopNames = FXCollections.observableArrayList();
     private final Map<String, Stop> stopNameToStopMap = new HashMap<>();
@@ -83,8 +93,8 @@ public class MainController implements Initializable {
 
     @FXML
     public void clickCheckRelease(MouseEvent event) throws SQLException {
-        double ReleaseCoordX = event.getX();
-        double ReleaseCoordY = event.getY();
+        ReleaseCoordX = event.getX();
+        ReleaseCoordY = event.getY();
         if (PressCoordX == ReleaseCoordX && PressCoordY == ReleaseCoordY) {
             getStationOnClick(ReleaseCoordX, ReleaseCoordY);
             System.out.println("Clicked Check Press");
@@ -97,7 +107,7 @@ public class MainController implements Initializable {
 
     @FXML
     private ChoiceBox<String> LabelsChoiceBox;
-    private final String[] labels = {"Routing", "Stop Info"};
+    private final String[] labels = {"Routing", "Stop Info", "Heat Map"};
     public void getLabelSelection(ActionEvent event) {
         String myLabels = LabelsChoiceBox.getValue();
         isRoutingMode = "Routing".equals(myLabels);
@@ -339,8 +349,14 @@ public class MainController implements Initializable {
 
     private void initializeStopSearchFields() {
 
+        // Set up ComboBoxes
+        setupAutocompleteComboBox(fromComboBox);
+        setupAutocompleteComboBox(toComboBox);
+
         try {
             // Load all stops from database
+            HelsinkiOfflineMapComponent stopDaoObject = HelsinkiOfflineMapComponent.getInstance();
+            StopDao stopDao = stopDaoObject.getStopDao();
             List<Stop> allStops = stopDao.findAll();
             allStopNames.clear();
             stopNameToStopMap.clear();
@@ -351,9 +367,21 @@ public class MainController implements Initializable {
                 allStopNames.add(stopName);
                 stopNameToStopMap.put(stopName, stop);
             }
-            // Set up ComboBoxes
-            setupAutocompleteComboBox(fromComboBox);
-            setupAutocompleteComboBox(toComboBox);
+
+            fromComboBox.getEditor().setOnMouseClicked(e -> {
+                if (fromComboBox.getSelectionModel().getSelectedItem() != null) {
+                    fromComboBox.getSelectionModel().clearSelection();
+                    map.clearHighlights();
+                }
+            });
+
+            toComboBox.getEditor().setOnMouseClicked(e -> {
+                if (toComboBox.getSelectionModel().getSelectedItem() != null) {
+                    toComboBox.getSelectionModel().clearSelection();
+                    map.clearHighlights();
+                }
+            });
+
 
         } catch (SQLException e) {
             System.err.println("Database error" + "Failed to load stops" + e.getMessage());
@@ -361,46 +389,77 @@ public class MainController implements Initializable {
         }
     }
 
+
     private void setupAutocompleteComboBox(ComboBox<String> comboBox) {
         // Make the ComboBox editable
         comboBox.setEditable(true);
+        comboBox.setItems(FXCollections.observableArrayList(stopNameToStopMap.keySet()));
 
         // Set the items
         comboBox.setItems(allStopNames);
 
-        // Add listener for text changes
-        comboBox.getEditor().textProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue.isEmpty()) {
-                comboBox.hide();
-                return;
-            }
-
-            // Filter stops based on input
-            ObservableList<String> filtered = allStopNames.filtered(name ->
-                    name.toLowerCase().contains(newValue.toLowerCase())
-            );
-
-            if (filtered.isEmpty()) {
-                comboBox.hide();
-            } else {
-                comboBox.setItems(filtered);
-                comboBox.show();
+        // Handle text changes
+        comboBox.getEditor().textProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal.isEmpty()) {
+                map.clearHighlights();
             }
         });
 
         // Handle selection
         comboBox.setOnAction(event -> {
-            String selectedName = comboBox.getSelectionModel().getSelectedItem();
-            if (selectedName != null) {
-                Stop selectedStop = stopNameToStopMap.get(selectedName);
-                System.out.println("Found stop: " + (selectedStop != null));
-
-                if (selectedStop != null) {
-                    System.out.println("Centering on: " + selectedStop.getLat() + ", " + selectedStop.getLon());
-                    map.centerMap(selectedStop.getLat(), selectedStop.getLon());
+            String selected = comboBox.getSelectionModel().getSelectedItem();
+            if (selected != null && !selected.isEmpty()) {
+                Stop stop = stopNameToStopMap.get(selected);
+                if (stop != null) {
+                    map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
                 }
             }
         });
+    }
+
+    @FXML
+    private void handleStopSearch(ActionEvent event) {
+        ComboBox<String> source = (ComboBox<String>) event.getSource();
+        String searchText = source.getEditor().getText().trim();
+
+        // Clear previous highlights
+        map.clearHighlights();
+
+        if (!searchText.isEmpty()) {
+            // Find matching stops
+            List<Stop> matches = stopNameToStopMap.values().stream()
+                    .filter(stop -> stop.getStopName().toLowerCase().contains(searchText.toLowerCase()))
+                    .collect(Collectors.toList());
+
+            if (!matches.isEmpty()) {
+                // For single match, select it immediately
+                if (matches.size() == 1) {
+                    selectStop(matches.get(0));
+                }
+                // For multiple matches, show in dropdown
+                else {
+                    ObservableList<String> options = FXCollections.observableArrayList(
+                            matches.stream()
+                                    .map(Stop::getStopName)
+                                    .collect(Collectors.toList())
+                    );
+                    source.setItems(options);
+                    source.show();
+                }
+            }
+        }
+    }
+
+    private void selectStop(Stop stop) {
+        // Update both ComboBoxes
+        fromComboBox.getSelectionModel().select(stop.getStopName());
+        toComboBox.getSelectionModel().select(stop.getStopName());
+
+        // Center and highlight
+        map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
+
+        // Update info display
+        updateStopInfo(stop);
     }
 
     private void updateStopInfo(Stop stop) {
