@@ -19,7 +19,6 @@ public final class SchemaManager implements AutoCloseable {
 
         try {
             Connection connection=DbConnection.getInstance();
-            sqlite= connection.getSchema().contains("sqlite");    
         } catch (SQLException e) {
             e.printStackTrace();
         }
