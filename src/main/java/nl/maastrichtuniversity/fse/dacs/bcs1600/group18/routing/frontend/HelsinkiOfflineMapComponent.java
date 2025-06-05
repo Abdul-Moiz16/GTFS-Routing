@@ -54,9 +54,18 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
     private StopDao stopDao;
 
+    public StopDao getStopDao() {
+        return this.stopDao;
+    }
+
 
     public HelsinkiOfflineMapComponent() {
+        this.setStyle("-fx-background-color: transparent;");
         this.getChildren().add(mapPane);
+
+        this.setPickOnBounds(false);  // Makes the StackPane ignore mouse events
+        mapPane.setPickOnBounds(true); // Lets the mapPane handle mouse events
+
         this.setPrefSize(600, 600);
         mapPane.setPrefSize(this.getPrefWidth(), this.getPrefHeight());
 
@@ -77,13 +86,13 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         updateBusStops();
     }
 
-    private void centerMap(double lat, double lon) {
+    public void centerMap(double lat, double lon) {
         Point2D centerPoint = latLonToPixel(lat, lon, currentZoom);
         translateX = -centerPoint.getX() + mapWidth / 2;
         translateY = -centerPoint.getY() + mapHeight / 2;
     }
 
-    private Point2D latLonToPixel(double lat, double lon, double zoom) {
+    public Point2D latLonToPixel(double lat, double lon, double zoom) {
         double scale = Math.pow(2, zoom);
         double sinLat = Math.sin(Math.toRadians(lat));
 
@@ -93,7 +102,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         return new Point2D(x, y);
     }
 
-    private Point2D pixelToLatLon(double x, double y, double zoom) {
+    public Point2D pixelToLatLon(double x, double y, double zoom) {
         double scale = Math.pow(2, zoom);
         double lon = (x / (TILE_SIZE * scale)) * 360 - 180;
         double latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (TILE_SIZE * scale))));
@@ -104,6 +113,8 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     private void setupMouseControls(Pane root) {
         final double[] dragStartX = {0};
         final double[] dragStartY = {0};
+
+        root.setPickOnBounds(true);
 
         root.setOnMousePressed(event -> {
             dragStartX[0] = event.getX();
@@ -264,13 +275,24 @@ public class HelsinkiOfflineMapComponent extends StackPane {
                 double y = point.getY() + translateY;
 
                 if (x >= 0 && x <= mapWidth && y >= 0 && y <= mapHeight) {
-                    Circle marker = new Circle(5); // Size of the circle
-                    marker.setFill(Color.BLUE); // Fill color
+                    Circle marker = new Circle(4); // Size of the circle
+                    marker.setFill(Color.DODGERBLUE); // Fill color
                     marker.setStroke(Color.DARKBLUE); // Outline color
                     marker.setStrokeWidth(1.5); // Outline thickness
                     marker.setCenterX(x);
                     marker.setCenterY(y);
                     marker.setUserData(stop);
+
+                    marker.setOnMouseEntered(e -> {
+                        marker.setFill(Color.SEAGREEN);  // Brightens on hover
+                        marker.setRadius(6);  // Slightly larger
+                    });
+
+                    marker.setOnMouseExited(e -> {
+                        marker.setFill(Color.DODGERBLUE);
+                        marker.setRadius(4);
+                    });
+
 
                     // Add tooltip with stop name
                     Tooltip.install(marker, new Tooltip(stop.getStopName()));
@@ -280,7 +302,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
                     mapPane.getChildren().add(marker);
                     stopMarkers.put(stop.getStopId(), marker);
-                    stop.setMarker(marker);
+//                    stop.setMarker(marker);
                 }
 
             }
@@ -342,6 +364,9 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         this.setPrefSize(newWidth, newHeight);
         mapPane.setPrefSize(newWidth, newHeight);
 
+        // Make sure the map pane stays at the correct size
+        mapPane.setMaxSize(newWidth, newHeight);
+        mapPane.setMinSize(newWidth, newHeight);
 
         // Update the visible tiles and stops
         refreshMap();

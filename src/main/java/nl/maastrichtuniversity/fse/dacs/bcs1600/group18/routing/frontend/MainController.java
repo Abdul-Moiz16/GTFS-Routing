@@ -4,12 +4,15 @@ import com.gluonhq.maps.MapPoint;
 import com.gluonhq.maps.MapView;
 import com.opencsv.CSVReader;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Point2D;
 import javafx.scene.Scene;
 import javafx.scene.control.ChoiceBox;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.MouseEvent;
@@ -23,21 +26,21 @@ import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.Layers.StopLayer;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
+
 import javafx.event.ActionEvent;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.ResourceBundle;
+import java.sql.SQLException;
+import java.util.*;
 
 public class MainController implements Initializable {
-    
-//    private final StopLayer layerStop = new StopLayer("/stops.csv");
-//    MapView mapView = new MapView();
+
+    private StopDao stopDao;
 
     double PressCoordX;
     double PressCoordY;
@@ -46,6 +49,14 @@ public class MainController implements Initializable {
     private MapPoint routingStartPoint;
     private MapPoint routingEndPoint;
     private MapLayer routingLayer = null;
+
+    @FXML
+    private ComboBox<String> fromComboBox;
+    @FXML
+    private ComboBox<String> toComboBox;
+
+    private final ObservableList<String> allStopNames = FXCollections.observableArrayList();
+    private final Map<String, Stop> stopNameToStopMap = new HashMap<>();
 
     @FXML
     private StackPane mapContainer = new StackPane();
@@ -264,18 +275,26 @@ public class MainController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+
         LabelsChoiceBox.getItems().addAll(labels);
-        LabelsChoiceBox.setOnAction(this::getLabelSelection);
         LabelsChoiceBox.setValue("Routing");
 
+        // Initialize route choice box
         routeChoiceBox.getItems().addAll(routeFilters);
         routeChoiceBox.setValue("All");
 
         routeTime.getChildren().addAll(new Text(routeTimeText));
 
 
+
+        mapContainer.getChildren().clear();
+        mapContainer.getChildren().add(map);
+
+        map.setStyle("-fx-background-color: transparent;");
+
         Platform.runLater(() -> {
             map.setMapSize(mapContainer.getWidth(), mapContainer.getHeight());
+            initializeStopSearchFields();
         });
 
         // Bind to container size changes
@@ -287,7 +306,80 @@ public class MainController implements Initializable {
             map.setMapSize(mapContainer.getWidth(), newVal.doubleValue());
         });
 
-        mapContainer.getChildren().add(map);
 
+    }
+
+    private void initializeStopSearchFields() {
+
+        try {
+            // Load all stops from database
+            List<Stop> allStops = stopDao.findAll();
+            allStopNames.clear();
+            stopNameToStopMap.clear();
+
+            // Populate stop names and mapping
+            for (Stop stop : allStops) {
+                String stopName = stop.getStopName();
+                allStopNames.add(stopName);
+                stopNameToStopMap.put(stopName, stop);
+            }
+            // Set up ComboBoxes
+            setupAutocompleteComboBox(fromComboBox);
+            setupAutocompleteComboBox(toComboBox);
+
+        } catch (SQLException e) {
+            System.err.println("Database error" + "Failed to load stops" + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private void setupAutocompleteComboBox(ComboBox<String> comboBox) {
+        // Make the ComboBox editable
+        comboBox.setEditable(true);
+
+        // Set the items
+        comboBox.setItems(allStopNames);
+
+        // Add listener for text changes
+        comboBox.getEditor().textProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue.isEmpty()) {
+                comboBox.hide();
+                return;
+            }
+
+            // Filter stops based on input
+            ObservableList<String> filtered = allStopNames.filtered(name ->
+                    name.toLowerCase().contains(newValue.toLowerCase())
+            );
+
+            if (filtered.isEmpty()) {
+                comboBox.hide();
+            } else {
+                comboBox.setItems(filtered);
+                comboBox.show();
+            }
+        });
+
+        // Handle selection
+        comboBox.setOnAction(event -> {
+            String selectedName = comboBox.getSelectionModel().getSelectedItem();
+            if (selectedName != null) {
+                Stop selectedStop = stopNameToStopMap.get(selectedName);
+                System.out.println("Found stop: " + (selectedStop != null));
+
+                if (selectedStop != null) {
+                    System.out.println("Centering on: " + selectedStop.getLat() + ", " + selectedStop.getLon());
+                    map.centerMap(selectedStop.getLat(), selectedStop.getLon());
+                }
+            }
+        });
+    }
+
+    private void updateStopInfo(Stop stop) {
+        if (stop != null) {
+            StopInfo.setText(stop.getStopName() + "\n"
+                    + "Lat: " + stop.getLat() + "\n"
+                    + "Lon: " + stop.getLon());
+        }
     }
 }

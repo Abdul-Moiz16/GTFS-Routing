@@ -37,8 +37,6 @@ public class StopDao implements Dao<Stop, String> {
         } catch (SQLException e) {
             throw new SQLException("Error loading stops file: " + e.getMessage(), e);
         }
-        
-        
 
     }
 
