@@ -10,11 +10,10 @@ public final class DbConnection {
     private DbConnection() {}
 
     private void init() throws SQLException {
-        final String DB_URL = "jdbc:mysql://localhost:3306/library";
-        final String USER = "root";
-        final String PASS = "12345";
+        //final String DB_URL = "jdbc:mysql://localhost:3306/library";
+        final String DB_URL = "jdbc:mysql://routeengine:ejludjujhaiHofvegEbwinJethsUv8@dbmachine:3306/dbname";
 
-        conn = DriverManager.getConnection(DB_URL, USER, PASS);
+        conn = DriverManager.getConnection(DB_URL);
         System.out.println("Connected to database");
     }
 

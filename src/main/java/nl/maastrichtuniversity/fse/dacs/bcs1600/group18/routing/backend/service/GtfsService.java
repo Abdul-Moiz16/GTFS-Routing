@@ -4,7 +4,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.Environment;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.Dao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.ZipUtils;
 
 import java.io.File;
@@ -49,7 +49,7 @@ public class GtfsService {
     }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
-        try (Connection conn = DataSourceProvider.getConnection()) {
+        try (Connection conn = DbConnection.getInstance()) {
             conn.setAutoCommit(false);
             try (Statement stmt = conn.createStatement()) {
                 stmt.execute("SET foreign_key_checks = 0;");
