@@ -15,7 +15,7 @@ public final class DataSourceProvider {
 
     public static DataSource build() {
         Dotenv dotenv =Environment.getInstance().dotenv;
-        String driver= dotenv.get("DB_DRIVER", "sqlite").toLowerCase();
+        String driver= dotenv.get("DB_DRIVER", "mysql").toLowerCase();
         return switch (driver) {
             case "mysql" -> mysql(dotenv);
             case "sqlite" -> sqlite(dotenv);
