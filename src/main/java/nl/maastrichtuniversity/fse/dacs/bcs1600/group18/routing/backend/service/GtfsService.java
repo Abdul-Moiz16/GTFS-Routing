@@ -34,20 +34,25 @@ public class GtfsService {
     );
 
     public GtfsService(DaoFactory daoFactory) {
-        SchemaManager man=new SchemaManager();
         this.daoFactory = daoFactory;
+        System.err.println("Attached dao Factory");
         registerProcessors();
     }
 
     private void registerProcessors() {
-        processors.put("agency.txt", daoFactory.getAgencyDao());
-        processors.put("calendar.txt", daoFactory.getCalendarDao());
-        processors.put("calendar_dates.txt", daoFactory.getCalendarDatesDao());
-        processors.put("routes.txt", daoFactory.getRouteDao());
-        processors.put("stops.txt", daoFactory.getStopDao());
-        processors.put("stop_times.txt", daoFactory.getStopTimeDao());
-        processors.put("trips.txt", daoFactory.getTripDao());
-        processors.put("shapes.txt", daoFactory.getShapeDao());
+        try {
+            processors.put("agency.txt", daoFactory.getAgencyDao());
+            processors.put("calendar.txt", daoFactory.getCalendarDao());
+            processors.put("calendar_dates.txt", daoFactory.getCalendarDatesDao());
+            processors.put("routes.txt", daoFactory.getRouteDao());
+            processors.put("stops.txt", daoFactory.getStopDao());
+            processors.put("stop_times.txt", daoFactory.getStopTimeDao());
+            processors.put("trips.txt", daoFactory.getTripDao());
+            processors.put("shapes.txt", daoFactory.getShapeDao());
+    
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
