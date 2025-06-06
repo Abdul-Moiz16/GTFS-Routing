@@ -6,10 +6,13 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.StringReader;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 
 import javax.sql.DataSource;
 
@@ -33,16 +36,30 @@ public final class RoutingEngine {
 
     public static void main(String[] args) throws IOException {
         try (AppContext cnt = AppContext.getInstance()) {
-            RoutingEngine routingEngine = new RoutingEngine();
-            while (true) {
-                BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-                String request = reader.readLine();
-                try {
-                    Map<?, ?> response = routingEngine.request(request).get();
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
+            String filePath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
+
+            if (filePath == null || filePath.trim().isEmpty()) {
+                throw new IllegalArgumentException("Environment variable ROUTING_ENGINE_STORAGE_DIRECTORY is not set.");
             }
+
+            String requestBody = Files.readString(Paths.get(filePath));
+            RoutingEngine routingEngine = new RoutingEngine();
+
+            Map<?, ?> response = routingEngine.request(requestBody).get();
+
+            System.out.println("response: " + response);
+
+            // while (true) {
+            //     BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            //     String request = reader.readLine();
+            //     try {
+            //         Map<?, ?> response = routingEngine.request(request).get();
+            //     } catch (Exception ex) {
+            //         ex.printStackTrace();
+            //     }
+            // }
+        } catch (IOException | InterruptedException | ExecutionException ex) {
+            ex.printStackTrace();
         }
 
     }
