@@ -87,19 +87,25 @@ public class RoutingEngine {
             GtfsService service = new GtfsService(daoFactory);
     
             Object file = request.get("load");
-    
+            System.err.println("Filename: "+ file.toString());
             if (file instanceof String filename) {
                 try {
                     service.loadGtfsData(filename);
+                    System.err.println("File loaded");
                     sendOk("loaded");
                 } catch (Exception e) {
                     e.printStackTrace();
+                    System.err.println("Error loading file: " + e.getMessage());
                     sendError("Error loading file: " + e.getMessage());
                 }
             } else {
+                System.err.println("File not found");
+
                 sendError("Invalid filename");
             }
         } catch (Exception e) {
+            System.err.println("Unexpected error: " + e.getMessage());
+
             e.printStackTrace();
             sendError("Unexpected error: " + e.getMessage());
         }
