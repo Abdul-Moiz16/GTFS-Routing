@@ -23,7 +23,7 @@ public final class DbConnection {
 
         //final String DB_URL = "jdbc:mysql://routeengine:ejludjujhaiHofvegEbwinJethsUv8@dbmachine:3306/dbname";
         conn = DriverManager.getConnection(DB_URL);
-        System.out.println("Connected to database");
+        // System.out.println("Connected to database");
     }
 
     public Connection getConnection() {
