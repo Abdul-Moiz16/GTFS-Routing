@@ -46,6 +46,7 @@ public class RoutingEngine {
                 System.err.println("End of input detected");
                 break;
             }
+            SchemaManager man=new SchemaManager();
 
             if (json instanceof Map<?, ?> request) {
                 try {
@@ -57,9 +58,7 @@ public class RoutingEngine {
                     
                     // Handle load request
                     if (request.containsKey("load")) {
-                        SchemaManager man=new SchemaManager();
                         loadRequest(request);
-                        man.close();
                         continue;
                     }
                     
@@ -73,6 +72,7 @@ public class RoutingEngine {
                 } catch (Exception e) {
                     e.printStackTrace();
                     sendError("Unexpected error: " + e.getMessage());
+                    man.close();
                 }
             }
         }
