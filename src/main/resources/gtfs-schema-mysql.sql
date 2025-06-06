@@ -88,11 +88,6 @@ CREATE TABLE stop_times (
                             departure_time    TIME NOT NULL,
                             stop_id           VARCHAR(64) NOT NULL,
                             stop_sequence     INTEGER     NOT NULL,
-    -- stop_headsign     VARCHAR(255),
-    -- pickup_type       INTEGER,
-    -- drop_off_type     INTEGER,
-    -- shape_dist_traveled REAL,
-    -- timepoint         INTEGER,
                             PRIMARY KEY (trip_id, stop_sequence,arrival_time,departure_time),
                             FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
                             FOREIGN KEY (stop_id) REFERENCES stops(stop_id)
@@ -138,96 +133,4 @@ CREATE TABLE emissions (
 );
 CREATE INDEX idx_emis_vals ON emissions (avg_co2_per_vehicle_per_km,
                                          avg_passenger_count);
-
-CREATE OR REPLACE VIEW v_routes_with_agency AS
-SELECT
-    r.route_id,
-    a.agency_name,
-    r.route_short_name,
-    r.route_long_name,
-    r.route_type,
-    a.agency_url,
-    a.agency_timezone
-FROM routes r
-         LEFT JOIN agency a USING (agency_id);
-
-CREATE OR REPLACE VIEW v_stop_routes AS
-SELECT DISTINCT
-    st.stop_id,
-    r.route_id
-FROM stop_times st
-         JOIN trips  t USING (trip_id)
-         JOIN routes r USING (route_id);
-
-CREATE OR REPLACE VIEW v_connections AS
-SELECT *
-FROM (
-         SELECT
-             t.route_id,
-             st.trip_id,
-             st.stop_id                                                     AS from_stop_id,
-             LEAD(st.stop_id)        OVER (PARTITION BY st.trip_id
-                                       ORDER BY st.stop_sequence)      AS to_stop_id,
-                 st.departure_time                                               AS dep_time,
-             LEAD(st.arrival_time)   OVER (PARTITION BY st.trip_id
-                                       ORDER BY st.stop_sequence)      AS arr_time,
-                 LEAD(st.stop_sequence)  OVER (PARTITION BY st.trip_id
-                                       ORDER BY st.stop_sequence)      AS to_stop_sequence
-         FROM stop_times st
-                  JOIN trips t USING (trip_id)
-     ) AS c
-WHERE c.to_stop_id IS NOT NULL;
-
-CREATE OR REPLACE VIEW v_calendar_all_dates AS
-WITH RECURSIVE dte (
-     service_id, service_date, end_date,
-     monday,tuesday,wednesday,thursday,friday,saturday,sunday
-) AS (
-     SELECT service_id, start_date, end_date,
-            monday,tuesday,wednesday,thursday,friday,saturday,sunday
-     FROM calendar
-     UNION ALL
-     SELECT service_id,
-            DATE_ADD(service_date, INTERVAL 1 DAY),
-            end_date,
-            monday,tuesday,wednesday,thursday,friday,saturday,sunday
-     FROM dte
-     WHERE service_date < end_date
-),
-base_days AS (
-     SELECT service_id, service_date
-     FROM dte
-     WHERE (
-         (DAYOFWEEK(service_date) = 1 AND sunday    = 1) OR
-         (DAYOFWEEK(service_date) = 2 AND monday    = 1) OR
-         (DAYOFWEEK(service_date) = 3 AND tuesday   = 1) OR
-         (DAYOFWEEK(service_date) = 4 AND wednesday = 1) OR
-         (DAYOFWEEK(service_date) = 5 AND thursday  = 1) OR
-         (DAYOFWEEK(service_date) = 6 AND friday    = 1) OR
-         (DAYOFWEEK(service_date) = 7 AND saturday  = 1)
-     )
-),
-added   AS (SELECT service_id, date AS service_date FROM calendar_dates WHERE exception_type = 1),
-removed AS (SELECT service_id, date AS service_date FROM calendar_dates WHERE exception_type = 2)
-
-SELECT *
-FROM (
-         SELECT * FROM base_days
-         UNION
-         SELECT * FROM added
-     ) AS combined
-WHERE (service_id, service_date) NOT IN (SELECT service_id, service_date FROM removed);
-
-CREATE OR REPLACE VIEW v_emissions_by_route AS
-SELECT
-    r.route_id,
-    r.route_short_name,
-    r.route_long_name,
-    e.avg_co2_per_vehicle_per_km,
-    e.avg_passenger_count,
-    ROUND(e.avg_co2_per_vehicle_per_km / NULLIF(e.avg_passenger_count,0), 1)
-        AS g_co2_per_passenger_km
-FROM routes r
-         JOIN emissions e USING (route_id);
-
 SET foreign_key_checks = 1;
