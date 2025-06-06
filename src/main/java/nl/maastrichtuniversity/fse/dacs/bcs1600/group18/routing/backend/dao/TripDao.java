@@ -35,7 +35,6 @@ public class TripDao implements Dao<Trip, String> {
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, path);
             stmt.execute();
-            System.out.println("Successfully loaded trips from file: " + filePath);
         } catch (SQLException e) {
             throw new SQLException("Error loading trips file: " + e.getMessage(), e);
         }

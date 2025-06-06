@@ -30,7 +30,6 @@ public class AgencyDao implements Dao<Agency, String> {
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, path);
             stmt.execute();
-            System.out.println("Successfully loaded agency from file: " + filePath);
         } catch (SQLException e) {
             throw new SQLException("Error loading agency file: " + e.getMessage(), e);
         }

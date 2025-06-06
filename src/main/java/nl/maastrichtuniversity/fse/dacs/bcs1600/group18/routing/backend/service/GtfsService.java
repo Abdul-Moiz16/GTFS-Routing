@@ -66,7 +66,7 @@ public class GtfsService {
                         File entry=files.stream().filter((file)->file.getName().equals(fileNameString)).findFirst().orElse(null);
                         if (!entry.isDirectory()) {
                             processFile(conn, zipFile, entry);
-                            System.out.println("Processed file: " + entry.getName());
+                            //System.out.println("Processed file: " + entry.getName());
                             entry.delete();
                             conn.commit();
                         }

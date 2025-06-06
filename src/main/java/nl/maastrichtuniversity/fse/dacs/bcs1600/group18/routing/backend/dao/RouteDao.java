@@ -30,7 +30,6 @@ public class RouteDao implements Dao<Route,String> {
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, path);
             stmt.execute();
-            System.out.println("Successfully loaded routes from file: " + filePath);
         } catch (SQLException e) {
             throw new SQLException("Error loading routes file: " + e.getMessage(), e);
         }

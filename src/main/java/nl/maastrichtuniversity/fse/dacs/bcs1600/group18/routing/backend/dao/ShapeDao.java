@@ -30,7 +30,6 @@ public class ShapeDao implements Dao<Shape, Shape.ShapeId> {
 
         try (Statement stmt = connection.createStatement()) {
             stmt.execute(sql);
-            System.out.println("Successfully loaded shapes from file: " + filePath);
         } catch (SQLException e) {
             throw new SQLException("Error loading shapes file: " + e.getMessage(), e);
         }

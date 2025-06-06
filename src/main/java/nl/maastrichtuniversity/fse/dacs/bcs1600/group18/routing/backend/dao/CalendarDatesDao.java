@@ -30,7 +30,6 @@ public class CalendarDatesDao implements Dao<CalendarDate, CalendarDate.Calendar
 
         try (Statement stmt = connection.createStatement()) {
             stmt.execute(sql);
-            System.out.println("Successfully loaded calendar_dates from file: " + filePath);
         } catch (SQLException e) {
             throw new SQLException("Error loading calendar_dates file: " + e.getMessage(), e);
         }

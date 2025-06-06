@@ -29,7 +29,6 @@ public class StopDao implements Dao<Stop, String> {
 
         try (Statement stmt = connection.createStatement()) {
             stmt.execute(sql);
-            System.out.println("Successfully loaded stops from file: " + filePath);
         } catch (SQLException e) {
             throw new SQLException("Error loading stops file: " + e.getMessage(), e);
         }

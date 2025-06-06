@@ -31,7 +31,6 @@ public class TransferDao implements Dao<Transfer, TransferKey> {
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, path);
             stmt.execute();
-            System.out.println("Successfully loaded transfers from file: " + filePath);
         } catch (SQLException e) {
             throw new SQLException("Error loading stops transfers: " + e.getMessage(), e);
         }
