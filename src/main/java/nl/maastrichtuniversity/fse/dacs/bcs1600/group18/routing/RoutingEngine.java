@@ -34,8 +34,6 @@ public class RoutingEngine {
     }
 
     public void run() throws IOException {
-        System.err.println("Starting");
-
         while (true) {
             Object json;
             try {
@@ -163,6 +161,7 @@ public class RoutingEngine {
 
     private void sendError(String message) throws IOException {
         responseWriter.write(Map.of("error", message));
+        System.err.println("error: " + message);
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
     }
