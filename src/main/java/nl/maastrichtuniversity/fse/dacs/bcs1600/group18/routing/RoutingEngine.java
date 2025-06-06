@@ -2,6 +2,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing;
 
 import java.io.*;
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Map;
 
 import com.leastfixedpoint.json.JSONReader;
@@ -139,7 +140,7 @@ public class RoutingEngine {
         RoutingService routingService = new RoutingService(daoFactory);
 
         // Delegate to the service
-        Map<String, Object> routeInfo = routingService.findRoute(
+        List<Map<String, Object>> routeInfo = routingService.findRoute(
                 routeFrom, to, startingAtStr, walkingSpeedKmh);
 
         if (routeInfo == null) {

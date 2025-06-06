@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.GTFSDataStore;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.StopTime;
@@ -71,10 +72,12 @@ public class GraphBuilder {
             if (minutes < 0)
                 continue;
 
+
             ConnectionEdge edge = new ConnectionEdge(
                     Integer.parseInt(fromStop.getStopId()),
                     Integer.parseInt(toStop.getStopId()),
-                    minutes);
+                    minutes,
+                    RouteType.TRANSIT);
 
             graph.addEdge(edge);
             transferEdgeCount++;
@@ -118,7 +121,7 @@ public class GraphBuilder {
                 startNodeId,
                 Integer.parseInt(stop.getStopId()),
                 walkingTimeMinutes,
-                "WALKING"));
+                RouteType.WALK));
     }
 
     // Create walking edges from nearby stops to destination
@@ -130,7 +133,7 @@ public class GraphBuilder {
                 Integer.parseInt(stop.getStopId()),
                 endNodeId,
                 walkingTimeMinutes,
-                "WALKING"));
+                RouteType.WALK));
     }
 
     // Find transit connections between the areas
