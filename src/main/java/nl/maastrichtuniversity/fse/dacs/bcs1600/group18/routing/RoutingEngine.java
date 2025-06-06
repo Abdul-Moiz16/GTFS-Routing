@@ -96,6 +96,7 @@ public class RoutingEngine {
                     sendOk("loaded");
                 } catch (Exception e) {
                     e.printStackTrace();
+                    System.err.println("Error loading file: " + e.getMessage());
                     sendError("Error loading file: " + e.getMessage());
                 }
             } else {
