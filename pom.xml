@@ -10,7 +10,6 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>21</maven.compiler.release>
     <javafx.maven.plugin.version>0.0.8</javafx.maven.plugin.version>
-    <exec.mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine</exec.mainClass>
   </properties>
 
   
@@ -77,6 +76,23 @@
           <target>21</target>
       </configuration>
       </plugin>
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.1</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>java</goal>
+            </goals>
+          </execution>
+        </executions>
+        <configuration>
+            <!-- Fully-qualified main class -->
+            <mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine</mainClass>
+    
+        </configuration>
+    </plugin>
     
 
     </plugins>
