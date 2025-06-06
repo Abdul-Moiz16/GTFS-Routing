@@ -35,7 +35,6 @@ public class RoutingEngine {
 
     public void run() throws IOException {
         System.err.println("Starting");
-        SchemaManager man=new SchemaManager();
 
         while (true) {
             Object json;
@@ -74,7 +73,6 @@ public class RoutingEngine {
                     e.printStackTrace();
                     System.err.println("Unexpected error: " + e.getMessage());
                     sendError("Unexpected error: " + e.getMessage());
-                    man.close();
                 }
             }
         }

@@ -5,6 +5,7 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.Environm
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.Dao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.SchemaManager;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.ZipUtils;
 
 import java.io.File;
@@ -33,6 +34,7 @@ public class GtfsService {
     );
 
     public GtfsService(DaoFactory daoFactory) {
+        SchemaManager man=new SchemaManager();
         this.daoFactory = daoFactory;
         registerProcessors();
     }
