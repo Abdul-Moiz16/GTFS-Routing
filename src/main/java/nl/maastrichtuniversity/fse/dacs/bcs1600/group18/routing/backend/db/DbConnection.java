@@ -3,6 +3,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 public final class DbConnection {
     private static DbConnection instance = null;
     private Connection conn = null;
@@ -10,9 +11,16 @@ public final class DbConnection {
     private DbConnection() {}
 
     private void init() throws SQLException {
+        // final String DB_URL = "jdbc:mysql://localhost:3306/routing_engine";
         final String DB_URL = "jdbc:mysql://dbmachine:3306/dbname";
+
+        Properties properties = new Properties();
+        properties.put("user", "routeengine");
+        properties.put("password", "ejludjujhaiHofvegEbwinJethsUv8");
+        properties.put("allowLoadLocalInfile", "true");
+
         //final String DB_URL = "jdbc:mysql://routeengine:ejludjujhaiHofvegEbwinJethsUv8@dbmachine:3306/dbname";
-        conn = DriverManager.getConnection(DB_URL,"routeengine","ejludjujhaiHofvegEbwinJethsUv8");
+        conn = DriverManager.getConnection(DB_URL, properties);
         System.out.println("Connected to database");
     }
 

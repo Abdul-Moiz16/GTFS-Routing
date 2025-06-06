@@ -31,20 +31,20 @@ public final class RoutingEngine {
         this.daoFactory = new DaoFactory();
     }
 
-    public static void main(String[] args) throws IOException{
-        try(AppContext cnt=AppContext.getInstance()){
+    public static void main(String[] args) throws IOException {
+        try (AppContext cnt = AppContext.getInstance()) {
             RoutingEngine routingEngine = new RoutingEngine();
             while (true) {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
                 String request = reader.readLine();
-                try{
+                try {
                     Map<?, ?> response = routingEngine.request(request).get();
-                }catch(Exception ex){
-
+                } catch (Exception ex) {
+                    ex.printStackTrace();
                 }
             }
         }
-        
+
     }
 
     public CompletableFuture<Map<?, ?>> request(String bodyString) throws IOException {
@@ -53,7 +53,7 @@ public final class RoutingEngine {
             if (body.startsWith("\"") && body.endsWith("\"")) {
                 body = body.substring(1, body.length() - 1);
             }
-            if (body.contains("\\")){
+            if (body.contains("\\")) {
                 body = body.replace("\\", "\\\\");
             }
             requestReader = new JSONReader(new StringReader(body));
@@ -83,7 +83,7 @@ public final class RoutingEngine {
                 }
 
             } catch (Exception e) {
-                
+
             }
 
             return responseMap;

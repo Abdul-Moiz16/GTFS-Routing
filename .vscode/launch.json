@@ -8,6 +8,12 @@
             "type": "java",
             "name": "RoutingEngine",
             "request": "launch",
+            "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine"
+        },
+        {
+            "type": "java",
+            "name": "RoutingEngine",
+            "request": "launch",
             "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.RoutingEngine",
             "projectName": "routing-engine"
         },
