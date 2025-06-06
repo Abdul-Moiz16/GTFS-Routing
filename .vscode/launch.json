@@ -6,6 +6,15 @@
     "configurations": [
         {
             "type": "java",
+            "name": "RoutingApplication",
+            "request": "launch",
+            "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingApplication",
+            "projectName": "routing",
+            "vmArgs": "--module-path /Users/paddu/Downloads/javafx-sdk-21.0.1/lib --add-modules javafx.controls,javafx.fxml"
+
+        },
+        {
+            "type": "java",
             "name": "RoutingEngine",
             "request": "launch",
             "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.RoutingEngine",
@@ -51,7 +60,8 @@
             "name": "RoutingEngine",
             "request": "launch",
             "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine",
-            "projectName": "routing-engine"
+            "projectName": "routing-engine",
+            "vmArgs": "--module-path /Users/paddu/Downloads/javafx-sdk-21.0.1/lib --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",

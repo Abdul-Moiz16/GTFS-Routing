@@ -32,7 +32,7 @@ public final class RoutingEngine {
     }
 
     public static void main(String[] args) throws IOException{
-        try(AppContext cnt=AppContext.getInstance()){
+        try(AppContext cnt=null){
             RoutingEngine routingEngine = new RoutingEngine();
             while (true) {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));

@@ -10,10 +10,10 @@ public final class DbConnection {
     private DbConnection() {}
 
     private void init() throws SQLException {
-        final String DB_URL = "jdbc:mysql://dbmachine:3306/dbname";
+        final String DB_URL = "jdbc:mysql://localhost:3306/routing_engine?allowLoadLocalInfile=true";
         //final String DB_URL = "jdbc:mysql://routeengine:ejludjujhaiHofvegEbwinJethsUv8@dbmachine:3306/dbname";
-        conn = DriverManager.getConnection(DB_URL,"routeengine","ejludjujhaiHofvegEbwinJethsUv8");
-        System.out.println("Connected to database");
+        conn = DriverManager.getConnection(DB_URL,"root","");
+        //System.out.println("Connected to database");
     }
 
     public Connection getConnection() {
