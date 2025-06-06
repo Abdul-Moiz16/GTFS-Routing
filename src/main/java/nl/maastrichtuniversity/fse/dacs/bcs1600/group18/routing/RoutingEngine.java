@@ -56,6 +56,7 @@ public class RoutingEngine {
                     
                     // Handle load request
                     if (request.containsKey("load")) {
+                        System.err.println("before load");
                         loadRequest(request);
                         continue;
                     }
@@ -93,7 +94,6 @@ public class RoutingEngine {
                     sendOk("loaded");
                 } catch (Exception e) {
                     e.printStackTrace();
-                    System.err.println("Error loading file: " + e.getMessage());
                     sendError("Error loading file: " + e.getMessage());
                 }
             } else {
