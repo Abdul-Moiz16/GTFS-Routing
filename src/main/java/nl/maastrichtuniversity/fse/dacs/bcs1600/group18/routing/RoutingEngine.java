@@ -118,10 +118,10 @@ public final class RoutingEngine {
                 if (json instanceof Map<?, ?>) {
                     Map<?, ?> request = (Map<?, ?>) json;
                     if (request.containsKey("ping")) {
-                        responseMap = pingRequest(request);
+                        //responseMap = pingRequest(request);
                     }
                     if (request.containsKey("load")) {
-                        responseMap = loadRequest(request);
+                        //responseMap = loadRequest(request);
                     }
                     if (request.containsKey("routeFrom")) {
                         routeRequest(request);
@@ -143,7 +143,7 @@ public final class RoutingEngine {
         return Map.of("pong", request.get("ping"));
     }
 
-    private Map<?, ?> loadRequest(Map<?, ?> request) throws IOException {
+    private void loadRequest(Map<?, ?> request) throws IOException {
         try {
             // Initialize the GTFS service
             GtfsService service = new GtfsService(daoFactory);
@@ -154,26 +154,21 @@ public final class RoutingEngine {
                 try {
                     service.loadGtfsData(filename);
                     sendOk("loaded");
-                    return Map.of("ok", "loaded");
                 } catch (Exception e) {
                     e.printStackTrace(); // Print full stack trace for debugging
                     sendError("Error loading file: " + e.getMessage());
-                    return Map.of("error", e.getMessage());
                 }
             } else {
                 sendError("Invalid filename");
-                return Map.of("error", "Invalid filename");
             }
         } catch (Exception e) {
             e.printStackTrace();
             sendError("Unexpected error: " + e.getMessage());
-            return Map.of("error", e.getMessage());
         }
     }
-    private Map<?, ?> routeRequest(Map<?, ?> request) throws IOException, SQLException {
+    private void routeRequest(Map<?, ?> request) throws IOException, SQLException {
         if (daoFactory == null) {
             sendError("GTFS data not loaded");
-            return null;
         }
 
         // Get nested coordinate objects
@@ -183,7 +178,6 @@ public final class RoutingEngine {
 
         if (routeFrom == null || to == null) {
             sendError("Missing or invalid coordinates");
-            return null;
         }
 
         // Get walking speed (default to 5 km/h if not specified)
@@ -198,12 +192,10 @@ public final class RoutingEngine {
 
         if (routeInfo == null) {
             sendError("Could not calculate route");
-            return null;
         }
 
         // Send the routing result
         sendOk(routeInfo);
-        return Map.of("ok", routeInfo);
     }
 
     private Double getDoubleValue(Map<?, ?> map, String key) {
