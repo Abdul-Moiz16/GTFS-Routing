@@ -37,9 +37,16 @@ public final class RoutingEngine {
             while (true) {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
                 String request = reader.readLine();
+
+                if (request == null || request.trim().isEmpty()) {
+                    System.out.println("No request entered.");
+                    continue;
+                }
+
                 try {
                     System.out.println("request " + request);
                     Map<?, ?> response = routingEngine.request(request).get();
+                    System.out.println("response " + response);
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
