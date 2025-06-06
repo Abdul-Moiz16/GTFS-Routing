@@ -59,6 +59,8 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     private double mapWidth = 500;
     private double mapHeight = 500;
 
+    private MainController mainController;
+
     private StopDao stopDao;
 
 
@@ -335,26 +337,30 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         return marker;
     }
 
-    private void updateMarkerAppearance(Circle marker, String stopId) {
-        if (isPermanentlyHighlighted(stopId)) {
-            // Permanently highlighted (from/to selection)
-            String type = getHighlightType(stopId);
-            marker.setFill("from".equals(type) ? Color.MAGENTA : Color.FUCHSIA);
-            marker.setStroke(Color.NAVY);
-            marker.setStrokeWidth(1.5);
-            marker.setRadius(6);
-        }
-        else if (stopId.equals(temporaryHighlightId)) {
-            // Temporarily highlighted (hover)
-            marker.setFill(Color.CYAN);
-            marker.setRadius(6);
-        }
-        else {
-            // Basic stop (default)
-            marker.setFill(Color.DODGERBLUE);
-            marker.setStroke(Color.NAVY);
-            marker.setStrokeWidth(1.5);
-            marker.setRadius(4);
+    public void updateMarkerAppearance(Circle marker, String stopId) {
+        if (mainController.isHeatMapMode()) {
+            //TODO: Assign colors for heatmap
+        } else {
+            if (isPermanentlyHighlighted(stopId)) {
+                // Permanently highlighted (from/to selection)
+                String type = getHighlightType(stopId);
+                marker.setFill("from".equals(type) ? Color.MAGENTA : Color.FUCHSIA);
+                marker.setStroke(Color.NAVY);
+                marker.setStrokeWidth(1.5);
+                marker.setRadius(6);
+            }
+            else if (stopId.equals(temporaryHighlightId)) {
+                // Temporarily highlighted (hover)
+                marker.setFill(Color.CYAN);
+                marker.setRadius(6);
+            }
+            else {
+                // Basic stop (default)
+                marker.setFill(Color.DODGERBLUE);
+                marker.setStroke(Color.NAVY);
+                marker.setStrokeWidth(1.5);
+                marker.setRadius(4);
+            }
         }
     }
 
@@ -469,4 +475,20 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     }
 
 
+    public Point2D screenToLatLon(double screenX, double screenY) {
+        double globalPixelX = screenX - translateX;
+        double globalPixelY = screenY - translateY;
+        return pixelToLatLon(globalPixelX, globalPixelY, currentZoom);
+    }
+
+
+
+//    public void clearSearch() {
+//        highlightedStopIds.clear();
+//        stopMarkers.values().forEach(marker -> {
+//            marker.setFill(Color.DODGERBLUE);
+//            marker.setRadius(4);
+//        });
+//        refreshMap();
+//    }
 }
