@@ -8,6 +8,7 @@ import java.io.OutputStreamWriter;
 import java.io.StringReader;
 import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
@@ -142,7 +143,7 @@ public final class RoutingEngine {
         RoutingService routingService = new RoutingService(daoFactory);
 
         // Delegate to the service
-        Map<String, Object> routeInfo = routingService.findRoute(
+        List<Map<String, Object>> routeInfo = routingService.findRoute(
                 routeFrom, to, startingAtStr, walkingSpeedKmh);
 
         if (routeInfo == null) {
