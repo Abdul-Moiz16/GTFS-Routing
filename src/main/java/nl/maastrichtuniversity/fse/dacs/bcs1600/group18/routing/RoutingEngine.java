@@ -25,7 +25,7 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.
 public final class RoutingEngine {
     private DaoFactory daoFactory;
     private JSONReader requestReader;
-    private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
+    private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.err));
 
     public RoutingEngine() {
         this.daoFactory = new DaoFactory();
