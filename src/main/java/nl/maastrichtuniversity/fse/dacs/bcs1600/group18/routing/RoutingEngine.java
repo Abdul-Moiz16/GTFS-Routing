@@ -24,7 +24,7 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.
 
 public final class RoutingEngine {
     private DaoFactory daoFactory;
-    private JSONReader requestReader;
+    private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
     private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.err));
 
     public RoutingEngine() {
@@ -32,34 +32,44 @@ public final class RoutingEngine {
     }
 
     public static void main(String[] args) throws IOException {
-        try (AppContext cnt = AppContext.getInstance()) {
-            RoutingEngine routingEngine = new RoutingEngine();
-            routingEngine.request("");
-            // while (true) {
-            //     BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-            //     String request = reader.readLine();
+        AppContext.getInstance();
+        new RoutingEngine().run();
+    }
+    public void run() throws IOException{
+        while(true){
+            try {
+                Object json;
+                try {
+                    json = requestReader.read();
+                } catch (JSONSyntaxError e) {
+                    sendError("Bad JSON input");
+                    break;
+                } catch (EOFException e) {
+                    System.err.println("End of input detected");
+                    break;
+                }
+                if (json instanceof Map<?, ?>) {
+                    Map<?, ?> request = (Map<?, ?>) json;
+                    if (request.containsKey("ping")) {
+                        pingRequest(request);
+                    }
+                    if (request.containsKey("load")) {
+                        loadRequest(request);
+                    }
+                    if (request.containsKey("routeFrom")) {
+                        routeRequest(request);
+                    }
 
-            //     if (request == null || request.trim().equalsIgnoreCase("exit")) {
-            //          break;
-            //     }
+                }
 
-            //     if (request.trim().isEmpty()) {
-            //          System.out.println("Empty input. Please try again.");
-            //          continue;
-            //     }
+            } catch (Exception e) {
 
-            //     try {
-            //         Map<?, ?> response = routingEngine.request("");
-            //     } catch (Exception ex) {
-            //         ex.printStackTrace();
-            //     }
-            // }
+            }
+
         }
-
     }
 
     public void request(String bodyString) throws IOException {
-            requestReader = new JSONReader(new InputStreamReader(System.in));
             Object json = null;
 
             while(true){
@@ -137,10 +147,9 @@ public final class RoutingEngine {
         });
     }
 
-    private Map<?, ?> pingRequest(Map<?, ?> request) throws IOException {
+    private void pingRequest(Map<?, ?> request) throws IOException {
 
         sendOk(Map.of("pong", request.get("ping")));
-        return Map.of("pong", request.get("ping"));
     }
 
     private void loadRequest(Map<?, ?> request) throws IOException {
@@ -166,6 +175,7 @@ public final class RoutingEngine {
             sendError("Unexpected error: " + e.getMessage());
         }
     }
+
     private void routeRequest(Map<?, ?> request) throws IOException, SQLException {
         if (daoFactory == null) {
             sendError("GTFS data not loaded");
