@@ -139,7 +139,7 @@ public class RoutingEngine {
         RoutingService routingService = new RoutingService(daoFactory);
 
         // Delegate to the service
-        Map<String, Object> routeInfo = routingService.findRoute(
+        List<Map<String, Object>> routeInfo = routingService.findRoute(
                 routeFrom, to, startingAtStr, walkingSpeedKmh);
 
         if (routeInfo == null) {

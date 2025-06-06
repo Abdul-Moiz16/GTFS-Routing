@@ -48,7 +48,7 @@ public class RoutingService {
         return latestPath;
     }
 
-    public Map<String, Object> findRoute(Map<?, ?> routeFrom, Map<?, ?> to,
+    public List<Map<String, Object>> findRoute(Map<?, ?> routeFrom, Map<?, ?> to,
             String startingAtStr, Double walkingSpeedKmh) throws IOException, SQLException {
             
         // Extract and validate coordinates
@@ -162,15 +162,13 @@ class AStarPathFinderService implements PathFinderService {
 }
 
 interface RouteFormatterService {
-    Map<String, Object> formatRoute(Graph graph, List<Integer> path, LocalTime startTime);
+    List<Map<String, Object>> formatRoute(Graph graph, List<Integer> path, LocalTime startTime);
 }
 
 class RouteFormatterServiceImpl implements RouteFormatterService {
     @Override
-    public Map<String, Object> formatRoute(Graph graph, List<Integer> path, LocalTime startTime) {
-        Map<String, Object> routeInfo = new HashMap<>();
+    public List<Map<String, Object>> formatRoute(Graph graph, List<Integer> path, LocalTime startTime) {
         List<Map<String, Object>> steps = new ArrayList<>();
-        routeInfo.put("steps", steps);
         
         Map<Integer, StopNode> nodes = graph.getNodes();
         Map<Integer, List<ConnectionEdge>> connections = graph.getConnectionEdges();
@@ -193,7 +191,7 @@ class RouteFormatterServiceImpl implements RouteFormatterService {
             steps.add(step);
         }
         
-        return routeInfo;
+        return steps;
     }
     
     private ConnectionEdge findEdge(Map<Integer, List<ConnectionEdge>> connections, 
