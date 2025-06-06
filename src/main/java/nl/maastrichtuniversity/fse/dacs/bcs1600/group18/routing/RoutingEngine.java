@@ -84,9 +84,14 @@ public class RoutingEngine {
     private void loadRequest(Map<?, ?> request) throws IOException {
         try {
             // Initialize the GTFS service
+            System.err.println("Just inside method");
             GtfsService service = new GtfsService(daoFactory);
+            System.err.println("after initializing GtfsService");
+
     
             Object file = request.get("load");
+            System.err.println("after getting request");
+
             System.err.println("Filename: "+ file.toString());
             if (file instanceof String filename) {
                 try {
