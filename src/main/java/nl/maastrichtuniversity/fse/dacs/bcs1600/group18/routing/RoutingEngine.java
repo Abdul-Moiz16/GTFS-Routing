@@ -48,9 +48,7 @@ public final class RoutingEngine {
                 }
 
                 try {
-                    System.out.println("request " + request);
                     Map<?, ?> response = routingEngine.request(request).get();
-                    System.out.println("response " + response);
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
