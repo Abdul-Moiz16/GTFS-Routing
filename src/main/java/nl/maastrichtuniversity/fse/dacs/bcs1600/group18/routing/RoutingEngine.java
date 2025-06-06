@@ -38,8 +38,13 @@ public final class RoutingEngine {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
                 String request = reader.readLine();
 
-                if (request == null || request.trim().isEmpty()) {
-                    System.out.println("No request entered.");
+                if (request == null || request.trim().equalsIgnoreCase("exit")) {
+                    System.out.println("Exiting loop.");
+                    break;
+                }
+
+                if (request.trim().isEmpty()) {
+                    System.out.println("Empty input. Please try again.");
                     continue;
                 }
 
