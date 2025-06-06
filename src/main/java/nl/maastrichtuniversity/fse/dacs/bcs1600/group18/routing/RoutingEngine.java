@@ -34,25 +34,26 @@ public final class RoutingEngine {
     public static void main(String[] args) throws IOException {
         try (AppContext cnt = AppContext.getInstance()) {
             RoutingEngine routingEngine = new RoutingEngine();
-            while (true) {
-                //BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-                //String request = reader.readLine();
+            Map<?, ?> response = routingEngine.request("");
+            // while (true) {
+            //     //BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            //     //String request = reader.readLine();
 
-                // if (request == null || request.trim().equalsIgnoreCase("exit")) {
-                //     break;
-                // }
+            //     // if (request == null || request.trim().equalsIgnoreCase("exit")) {
+            //     //     break;
+            //     // }
 
-                // if (request.trim().isEmpty()) {
-                //     System.out.println("Empty input. Please try again.");
-                //     continue;
-                // }
+            //     // if (request.trim().isEmpty()) {
+            //     //     System.out.println("Empty input. Please try again.");
+            //     //     continue;
+            //     // }
 
-                try {
-                    Map<?, ?> response = routingEngine.request("");
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-            }
+            //     try {
+            //         Map<?, ?> response = routingEngine.request("");
+            //     } catch (Exception ex) {
+            //         ex.printStackTrace();
+            //     }
+            // }
         }
 
     }
