@@ -35,20 +35,20 @@ public final class RoutingEngine {
         try (AppContext cnt = AppContext.getInstance()) {
             RoutingEngine routingEngine = new RoutingEngine();
             while (true) {
-                BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-                String request = reader.readLine();
+                //BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+                //String request = reader.readLine();
 
-                if (request == null || request.trim().equalsIgnoreCase("exit")) {
-                    break;
-                }
+                // if (request == null || request.trim().equalsIgnoreCase("exit")) {
+                //     break;
+                // }
 
-                if (request.trim().isEmpty()) {
-                    System.out.println("Empty input. Please try again.");
-                    continue;
-                }
+                // if (request.trim().isEmpty()) {
+                //     System.out.println("Empty input. Please try again.");
+                //     continue;
+                // }
 
                 try {
-                    Map<?, ?> response = routingEngine.request(request).get();
+                    Map<?, ?> response = routingEngine.request("").get();
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
@@ -59,14 +59,14 @@ public final class RoutingEngine {
 
     public CompletableFuture<Map<?, ?>> request(String bodyString) throws IOException {
         return CompletableFuture.supplyAsync(() -> {
-            String body = bodyString.trim();
-            if (body.startsWith("\"") && body.endsWith("\"")) {
-                body = body.substring(1, body.length() - 1);
-            }
-            if (body.contains("\\")) {
-                body = body.replace("\\", "\\\\");
-            }
-            requestReader = new JSONReader(new StringReader(body));
+            // String body = bodyString.trim();
+            // if (body.startsWith("\"") && body.endsWith("\"")) {
+            //     body = body.substring(1, body.length() - 1);
+            // }
+            // if (body.contains("\\")) {
+            //     body = body.replace("\\", "\\\\");
+            // }
+            requestReader = new JSONReader(new InputStreamReader(System.in));
             Map<?, ?> responseMap = new HashMap<>();
             Object json = null;
 
