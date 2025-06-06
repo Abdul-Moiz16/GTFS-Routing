@@ -34,6 +34,7 @@ public class GtfsService {
     );
 
     public GtfsService(DaoFactory daoFactory) {
+        SchemaManager man=new SchemaManager();
         this.daoFactory = daoFactory;
         System.err.println("Attached dao Factory");
         registerProcessors();
