@@ -38,6 +38,7 @@ public final class RoutingEngine {
                 BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
                 String request = reader.readLine();
                 try {
+                    System.out.println("request " + request);
                     Map<?, ?> response = routingEngine.request(request).get();
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -47,7 +48,7 @@ public final class RoutingEngine {
 
     }
 
-    public CompletableFuture<Map<?, ?>> request(String bodyString) throws IOException {
+    public String<Map<?, ?>> request(String bodyString) throws IOException {
         return CompletableFuture.supplyAsync(() -> {
             String body = bodyString.trim();
             if (body.startsWith("\"") && body.endsWith("\"")) {
