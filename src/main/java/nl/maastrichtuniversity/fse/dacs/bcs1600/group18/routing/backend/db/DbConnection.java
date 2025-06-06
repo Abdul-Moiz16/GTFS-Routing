@@ -12,15 +12,17 @@ public final class DbConnection {
 
     private void init() throws SQLException {
         // final String DB_URL = "jdbc:mysql://localhost:3306/routing_engine";
-        final String DB_URL = "jdbc:mysql://dbmachine:3306/dbname";
+        // final String DB_URL = "jdbc:mysql://dbmachine:3306/dbname";
 
-        Properties properties = new Properties();
-        properties.put("user", "routeengine");
-        properties.put("password", "ejludjujhaiHofvegEbwinJethsUv8");
-        properties.put("allowLoadLocalInfile", "true");
+        String DB_URL = System.getenv("ROUTING_ENGINE_MYSQL_JDBC");
+
+        // Properties properties = new Properties();
+        // properties.put("user", "routeengine");
+        // properties.put("password", "ejludjujhaiHofvegEbwinJethsUv8");
+        // properties.put("allowLoadLocalInfile", "true");
 
         //final String DB_URL = "jdbc:mysql://routeengine:ejludjujhaiHofvegEbwinJethsUv8@dbmachine:3306/dbname";
-        conn = DriverManager.getConnection(DB_URL, properties);
+        conn = DriverManager.getConnection(DB_URL);
         System.out.println("Connected to database");
     }
 
