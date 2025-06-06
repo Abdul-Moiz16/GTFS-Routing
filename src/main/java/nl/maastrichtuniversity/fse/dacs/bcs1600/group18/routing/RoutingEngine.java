@@ -35,6 +35,8 @@ public class RoutingEngine {
 
     public void run() throws IOException {
         System.err.println("Starting");
+        SchemaManager man=new SchemaManager();
+
         while (true) {
             Object json;
             try {
@@ -46,7 +48,6 @@ public class RoutingEngine {
                 System.err.println("End of input detected");
                 break;
             }
-            SchemaManager man=new SchemaManager();
 
             if (json instanceof Map<?, ?> request) {
                 try {
