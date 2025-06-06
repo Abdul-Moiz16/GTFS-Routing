@@ -72,6 +72,7 @@ public class RoutingEngine {
                     sendError("Bad request");
                 } catch (Exception e) {
                     e.printStackTrace();
+                    System.err.println("Unexpected error: " + e.getMessage());
                     sendError("Unexpected error: " + e.getMessage());
                     man.close();
                 }
