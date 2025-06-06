@@ -48,7 +48,7 @@ public final class RoutingEngine {
                 // }
 
                 try {
-                    Map<?, ?> response = routingEngine.request("").get();
+                    Map<?, ?> response = routingEngine.request("");
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
@@ -57,16 +57,54 @@ public final class RoutingEngine {
 
     }
 
-    public CompletableFuture<Map<?, ?>> request(String bodyString) throws IOException {
-        return CompletableFuture.supplyAsync(() -> {
-            // String body = bodyString.trim();
-            // if (body.startsWith("\"") && body.endsWith("\"")) {
-            //     body = body.substring(1, body.length() - 1);
-            // }
-            // if (body.contains("\\")) {
-            //     body = body.replace("\\", "\\\\");
-            // }
+    public Map<?, ?> request(String bodyString) throws IOException {
             requestReader = new JSONReader(new InputStreamReader(System.in));
+            Map<?, ?> responseMap = new HashMap<>();
+            Object json = null;
+
+            while(true){
+                try {
+                    try {
+                        json = requestReader.read();
+                    } catch (JSONSyntaxError e) {
+                        sendError("Bad JSON input");
+                        break;
+                    } catch (EOFException e) {
+                        System.err.println("End of input detected");
+                        break;
+                    }
+                    if (json instanceof Map<?, ?>) {
+                        Map<?, ?> request = (Map<?, ?>) json;
+                        if (request.containsKey("ping")) {
+                            responseMap = pingRequest(request);
+                        }
+                        if (request.containsKey("load")) {
+                            responseMap = loadRequest(request);
+                        }
+                        if (request.containsKey("routeFrom")) {
+                            routeRequest(request);
+                        }
+    
+                    }
+    
+                } catch (Exception e) {
+    
+                }
+
+            }
+            return responseMap;
+    }
+
+    public CompletableFuture<Map<?, ?>> request2(String bodyString) throws IOException {
+        return CompletableFuture.supplyAsync(() -> {
+            String body = bodyString.trim();
+            if (body.startsWith("\"") && body.endsWith("\"")) {
+                body = body.substring(1, body.length() - 1);
+            }
+            if (body.contains("\\")) {
+                body = body.replace("\\", "\\\\");
+            }
+            requestReader = new JSONReader(new StringReader(body));
             Map<?, ?> responseMap = new HashMap<>();
             Object json = null;
 
