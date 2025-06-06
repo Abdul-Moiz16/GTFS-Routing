@@ -36,28 +36,28 @@ public final class RoutingEngine {
 
     public static void main(String[] args) throws IOException {
         try (AppContext cnt = AppContext.getInstance()) {
-            String filePath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
+            // String filePath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
 
-            if (filePath == null || filePath.trim().isEmpty()) {
-                throw new IllegalArgumentException("Environment variable ROUTING_ENGINE_STORAGE_DIRECTORY is not set.");
-            }
-
-            String requestBody = Files.readString(Paths.get(filePath));
-            RoutingEngine routingEngine = new RoutingEngine();
-
-            Map<?, ?> response = routingEngine.request(requestBody).get();
-
-            System.out.println("response: " + response);
-
-            // while (true) {
-            //     BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-            //     String request = reader.readLine();
-            //     try {
-            //         Map<?, ?> response = routingEngine.request(request).get();
-            //     } catch (Exception ex) {
-            //         ex.printStackTrace();
-            //     }
+            // if (filePath == null || filePath.trim().isEmpty()) {
+            //     throw new IllegalArgumentException("Environment variable ROUTING_ENGINE_STORAGE_DIRECTORY is not set.");
             // }
+
+            // String requestBody = Files.readString(Paths.get(filePath));
+            // RoutingEngine routingEngine = new RoutingEngine();
+
+            // Map<?, ?> response = routingEngine.request(requestBody).get();
+
+            // System.out.println("response: " + response);
+
+            while (true) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+                String request = reader.readLine();
+                try {
+                    Map<?, ?> response = routingEngine.request(request).get();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            }
         } catch (IOException | InterruptedException | ExecutionException ex) {
             ex.printStackTrace();
         }
