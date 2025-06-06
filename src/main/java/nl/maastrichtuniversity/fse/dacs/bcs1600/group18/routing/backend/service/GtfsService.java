@@ -59,6 +59,9 @@ public class GtfsService {
             try (ZipFile zipFile = new ZipFile(zipPath)) {
                 // String destPath=Environment.getInstance().dotenv.get("STORAGE_DIRECTORY")+"/gtfs";
                 String destPath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
+                if(destPath.equals(null)){
+                    destPath=System.getProperty("java.io.tempdir");
+                }
                 File destDir=new File(destPath);
 
                 if(destDir.mkdirs()|| destDir.exists()){
