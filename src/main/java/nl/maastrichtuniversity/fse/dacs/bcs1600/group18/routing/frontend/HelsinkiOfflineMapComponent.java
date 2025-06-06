@@ -46,7 +46,11 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     private final Pane mapPane = new Pane();
     private final Map<String, Image> tileImageCache = new HashMap<>();
     private final Map<String, ImageView> tileViewCache = new HashMap<>();
+
+
     private final Map<String, Circle> stopMarkers = new HashMap<>();
+    private final Map<String, String> stopHighlights = new HashMap<>();
+    private String temporaryHighlightId = null;
 
     private double currentZoom = INITIAL_ZOOM;
     public double getCurrentZoom() { return currentZoom; }
@@ -57,8 +61,6 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
     private StopDao stopDao;
 
-    private String currentlyHighlightedStopId = null;
-    private final Set<String> highlightedStopIds = new HashSet<>();
 
 
     public static HelsinkiOfflineMapComponent getInstance() {
@@ -97,17 +99,25 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         refreshMap();
     }
 
-    public void centerMap(double lat, double lon, String stopId) {
+    public void centerMap(double lat, double lon, String stopId, String highlightType) {
         Point2D centerPoint = latLonToPixel(lat, lon, currentZoom);
         translateX = -centerPoint.getX() + mapWidth / 2;
         translateY = -centerPoint.getY() + mapHeight / 2;
 
-        highlightStop(stopId);
+        if (stopId != null) {
+            highlightStop(stopId, highlightType); // Now includes highlight type
+        }
+
         refreshMap();
     }
 
+    // Overload for backward compatibility
+    public void centerMap(double lat, double lon, String stopId) {
+        centerMap(lat, lon, stopId, "from"); // Default to "from" type
+    }
+
     public void centerMap(double lat, double lon) {
-        centerMap(lat, lon, null);
+        centerMap(lat, lon, null, null);
     }
 
     public Point2D latLonToPixel(double lat, double lon, double zoom) {
@@ -123,8 +133,10 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     public Point2D pixelToLatLon(double x, double y, double zoom) {
         double scale = Math.pow(2, zoom);
         double lon = (x / (TILE_SIZE * scale)) * 360 - 180;
+
         double latRad = Math.atan(Math.sinh(Math.PI * (1 - 2 * y / (TILE_SIZE * scale))));
         double lat = Math.toDegrees(latRad);
+
         return new Point2D(lat, lon);
     }
 
@@ -261,9 +273,6 @@ public class HelsinkiOfflineMapComponent extends StackPane {
                     System.err.println("Error loading tile: " + tileFile);
                     return;
                 }
-            } else {
-                // You could display a placeholder here
-                return;
             }
         }
 
@@ -277,12 +286,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
 
     private void updateBusStops() {
-        // Clear existing markers from the pane but keep them in the map
-        stopMarkers.values().forEach(marker -> mapPane.getChildren().remove(marker));
-
-//        // Remember which stops were highlighted before refresh
-//        Set<String> previouslyHighlighted = new HashSet<>(highlightedStopIds);
-        stopMarkers.clear();
+        mapPane.getChildren().removeIf(node -> node instanceof Circle);
 
         if (stopDao == null) return;
 
@@ -295,142 +299,140 @@ public class HelsinkiOfflineMapComponent extends StackPane {
                 double y = point.getY() + translateY;
 
                 if (x >= 0 && x <= mapWidth && y >= 0 && y <= mapHeight) {
-                    Circle marker = new Circle(4);
-
-                    boolean isHighlighted = highlightedStopIds.contains(stop.getStopId());
-
-//                    // Determine if this stop should be highlighted
-//                    boolean isHighlighted = previouslyHighlighted.contains(stop.getStopId());
-
-                    // Set initial style based on highlight status
-                    if (isHighlighted) {
-                        marker.setFill(Color.MAGENTA);
-                        marker.setRadius(6);
-                    } else {
-                        marker.setFill(Color.DODGERBLUE);
-                        marker.setRadius(4);
-                    }
-
-                    marker.setStroke(Color.DARKBLUE);
-                    marker.setStrokeWidth(1.5);
-                    marker.setCenterX(x);
-                    marker.setCenterY(y);
-                    marker.setUserData(stop);
-
-                    // Hover effects only for non-highlighted markers
-                    if (!isHighlighted) {
-                        marker.setOnMouseEntered(e -> {
-                            marker.setFill(Color.CYAN);
-                            marker.setRadius(6);
-                        });
-
-                        marker.setOnMouseExited(e -> {
-                            marker.setFill(Color.DODGERBLUE);
-                            marker.setRadius(4);
-                        });
-                    }
-
-                    // Click handler
-                    marker.setOnMouseClicked(this::handleStopClick);
-
-                    // Add tooltip with stop name
-                    Tooltip.install(marker, new Tooltip(stop.getStopName()));
-
-                    // Add to pane and tracking map
+                    Circle marker = createStopMarker(stop);
                     mapPane.getChildren().add(marker);
                     stopMarkers.put(stop.getStopId(), marker);
-
-                    // Bring highlighted markers to front
-                    if (isHighlighted) {
-                        marker.toFront();
-                    }
                 }
-
             }
-
-
+            refreshMarkers();
         } catch (SQLException e) {
             showErrorAlert("Database Error", "Failed to load stops", e.getMessage());
         }
     }
 
-    public void highlightStop(String stopId) {
-        // Clear any previous highlights
-        clearHighlights();
+    private Circle createStopMarker(Stop stop) {
+        Circle marker = new Circle(4); // Default size
+        updateMarkerAppearance(marker, stop.getStopId()); // Set initial appearance
+        marker.setCenterX(latLonToPixel(stop.getLat(), stop.getLon(), currentZoom).getX() + translateX);
+        marker.setCenterY(latLonToPixel(stop.getLat(), stop.getLon(), currentZoom).getY() + translateY);
+        marker.setUserData(stop);
 
-        // Add new highlight
-        if (stopId != null) {
-            highlightedStopIds.add(stopId);
-
-            // Immediately update the marker if it exists
-            Circle marker = stopMarkers.get(stopId);
-            if (marker != null) {
-                marker.setFill(Color.RED);
+        // Hover effects only for non-highlighted stops
+        marker.setOnMouseEntered(e -> {
+            if (!isPermanentlyHighlighted(stop.getStopId())) {
+                marker.setFill(Color.CYAN);
                 marker.setRadius(6);
-                marker.toFront();
             }
-        }
+        });
+
+        marker.setOnMouseExited(e -> {
+            if (!isPermanentlyHighlighted(stop.getStopId())) {
+                updateMarkerAppearance(marker, stop.getStopId());
+            }
+        });
+
+        Tooltip.install(marker, new Tooltip(stop.getStopName()));
+        return marker;
     }
 
-    public void clearHighlights() {
-        // Clear the tracking set
-        highlightedStopIds.clear();
-
-        // Reset all visible markers to default style
-        for (Circle marker : stopMarkers.values()) {
+    private void updateMarkerAppearance(Circle marker, String stopId) {
+        if (isPermanentlyHighlighted(stopId)) {
+            // Permanently highlighted (from/to selection)
+            String type = getHighlightType(stopId);
+            marker.setFill("from".equals(type) ? Color.MAGENTA : Color.FUCHSIA);
+            marker.setStroke(Color.NAVY);
+            marker.setStrokeWidth(1.5);
+            marker.setRadius(6);
+        }
+        else if (stopId.equals(temporaryHighlightId)) {
+            // Temporarily highlighted (hover)
+            marker.setFill(Color.CYAN);
+            marker.setRadius(6);
+        }
+        else {
+            // Basic stop (default)
             marker.setFill(Color.DODGERBLUE);
+            marker.setStroke(Color.NAVY);
+            marker.setStrokeWidth(1.5);
             marker.setRadius(4);
         }
-
-        refreshMap();
     }
 
-//    private void refreshMarkers() {
-//        for (Map.Entry<String, Circle> entry : stopMarkers.entrySet()) {
-//            Circle marker = entry.getValue();
-//            if (highlightedStopIds.contains(entry.getKey())) {
-//                // Highlighted style
-//                marker.setFill(Color.MAGENTA);
-//                marker.setRadius(6);
-//            } else {
-//                // Normal style
-//                marker.setFill(Color.DODGERBLUE);
-//                marker.setRadius(4);
-//            }
-//        }
-//    }
+    public boolean isPermanentlyHighlighted(String stopId) {
+        return stopHighlights.containsValue(stopId);
+    }
+
+    private String getHighlightType(String stopId) {
+        return stopHighlights.entrySet().stream()
+                .filter(e -> e.getValue().equals(stopId))
+                .findFirst()
+                .map(Map.Entry::getKey)
+                .orElse("");
+    }
+
+    public void highlightStop(String stopId, String highlightType) {
+        // Clear any existing highlight of this type
+        stopHighlights.entrySet().removeIf(e -> e.getKey().equals(highlightType));
+
+        if (stopId != null) {
+            stopHighlights.put(highlightType, stopId);
+        }
+        refreshMarkers();
+    }
+
+    public void clearHighlight(String highlightType) {
+        stopHighlights.remove(highlightType);
+        refreshMarkers();
+    }
+
+    public void clearAllHighlights(String highlightType) {
+        stopHighlights.clear();
+        refreshMarkers();
+    }
+
+    public void highlightStopTemporarily(String stopId) {
+        temporaryHighlightId = stopId;
+        refreshMarkers();
+    }
+
+    public void clearTemporaryHighlight() {
+        temporaryHighlightId = null;
+        refreshMarkers();
+    }
+
+    public boolean isStopHighlighted(String stopId) {
+        return stopHighlights.containsValue(stopId);
+    }
+
+    private void refreshMarkers() {
+        stopMarkers.forEach((stopId, marker) -> {
+            updateMarkerAppearance(marker, stopId);
+        });
+    }
+
 
     private void handleStopClick(MouseEvent event) {
         ImageView marker = (ImageView) event.getSource();
         Stop stop = (Stop) marker.getUserData();
-        showStopDetails(stop);
+//        showStopDetails(stop);
+        centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
     }
 
-//    private void setupMarkerInteraction(ImageView marker, Stop stop) {
-//        marker.setUserData(stop);
 //
-//        // Tooltip with stop name and platform (if available)
-//        String tooltipText = stop.getStopName();
+//    private void showStopDetails(Stop stop) {
+//        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+//        alert.setTitle("Stop Information");
+//        alert.setHeaderText(stop.getStopName());
 //
-//        Tooltip.install(marker, new Tooltip(tooltipText));
+//        StringBuilder content = new StringBuilder();
+//        content.append("ID: ").append(stop.getStopId()).append("\n");
+//        content.append("Coordinates: ").append(String.format("%.6f, %.6f", stop.getLat(), stop.getLon())).append("\n");
 //
-//        marker.setOnMouseClicked(this::handleStopClick);
+//        alert.setContentText(content.toString());
+//        alert.showAndWait();
 //    }
 
-    private void showStopDetails(Stop stop) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Stop Information");
-        alert.setHeaderText(stop.getStopName());
-
-        StringBuilder content = new StringBuilder();
-        content.append("ID: ").append(stop.getStopId()).append("\n");
-        content.append("Coordinates: ").append(String.format("%.6f, %.6f", stop.getLat(), stop.getLon())).append("\n");
-
-        alert.setContentText(content.toString());
-        alert.showAndWait();
-    }
-
-    private void showErrorAlert(String title, String header, String content) {
+    public void showErrorAlert(String title, String header, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(header);
@@ -466,12 +468,5 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         updateBusStops();
     }
 
-//    public void clearSearch() {
-//        highlightedStopIds.clear();
-//        stopMarkers.values().forEach(marker -> {
-//            marker.setFill(Color.DODGERBLUE);
-//            marker.setRadius(4);
-//        });
-//        refreshMap();
-//    }
+
 }

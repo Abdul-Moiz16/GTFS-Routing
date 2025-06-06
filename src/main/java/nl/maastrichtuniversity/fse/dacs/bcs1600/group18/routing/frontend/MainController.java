@@ -1,8 +1,5 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend;
 import com.gluonhq.maps.MapLayer;
-import com.gluonhq.maps.MapPoint;
-import com.gluonhq.maps.MapView;
-import com.opencsv.CSVReader;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -11,10 +8,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Point2D;
 import javafx.scene.Scene;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -24,25 +18,16 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.Layers.StopLayer;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
 import javafx.event.ActionEvent;
 
-import java.awt.*;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.net.URL;
 import java.sql.SQLException;
 import java.util.*;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -68,14 +53,6 @@ public class MainController implements Initializable {
     private ComboBox<String> fromComboBox;
     @FXML
     private ComboBox<String> toComboBox;
-
-    @FXML
-    private void handleSearchClear(ActionEvent event) {
-        ComboBox<String> source = (ComboBox<String>) event.getSource();
-        source.getSelectionModel().clearSelection();
-        source.getEditor().clear();
-        map.clearHighlights();
-    }
 
     private final ObservableList<String> allStopNames = FXCollections.observableArrayList();
     private final Map<String, Stop> stopNameToStopMap = new HashMap<>();
@@ -349,118 +326,147 @@ public class MainController implements Initializable {
 
     private void initializeStopSearchFields() {
 
-        // Set up ComboBoxes
-        setupAutocompleteComboBox(fromComboBox);
-        setupAutocompleteComboBox(toComboBox);
-
         try {
-            // Load all stops from database
-            HelsinkiOfflineMapComponent stopDaoObject = HelsinkiOfflineMapComponent.getInstance();
-            StopDao stopDao = stopDaoObject.getStopDao();
-            List<Stop> allStops = stopDao.findAll();
-            allStopNames.clear();
-            stopNameToStopMap.clear();
+            List<Stop> allStops = map.getStopDao().findAll();
 
-            // Populate stop names and mapping
+            List<String> sortedStopNames = allStops.stream()
+                    .map(Stop::getStopName)
+                    .sorted(String.CASE_INSENSITIVE_ORDER) // Case-insensitive sort
+                    .collect(Collectors.toList());
+
+            allStopNames.setAll(sortedStopNames);
+
+            stopNameToStopMap.clear();
             for (Stop stop : allStops) {
-                String stopName = stop.getStopName();
-                allStopNames.add(stopName);
-                stopNameToStopMap.put(stopName, stop);
+                stopNameToStopMap.put(stop.getStopName(), stop);
             }
 
-            fromComboBox.getEditor().setOnMouseClicked(e -> {
-                if (fromComboBox.getSelectionModel().getSelectedItem() != null) {
-                    fromComboBox.getSelectionModel().clearSelection();
-                    map.clearHighlights();
-                }
-            });
+//            // Set up ComboBoxes with full list initially
+//            ObservableList<String> allStopNames = FXCollections.observableArrayList(stopNameToStopMap.keySet());
 
-            toComboBox.getEditor().setOnMouseClicked(e -> {
-                if (toComboBox.getSelectionModel().getSelectedItem() != null) {
-                    toComboBox.getSelectionModel().clearSelection();
-                    map.clearHighlights();
-                }
-            });
 
+            // Setup autocomplete
+            setupAutocompleteComboBox(fromComboBox, "from");
+            setupAutocompleteComboBox(toComboBox, "to");
 
         } catch (SQLException e) {
-            System.err.println("Database error" + "Failed to load stops" + e.getMessage());
-            e.printStackTrace();
+            map.showErrorAlert("Database error", "Failed to load stops", e.getMessage());
         }
     }
 
 
-    private void setupAutocompleteComboBox(ComboBox<String> comboBox) {
+    private void setupAutocompleteComboBox(ComboBox<String> comboBox, String highlightType) {
         // Make the ComboBox editable
         comboBox.setEditable(true);
-        comboBox.setItems(FXCollections.observableArrayList(stopNameToStopMap.keySet()));
 
-        // Set the items
-        comboBox.setItems(allStopNames);
+        comboBox.setCellFactory(lv -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String stopName, boolean empty) {
+                super.updateItem(stopName, empty);
 
-        // Handle text changes
-        comboBox.getEditor().textProperty().addListener((obs, oldVal, newVal) -> {
-            if (newVal.isEmpty()) {
-                map.clearHighlights();
+                if (empty || stopName == null) {
+                    setText(null);
+                    setGraphic(null);
+                    setStyle("");
+                } else {
+                    setText(stopName);
+
+                    // Default style
+                    setStyle("-fx-background-color: transparent;");
+
+                    // Hover effect
+                    setOnMouseEntered(e -> {
+                        setStyle("-fx-background-color: #e3f2fd; -fx-text-fill: #1976d2;");
+                        highlightStopInDropdown(stopName);
+                    });
+
+                    setOnMouseExited(e -> {
+                        setStyle("-fx-background-color: transparent; -fx-text-fill: black;");
+                        map.clearTemporaryHighlight();
+                    });
+                }
             }
         });
+
+        // Add listener for text changes
+        comboBox.getEditor().textProperty().addListener((obs, oldVal, newVal) -> {
+                    if (newVal == null || newVal.isEmpty()) {
+                        comboBox.setItems(allStopNames);
+                        comboBox.hide();
+                    } else {
+                        ObservableList<String> filtered = allStopNames.stream()
+                                .filter(name -> name.toLowerCase().contains(newVal.toLowerCase()))
+                                .collect(Collectors.toCollection(FXCollections::observableArrayList));
+
+                        comboBox.setItems(filtered);
+
+                        if (!filtered.isEmpty()) {
+                            comboBox.show();
+                        } else {
+                            comboBox.hide();
+                        }
+
+                    }
+                });
 
         // Handle selection
         comboBox.setOnAction(event -> {
             String selected = comboBox.getSelectionModel().getSelectedItem();
-            if (selected != null && !selected.isEmpty()) {
+            if (selected != null) {
                 Stop stop = stopNameToStopMap.get(selected);
                 if (stop != null) {
-                    map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
+                    map.highlightStop(stop.getStopId(), highlightType);
+                    map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), highlightType);
                 }
+            }
+        });
+
+
+        comboBox.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            if (comboBox.isShowing()) {
+                event.consume();
             }
         });
     }
 
     @FXML
-    private void handleStopSearch(ActionEvent event) {
-        ComboBox<String> source = (ComboBox<String>) event.getSource();
-        String searchText = source.getEditor().getText().trim();
-
-        // Clear previous highlights
-        map.clearHighlights();
-
-        if (!searchText.isEmpty()) {
-            // Find matching stops
-            List<Stop> matches = stopNameToStopMap.values().stream()
-                    .filter(stop -> stop.getStopName().toLowerCase().contains(searchText.toLowerCase()))
-                    .collect(Collectors.toList());
-
-            if (!matches.isEmpty()) {
-                // For single match, select it immediately
-                if (matches.size() == 1) {
-                    selectStop(matches.get(0));
-                }
-                // For multiple matches, show in dropdown
-                else {
-                    ObservableList<String> options = FXCollections.observableArrayList(
-                            matches.stream()
-                                    .map(Stop::getStopName)
-                                    .collect(Collectors.toList())
-                    );
-                    source.setItems(options);
-                    source.show();
-                }
+    private void handleFromSelection(ActionEvent event) {
+        String selectedName = fromComboBox.getSelectionModel().getSelectedItem();
+        if (selectedName != null) {
+            Stop stop = stopNameToStopMap.get(selectedName);
+            if (stop != null) {
+                // Specify "from" as the highlight type
+                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), "from");
             }
+        } else {
+            map.clearHighlight("from");
         }
     }
 
-    private void selectStop(Stop stop) {
-        // Update both ComboBoxes
-        fromComboBox.getSelectionModel().select(stop.getStopName());
-        toComboBox.getSelectionModel().select(stop.getStopName());
-
-        // Center and highlight
-        map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
-
-        // Update info display
-        updateStopInfo(stop);
+    @FXML
+    private void handleToSelection(ActionEvent event) {
+        String selectedName = toComboBox.getSelectionModel().getSelectedItem();
+        if (selectedName != null) {
+            Stop stop = stopNameToStopMap.get(selectedName);
+            if (stop != null) {
+                // Specify "to" as the highlight type
+                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), "to");
+            }
+        } else {
+            map.clearHighlight("to");
+        }
     }
+
+
+
+
+    private void highlightStopInDropdown(String stopName) {
+        Stop stop = stopNameToStopMap.get(stopName);
+        if (stop != null && !map.isPermanentlyHighlighted(stop.getStopId())) {
+            map.highlightStopTemporarily(stop.getStopId());
+        }
+    }
+
 
     private void updateStopInfo(Stop stop) {
         if (stop != null) {

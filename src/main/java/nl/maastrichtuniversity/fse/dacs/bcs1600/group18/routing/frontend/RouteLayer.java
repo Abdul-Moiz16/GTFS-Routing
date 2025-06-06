@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.Layers;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend;
 
 import com.gluonhq.maps.MapLayer;
 import com.gluonhq.maps.MapPoint;

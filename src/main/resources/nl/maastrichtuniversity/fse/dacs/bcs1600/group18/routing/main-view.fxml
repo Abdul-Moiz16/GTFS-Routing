@@ -44,10 +44,15 @@
             <Font size="19.0" />
          </font>
       </Label>
-      <ComboBox fx:id="fromComboBox" layoutX="64.0" layoutY="8.0" prefHeight="30.0" prefWidth="159.0" style="-fx-background-color: #ddefff;" onAction="#handleStopSearch" >
-         <tooltip>
-            <Tooltip text="Search for a stop"/>
-         </tooltip>
+
+      <ComboBox fx:id="fromComboBox"
+                layoutX="64.0" layoutY="8.0"
+                prefHeight="30.0" prefWidth="159.0"
+                style="-fx-background-color: #ddefff;"
+                editable="true" promptText="Enter departure stop"
+                onAction="#handleFromSelection"
+                styleClass="autocomplete-combo" >
+
       </ComboBox>
 
       <Label layoutX="243.0" layoutY="10.0" text="To:">
@@ -55,10 +60,13 @@
             <Font size="19.0" />
          </font>
       </Label>
-      <ComboBox fx:id="toComboBox" layoutX="274.0" layoutY="8.0" prefHeight="30.0" prefWidth="158.0" style="-fx-background-color: #ddefff;" onAction="#handleStopSearch">
-         <tooltip>
-            <Tooltip text="Search for a stop"/>
-         </tooltip>
+      <ComboBox fx:id="toComboBox"
+                layoutX="274.0" layoutY="8.0"
+                prefHeight="30.0" prefWidth="158.0"
+                style="-fx-background-color: #ddefff;"
+                editable="true" promptText="Enter destination stop"
+                onAction="#handleToSelection"
+                styleClass="autocomplete-combo" >
       </ComboBox>
 
 
