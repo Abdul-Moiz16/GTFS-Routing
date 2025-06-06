@@ -36,17 +36,17 @@ public final class RoutingEngine {
             RoutingEngine routingEngine = new RoutingEngine();
             routingEngine.request("");
             // while (true) {
-            //     //BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-            //     //String request = reader.readLine();
+            //     BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
+            //     String request = reader.readLine();
 
-            //     // if (request == null || request.trim().equalsIgnoreCase("exit")) {
-            //     //     break;
-            //     // }
+            //     if (request == null || request.trim().equalsIgnoreCase("exit")) {
+            //          break;
+            //     }
 
-            //     // if (request.trim().isEmpty()) {
-            //     //     System.out.println("Empty input. Please try again.");
-            //     //     continue;
-            //     // }
+            //     if (request.trim().isEmpty()) {
+            //          System.out.println("Empty input. Please try again.");
+            //          continue;
+            //     }
 
             //     try {
             //         Map<?, ?> response = routingEngine.request("");
@@ -147,25 +147,29 @@ public final class RoutingEngine {
         try {
             // Initialize the GTFS service
             GtfsService service = new GtfsService(daoFactory);
-
+    
             Object file = request.get("load");
-
+    
             if (file instanceof String filename) {
                 try {
-
                     service.loadGtfsData(filename);
-
                     sendOk("loaded");
                     return Map.of("ok", "loaded");
                 } catch (Exception e) {
-                    sendError("File not found");
+                    e.printStackTrace(); // Print full stack trace for debugging
+                    sendError("Error loading file: " + e.getMessage());
+                    return Map.of("error", e.getMessage());
                 }
+            } else {
+                sendError("Invalid filename");
+                return Map.of("error", "Invalid filename");
             }
-        } finally {
+        } catch (Exception e) {
+            e.printStackTrace();
+            sendError("Unexpected error: " + e.getMessage());
+            return Map.of("error", e.getMessage());
         }
-        return null;
     }
-
     private Map<?, ?> routeRequest(Map<?, ?> request) throws IOException, SQLException {
         if (daoFactory == null) {
             sendError("GTFS data not loaded");
