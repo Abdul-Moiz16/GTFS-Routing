@@ -10,6 +10,7 @@ import com.leastfixedpoint.json.JSONWriter;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.core.AppContext;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.SchemaManager;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GtfsService;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.RoutingService;
 
@@ -29,7 +30,6 @@ public class RoutingEngine {
     }
 
     public static void main(String[] args) throws IOException {
-        AppContext.getInstance();
         new RoutingEngine().run();
     }
 
@@ -57,7 +57,9 @@ public class RoutingEngine {
                     
                     // Handle load request
                     if (request.containsKey("load")) {
+                        SchemaManager man=new SchemaManager();
                         loadRequest(request);
+                        man.close();
                         continue;
                     }
                     
