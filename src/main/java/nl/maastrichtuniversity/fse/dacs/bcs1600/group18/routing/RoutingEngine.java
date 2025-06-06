@@ -43,7 +43,7 @@ public final class RoutingEngine {
             // }
 
             // String requestBody = Files.readString(Paths.get(filePath));
-            // RoutingEngine routingEngine = new RoutingEngine();
+            RoutingEngine routingEngine = new RoutingEngine();
 
             // Map<?, ?> response = routingEngine.request(requestBody).get();
 
