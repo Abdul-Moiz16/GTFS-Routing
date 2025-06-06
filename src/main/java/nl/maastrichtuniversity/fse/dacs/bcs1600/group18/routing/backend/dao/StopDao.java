@@ -11,6 +11,7 @@ import java.util.List;
 import javax.sql.DataSource;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
 public class StopDao implements Dao<Stop, String> {
@@ -111,6 +112,48 @@ public class StopDao implements Dao<Stop, String> {
         
         return nearbyStops;
     }
+
+    public List<Stop> findByRouteType(RouteType... types) throws SQLException {
+        if (types == null || types.length == 0) {
+            throw new IllegalArgumentException("At least one RouteType required");
+        }
+
+        // Build a dynamic IN-clause like "(?, ?, ?, …)"
+        StringBuilder placeholders = new StringBuilder("(");
+        for (int i = 0; i < types.length; i++) {
+            placeholders.append("?");
+            if (i < types.length - 1) placeholders.append(", ");
+        }
+        placeholders.append(")");
+
+        String sql =
+            "SELECT stop_id, stop_name, stop_lat, stop_lon " +
+            "FROM stops " +
+            "WHERE vehicle_type IN " + placeholders;
+
+        List<Stop> result = new ArrayList<>();
+        Connection connection = DbConnection.getInstance();
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            for (int i = 0; i < types.length; i++) {
+                stmt.setInt(i + 1, types[i].gtfsCode);
+            }
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    result.add(new Stop(
+                        rs.getString("stop_id"),
+                        rs.getString("stop_name"),
+                        rs.getDouble("stop_lat"),
+                        rs.getDouble("stop_lon")
+                    ));
+                }
+            }
+        }
+
+        return result;
+    }
+
 
 
 }

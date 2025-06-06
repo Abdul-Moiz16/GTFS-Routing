@@ -22,11 +22,6 @@ public class Graph {
         this.adj_listMap.put(node.getId(),new ArrayList<>());
     }
 
-    public void addConnectionEdge(StopNode nodeFrom,StopNode nodeTo, int distance) {
-        ConnectionEdge edge=new ConnectionEdge(nodeFrom.getId(),nodeTo.getId() , distance);
-        adj_listMap.get(nodeFrom.getId()).add(edge);
-    }
-
     public void printGraph() {
         System.out.println("Number of stops: " + nodes.size());
         int edgeCount = adj_listMap.values().stream().mapToInt(List::size).sum();
