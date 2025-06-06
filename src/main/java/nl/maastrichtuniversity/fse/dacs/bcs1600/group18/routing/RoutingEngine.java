@@ -48,7 +48,7 @@ public final class RoutingEngine {
 
     }
 
-    public String<Map<?, ?>> request(String bodyString) throws IOException {
+    public CompletableFuture<Map<?, ?>> request(String bodyString) throws IOException {
         return CompletableFuture.supplyAsync(() -> {
             String body = bodyString.trim();
             if (body.startsWith("\"") && body.endsWith("\"")) {
