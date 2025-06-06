@@ -39,7 +39,6 @@ public final class RoutingEngine {
                 String request = reader.readLine();
 
                 if (request == null || request.trim().equalsIgnoreCase("exit")) {
-                    System.out.println("Exiting loop.");
                     break;
                 }
 
