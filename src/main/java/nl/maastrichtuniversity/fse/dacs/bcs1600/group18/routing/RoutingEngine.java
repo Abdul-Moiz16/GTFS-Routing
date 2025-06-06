@@ -34,7 +34,7 @@ public final class RoutingEngine {
     public static void main(String[] args) throws IOException {
         try (AppContext cnt = AppContext.getInstance()) {
             RoutingEngine routingEngine = new RoutingEngine();
-            Map<?, ?> response = routingEngine.request("");
+            routingEngine.request("");
             // while (true) {
             //     //BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
             //     //String request = reader.readLine();
@@ -58,9 +58,8 @@ public final class RoutingEngine {
 
     }
 
-    public Map<?, ?> request(String bodyString) throws IOException {
+    public void request(String bodyString) throws IOException {
             requestReader = new JSONReader(new InputStreamReader(System.in));
-            Map<?, ?> responseMap = new HashMap<>();
             Object json = null;
 
             while(true){
@@ -77,10 +76,10 @@ public final class RoutingEngine {
                     if (json instanceof Map<?, ?>) {
                         Map<?, ?> request = (Map<?, ?>) json;
                         if (request.containsKey("ping")) {
-                            responseMap = pingRequest(request);
+                            pingRequest(request);
                         }
                         if (request.containsKey("load")) {
-                            responseMap = loadRequest(request);
+                            loadRequest(request);
                         }
                         if (request.containsKey("routeFrom")) {
                             routeRequest(request);
@@ -93,7 +92,6 @@ public final class RoutingEngine {
                 }
 
             }
-            return responseMap;
     }
 
     public CompletableFuture<Map<?, ?>> request2(String bodyString) throws IOException {
