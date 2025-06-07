@@ -45,10 +45,10 @@ public class MainController implements Initializable {
     double ReleaseCoordY;
 
     private boolean isRoutingMode = false;
-    private boolean isHeatmapMode = false;
     private Stop routingStartPoint;
     private Stop routingEndPoint;
     private MapLayer routingLayer = null;
+
 
     @FXML
     private ComboBox<String> fromComboBox;
@@ -87,7 +87,7 @@ public class MainController implements Initializable {
     public void getLabelSelection(ActionEvent event) {
         String myLabels = LabelsChoiceBox.getValue();
         isRoutingMode = "Routing".equals(myLabels);
-        isHeatmapMode = "Heat Map".equals(myLabels);
+        map.setIsHeatmapMode("Heat Map".equals(myLabels));
 
         routingStartPoint = null;
         routingEndPoint = null;
@@ -96,10 +96,6 @@ public class MainController implements Initializable {
 //            mapView.removeLayer(routingLayer);
             routingLayer = null;
         }
-    }
-
-    public boolean isHeatMapMode() {
-        return isHeatmapMode;
     }
 
     @FXML
@@ -188,6 +184,16 @@ public class MainController implements Initializable {
                         final Stop start = routingStartPoint;
                         final Stop end = routingEndPoint;
 
+                            Circle marker = new Circle(4);
+                        marker.setFill(Color.RED);
+                        marker.setStroke(Color.BLACK);
+                        marker.setStrokeWidth(1.5);
+                        marker.setRadius(5.5);
+                        marker.setTranslateX(ReleaseCoordX);
+                        marker.setTranslateY(ReleaseCoordY);
+
+                        map.getChildren().add(marker);
+
                         routingStartPoint = null;
                         routingEndPoint = null;
                         selectedStations.clear();
@@ -196,21 +202,20 @@ public class MainController implements Initializable {
                     }
 
                     return;
-                } else if (isHeatmapMode) {
-                HeatMapBuilder heatmapBuilder = new HeatMapBuilder();
-                Map<Integer, javafx.scene.paint.Color> colorsMap = heatmapBuilder.generateColorMapFromNode(Integer.parseInt(stop1.getStopId()));
-                for (Map.Entry<Integer, Color> entry : colorsMap.entrySet()) {
-                    int stopID = entry.getKey();
-                    Color color = entry.getValue();
+                } else if (map.getIsHeatmapMode()) {
+                    Map<String, Color> colorsMap = map.getAllColors(stop1.getStopId());
+                    for (Map.Entry<String, Color> entry : colorsMap.entrySet()) {
+                        String stopID = entry.getKey();
+                        Color color = entry.getValue();
 
-                    Stop stop = stopDao.findById(stopID);
-                    if (stop != null) {
-                        stop.setMarker(new Circle(X, Y, color));
-                    } else {
-                        System.err.println("Stop with ID " + stopID + " not found.");
+                        Stop stop = stopDao.findById(stopID);
+                        if (stop != null) {
+                            stop.setColor(color);
+                        } else {
+                            System.err.println("Stop with ID " + stopID + " not found.");
+                        }
                     }
                 }
-            }
 
 
 //                setStopInfoText(stops.getFirst());
@@ -220,15 +225,7 @@ public class MainController implements Initializable {
 //                map.highlightStop(walkPoint.getStopId());
 //                map.refreshMap();
 
-                Circle walkPoint = new Circle(4);
-                walkPoint.setFill(Color.RED);
-                walkPoint.setStroke(Color.BLACK);
-                walkPoint.setStrokeWidth(1.5);
-                walkPoint.setRadius(5.5);
-                walkPoint.setTranslateX(ReleaseCoordX);
-                walkPoint.setTranslateY(ReleaseCoordY);
 
-                map.getChildren().add(walkPoint);
 
             }
 

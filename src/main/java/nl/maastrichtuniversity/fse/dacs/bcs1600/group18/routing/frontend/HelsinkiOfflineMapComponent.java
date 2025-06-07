@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.io.File;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
@@ -59,9 +60,14 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     private double mapWidth = 500;
     private double mapHeight = 500;
 
-    private MainController mainController;
-
     private StopDao stopDao;
+    private DaoFactory daoFactory;
+
+    private HeatMapBuilder heatMapBuilder;
+
+    private boolean isHeatmapMode = false;
+    public boolean getIsHeatmapMode() { return isHeatmapMode; }
+    public boolean setIsHeatmapMode(boolean value) { this.isHeatmapMode = value; return true; }
 
 
 
@@ -78,26 +84,37 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
 
     public HelsinkiOfflineMapComponent() {
+        System.out.println("Testing Constructor");
         this.setStyle("-fx-background-color: transparent;");
         this.getChildren().add(mapPane);
 
+        System.out.println("Testing adding mapPane");
         this.setPickOnBounds(false);  // Makes the StackPane ignore mouse events
         mapPane.setPickOnBounds(true); // Lets the mapPane handle mouse events
 
+        System.out.println("Testing 3");
         this.setPrefSize(600, 600);
         mapPane.setPrefSize(this.getPrefWidth(), this.getPrefHeight());
 
+        System.out.println("Testing 4");
         // Initialize database connection
         try {
-            stopDao = new StopDao(DataSourceProvider.build());
+            daoFactory = new DaoFactory(DataSourceProvider.build());
+            System.out.println("Testing 4.1");
+            stopDao = daoFactory.getStopDao();
+            System.out.println("Testing 4.2");
+            heatMapBuilder = new HeatMapBuilder(daoFactory);
+            System.out.println("Testing 4.3");
         } catch (Exception e) {
             System.err.println("Failed to initialize database connection: " + e.getMessage());
             e.printStackTrace();
         }
 
+        System.out.println("Testing 5");
         setupMouseControls(this);
         centerMap(CENTER_LAT, CENTER_LON);
 
+        System.out.println("Testing 6");
         refreshMap();
     }
 
@@ -296,6 +313,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
             List<Stop> stops = stopDao.findAll();
 
             for (Stop stop : stops) {
+
                 Point2D point = latLonToPixel(stop.getLat(), stop.getLon(), currentZoom);
                 double x = point.getX() + translateX;
                 double y = point.getY() + translateY;
@@ -312,9 +330,14 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         }
     }
 
-    private Circle createStopMarker(Stop stop) {
+    public Circle createStopMarker(Stop stop) {
         Circle marker = new Circle(4); // Default size
-        updateMarkerAppearance(marker, stop.getStopId()); // Set initial appearance
+        if (getIsHeatmapMode()) {
+            updateMarkerAppearance(marker, stop.getColor()); // Set initial appearance
+        } else {
+            updateMarkerAppearance(marker, stop.getStopId()); // Set initial appearance
+        }
+
         marker.setCenterX(latLonToPixel(stop.getLat(), stop.getLon(), currentZoom).getX() + translateX);
         marker.setCenterY(latLonToPixel(stop.getLat(), stop.getLon(), currentZoom).getY() + translateY);
         marker.setUserData(stop);
@@ -338,9 +361,6 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     }
 
     public void updateMarkerAppearance(Circle marker, String stopId) {
-        if (mainController.isHeatMapMode()) {
-            //TODO: Assign colors for heatmap
-        } else {
             if (isPermanentlyHighlighted(stopId)) {
                 // Permanently highlighted (from/to selection)
                 String type = getHighlightType(stopId);
@@ -361,8 +381,16 @@ public class HelsinkiOfflineMapComponent extends StackPane {
                 marker.setStrokeWidth(1.5);
                 marker.setRadius(4);
             }
-        }
+
     }
+
+    public void updateMarkerAppearance(Circle marker, Color color) {
+        marker.setFill(color);
+        marker.setStroke(Color.NAVY);
+        marker.setStrokeWidth(1.5);
+        marker.setRadius(4);
+    }
+
 
     public boolean isPermanentlyHighlighted(String stopId) {
         return stopHighlights.containsValue(stopId);
@@ -481,6 +509,9 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         return pixelToLatLon(globalPixelX, globalPixelY, currentZoom);
     }
 
+    public Map<String, Color> getAllColors(String startNodeId) {
+        return heatMapBuilder.generateColorMapFromNode(Integer.parseInt(startNodeId));
+    }
 
 
 //    public void clearSearch() {

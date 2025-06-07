@@ -19,11 +19,16 @@ public class HeatMapBuilder {
     private static final double RED_MAX = 60.0;     // Max x to start clamping red
     private static final double MIN_BRIGHTNESS = 0.3; // Darkest allowed brightness factor
 
-    private DaoFactory daoFactory = new DaoFactory(DataSourceProvider.build());
+    private DaoFactory daoFactory;
 
     public HeatMapBuilder() throws SQLException {
+    public HeatMapBuilder(DaoFactory daofactory) throws SQLException {
+        this.daoFactory = daofactory;
+        System.out.println("Heatmap constructor test");
         GraphBuilder GB = new GraphBuilder(daoFactory);
+        System.out.println("Heatmap constructor test 1");
         this.graph = GB.buildGraph();
+        System.out.println("Heatmap constructor test 2");
     }
 
     /**
@@ -68,7 +73,7 @@ public class HeatMapBuilder {
      * @param startNodeId ID of the starting node
      * @return Map of node IDs to their corresponding colors
      */
-    public Map<Integer, Color> generateColorMapFromNode(int startNodeId) {
+    public Map<String, Color> generateColorMapFromNode(int startNodeId) {
         Map<StopNode, Double> travelTimes = calculateTravelTimesFromNode(startNodeId);
         return mapTravelTimesToColors(travelTimes);
     }
@@ -78,10 +83,10 @@ public class HeatMapBuilder {
      * @param travelTimes Map of nodes to their travel times in minutes
      * @return Map of node IDs to their corresponding colors
      */
-    private Map<Integer, Color> mapTravelTimesToColors(Map<StopNode, Double> travelTimes) {
-        Map<Integer, Color> colorMap = new HashMap<>();
+    private Map<String, Color> mapTravelTimesToColors(Map<StopNode, Double> travelTimes) {
+        Map<String, Color> colorMap = new HashMap<>();
         for (Map.Entry<StopNode, Double> entry : travelTimes.entrySet()) {
-            colorMap.put(entry.getKey().getId(), colorMap(entry.getValue()));
+            colorMap.put(Integer.toString(entry.getKey().getId()), colorMap(entry.getValue()));
         }
         return colorMap;
     }

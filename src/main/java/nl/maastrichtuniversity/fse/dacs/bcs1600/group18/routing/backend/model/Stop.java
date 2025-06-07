@@ -18,6 +18,7 @@ public class Stop {
     private  String vehicleType;
     private  double radius;
     private Circle marker;
+    private Color color;
 
     public Stop(String stopId, String stopName, double stopLat, double stopLon) {
         this.stopId = stopId;
@@ -39,9 +40,17 @@ public class Stop {
         return this.stopName;
     }
     public String getVehicleType() { return this.vehicleType; }
-    public int getWheelchairBoarding() { return this.wheelchairBoarding; }
+    public int getWheelchairBoarding() { return this.wheelchairBoarding;}
+    public Color getColor() {
+            String colorString = marker.getFill().toString();
+            String[] components=colorString.substring(colorString.indexOf('[')+1,colorString.indexOf(']')).split(",");
+            int r=Integer.parseInt(components[0].replace("r=",""));
+            int g=Integer.parseInt(components[1].replace("g=",""));
+            int b=Integer.parseInt(components[2].replace("b=",""));
+            return(Color.rgb(r, g, b));
+    }
 
-    public void setMarker(Circle marker) { this.marker = marker; }
+    public void setColor(Color color) { marker.setFill(color); }
     
     @Override
     public String toString() {

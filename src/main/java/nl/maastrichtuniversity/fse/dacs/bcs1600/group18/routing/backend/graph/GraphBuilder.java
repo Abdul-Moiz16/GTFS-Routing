@@ -26,9 +26,13 @@ public class GraphBuilder {
 
     public Graph buildGraph() throws SQLException {
         Graph graph = new Graph();
+        System.out.println("Testing graph");
         addStopNodes(graph);
+        System.out.println("Testing graph 1");
         buildTripEdges(graph);
+        System.out.println("Testing graph 2");
         buildTransferEdges(graph);
+        System.out.println("Testing graph 3");
         return graph;
     }
 
