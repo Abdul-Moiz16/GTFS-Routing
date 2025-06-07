@@ -62,9 +62,9 @@ public class GtfsService {
             conn.setAutoCommit(false);
             try (Statement stmt = conn.createStatement()) {
                 stmt.execute("SET foreign_key_checks = 0;");
+                stmt.execute("SET GLOBAL local_infile=1; ");
             }        
             try (ZipFile zipFile = new ZipFile(zipPath)) {
-                // String destPath=Environment.getInstance().dotenv.get("STORAGE_DIRECTORY")+"/gtfs";
                 String destPath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
                 if(destPath.equals(null)){
                     destPath=System.getProperty("java.io.tempdir");

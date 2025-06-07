@@ -1,5 +1,3 @@
-SET foreign_key_checks = 0;   
-SET GLOBAL local_infile=1;
 DROP TABLE IF EXISTS agency;
 CREATE TABLE agency (
                         agency_id       VARCHAR(64)  PRIMARY KEY,
@@ -133,4 +131,3 @@ LEFT JOIN agency a ON a.agency_id = r.agency_id
 /* optional: calendar join to remove non-running service_ids */
 
 ;
-SET foreign_key_checks = 1;
