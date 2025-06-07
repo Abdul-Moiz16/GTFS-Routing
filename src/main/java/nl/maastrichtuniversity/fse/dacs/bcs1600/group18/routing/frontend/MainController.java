@@ -19,6 +19,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
@@ -48,6 +49,8 @@ public class MainController implements Initializable {
     private Stop routingStartPoint;
     private Stop routingEndPoint;
     private MapLayer routingLayer = null;
+
+    public final String[] walkpoints = {"StartPoint", "EndPoint"};
 
 
     @FXML
@@ -85,8 +88,14 @@ public class MainController implements Initializable {
     private ChoiceBox<String> LabelsChoiceBox;
     private final String[] labels = {"Routing", "Stop Info", "Heat Map"};
     public void getLabelSelection(ActionEvent event) {
+        System.out.println("getLabelSelection");
         String myLabels = LabelsChoiceBox.getValue();
         isRoutingMode = "Routing".equals(myLabels);
+        map.clearRoutingMarkers();
+        routingStartPoint = null;
+        routingEndPoint   = null;
+
+
         map.setIsHeatmapMode("Heat Map".equals(myLabels));
 
         routingStartPoint = null;
@@ -97,6 +106,7 @@ public class MainController implements Initializable {
             routingLayer = null;
         }
     }
+
 
     @FXML
     private ChoiceBox<String> routeChoiceBox;
@@ -166,56 +176,55 @@ public class MainController implements Initializable {
                 RouteInfo.clear();
                 RouteInfo.setText("");
 
+                map.setStartNodeID(stop1.getStopId());
                 map.centerMap(stop1.getLat(), stop1.getLon(), stop1.getStopId());
 
                 if (isRoutingMode) {
-                    if (!selectedStations.contains(stops.getFirst().getStopName())) {
-                        selectedStations.add(stops.getFirst().getStopName());
 
-                        //TODO: Find a way to declare a Start and End and that leading to the stops of the route being passed through
+                    System.out.println("Is routing mode entered");
 
+                    /* Case 1 – starting fresh or third click: clear & start new */
+                    if (routingStartPoint != null && routingEndPoint != null) {
+                        System.out.println("Routing mode if 1");
+                        map.clearRoutingMarkers();
+                        routingStartPoint = routingEndPoint = null;
                     }
 
+                    /* Case 2 – choose start */
                     if (routingStartPoint == null) {
+                        System.out.println("Routing mode if 2");
                         routingStartPoint = stop1;
-                    } else {
+                        map.setRoutingStartMarker(stop1);
+                        return;
+                    }
+
+                    /* Case 3 – choose end */
+                    if (routingEndPoint == null) {
+                        System.out.println("Routing mode if 3");
                         routingEndPoint = stop1;
-
-                        final Stop start = routingStartPoint;
-                        final Stop end = routingEndPoint;
-
-                            Circle marker = new Circle(4);
-                        marker.setFill(Color.RED);
-                        marker.setStroke(Color.BLACK);
-                        marker.setStrokeWidth(1.5);
-                        marker.setRadius(5.5);
-                        marker.setTranslateX(ReleaseCoordX);
-                        marker.setTranslateY(ReleaseCoordY);
-
-                        map.getChildren().add(marker);
-
-                        routingStartPoint = null;
-                        routingEndPoint = null;
-                        selectedStations.clear();
-                        RouteInfo.setText("");
-
+                        map.setRoutingEndMarker(stop1);
+                        return;
                     }
-
-                    return;
                 } else if (map.getIsHeatmapMode()) {
-                    Map<String, Color> colorsMap = map.getAllColors(stop1.getStopId());
-                    for (Map.Entry<String, Color> entry : colorsMap.entrySet()) {
-                        String stopID = entry.getKey();
-                        Color color = entry.getValue();
 
-                        Stop stop = stopDao.findById(stopID);
-                        if (stop != null) {
-                            stop.setColor(color);
-                        } else {
-                            System.err.println("Stop with ID " + stopID + " not found.");
-                        }
-                    }
+                    System.out.println("Is Heatmap mode entered");
+
+//                    Map<String, Color> colorsMap = map.getAllColors(stop1.getStopId());
+//                    for (Map.Entry<String, Color> entry : colorsMap.entrySet()) {
+//                        String stopID = entry.getKey();
+//                        Color color = entry.getValue();
+//
+//                        Stop stop = stopDao.findById(stopID);
+////                        if (stop != null) {
+////                            stop.setColor(color);
+////                        } else {
+////                            System.err.println("Stop with ID " + stopID + " not found.");
+////                        }
+//
+//
+//                    }
                 }
+
 
 
 //                setStopInfoText(stops.getFirst());
@@ -269,7 +278,8 @@ public class MainController implements Initializable {
     public void initialize(URL url, ResourceBundle resourceBundle) {
 
         LabelsChoiceBox.getItems().addAll(labels);
-        LabelsChoiceBox.setValue("Routing");
+        LabelsChoiceBox.setOnAction(this::getLabelSelection);
+
 
         // Initialize route choice box
         routeChoiceBox.getItems().addAll(routeFilters);

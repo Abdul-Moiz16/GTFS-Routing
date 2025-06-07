@@ -29,7 +29,6 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataS
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
 
-
 public class HelsinkiOfflineMapComponent extends StackPane {
 
     private static HelsinkiOfflineMapComponent instance;
@@ -65,9 +64,24 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
     private HeatMapBuilder heatMapBuilder;
 
+    private final Set<String> PROTECTED_CIRCLE_IDS = Set.of("id1", "id2", "id3");
+    public Set<String> getProtectedCircleIds() { return PROTECTED_CIRCLE_IDS; }
+
     private boolean isHeatmapMode = false;
     public boolean getIsHeatmapMode() { return isHeatmapMode; }
-    public boolean setIsHeatmapMode(boolean value) { this.isHeatmapMode = value; return true; }
+    public void setIsHeatmapMode(boolean value) { this.isHeatmapMode = value;}
+
+    // --- inside class, together with the other fields
+    /* ── Routing pins ─────────────────────────────────────────────── */
+    private Circle routingStartMarker;
+    private Circle routingEndMarker;
+    private Stop   routingStartStop;
+    private Stop   routingEndStop;
+
+    private String startNodeID;
+    public String getStartNodeID() { return startNodeID; }
+    public void setStartNodeID(String value) { this.startNodeID = value; }
+
 
 
 
@@ -269,6 +283,8 @@ public class HelsinkiOfflineMapComponent extends StackPane {
             }
         }
         updateBusStops();
+        updateRoutingMarkers();
+
     }
 
     private void loadAndDisplayTile(int zoom, int x, int y) {
@@ -305,7 +321,11 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
 
     private void updateBusStops() {
-        mapPane.getChildren().removeIf(node -> node instanceof Circle);
+        mapPane.getChildren().removeIf(node ->
+                node instanceof Circle && node.getUserData() instanceof Stop);
+
+
+
 
         if (stopDao == null) return;
 
@@ -333,7 +353,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     public Circle createStopMarker(Stop stop) {
         Circle marker = new Circle(4); // Default size
         if (getIsHeatmapMode()) {
-            updateMarkerAppearance(marker, stop.getColor()); // Set initial appearance
+            updateMarkerAppearance(marker, getAllColors(startNodeID).get(stop.getStopId())); // Set initial appearance
         } else {
             updateMarkerAppearance(marker, stop.getStopId()); // Set initial appearance
         }
@@ -512,6 +532,61 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     public Map<String, Color> getAllColors(String startNodeId) {
         return heatMapBuilder.generateColorMapFromNode(Integer.parseInt(startNodeId));
     }
+
+
+    // BELOW ARE METHODS PROVIDED BY
+
+    /* Place or move the start pin */
+    public void setRoutingStartMarker(Stop stop) {
+        routingStartStop = stop;
+        if (routingStartMarker == null) {
+            routingStartMarker = buildRoutingMarker();
+            routingStartMarker.setUserData("routingStart");
+            mapPane.getChildren().add(routingStartMarker);
+        }
+        updateSingleRoutingMarker(routingStartMarker, routingStartStop);
+    }
+
+    /* Place or move the end pin */
+    public void setRoutingEndMarker(Stop stop) {
+        routingEndStop = stop;
+        if (routingEndMarker == null) {
+            routingEndMarker = buildRoutingMarker();
+            routingEndMarker.setUserData("routingEnd");
+            mapPane.getChildren().add(routingEndMarker);
+        }
+        updateSingleRoutingMarker(routingEndMarker, routingEndStop);
+    }
+
+    /* Remove both pins */
+    public void clearRoutingMarkers() {
+        if (routingStartMarker != null) mapPane.getChildren().remove(routingStartMarker);
+        if (routingEndMarker   != null) mapPane.getChildren().remove(routingEndMarker);
+        routingStartMarker = routingEndMarker = null;
+        routingStartStop   = routingEndStop   = null;
+    }
+
+    private Circle buildRoutingMarker() {
+        Circle c = new Circle(6, Color.RED);
+        c.setStroke(Color.BLACK);
+        c.setStrokeWidth(1.5);
+        c.toFront();
+        return c;
+    }
+
+    private void updateSingleRoutingMarker(Circle marker, Stop stop) {
+        if (marker == null || stop == null) return;
+        Point2D p = latLonToPixel(stop.getLat(), stop.getLon(), currentZoom);
+        marker.setTranslateX(p.getX() + translateX);
+        marker.setTranslateY(p.getY() + translateY);
+    }
+
+    private void updateRoutingMarkers() {
+        updateSingleRoutingMarker(routingStartMarker, routingStartStop);
+        updateSingleRoutingMarker(routingEndMarker,   routingEndStop);
+    }
+
+
 
 
 //    public void clearSearch() {

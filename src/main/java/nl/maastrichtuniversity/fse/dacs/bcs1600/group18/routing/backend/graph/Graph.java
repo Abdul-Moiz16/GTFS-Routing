@@ -57,6 +57,9 @@ public class Graph {
     public Map<Integer,StopNode> getNodes() {
         return nodes;
     }
+    public StopNode getNodesByID(int id) {
+        return nodes.get(id);
+    }
     public List<StopNode> getNodesList() {
         return new ArrayList<>(nodes.values());
     }
@@ -69,6 +72,10 @@ public class Graph {
     }
     public void addEdge(ConnectionEdge edge) {
         adj_listMap.get(edge.getFromStopId()).add(edge);
+    }
+
+    public Map<Integer,List< ConnectionEdge>> getAdjListMap() {
+        return adj_listMap;
     }
     
     

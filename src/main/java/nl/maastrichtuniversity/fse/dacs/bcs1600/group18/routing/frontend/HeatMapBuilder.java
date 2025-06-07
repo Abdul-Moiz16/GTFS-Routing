@@ -21,7 +21,6 @@ public class HeatMapBuilder {
 
     private DaoFactory daoFactory;
 
-    public HeatMapBuilder() throws SQLException {
     public HeatMapBuilder(DaoFactory daofactory) throws SQLException {
         this.daoFactory = daofactory;
         System.out.println("Heatmap constructor test");
@@ -111,70 +110,112 @@ public class HeatMapBuilder {
     /** Step 2
      * Calculate travel times from a given node to all other nodes using Dijkstra's algorithm
      */
+//    private Map<StopNode, Double> calculateTravelTimesFromNode(StopNode startNode) {
+//        // Convert the graph to an adjacency list for Dijkstra's algorithm
+//        Map<StopNode, List<ConnectionEdge>> adjList = graph.getAdjListMap().entrySet().stream()
+//                .collect(Collectors.toMap(
+//                        entry -> graph.getNodes().get(entry.getKey()),  // Get StopNode from the ID
+//                        Map.Entry::getValue                       // Keep the same List<ConnectionEdge>
+//                ));
+//
+//
+//        // Initialize distances
+//        Map<StopNode, Double> distances = new HashMap<>();
+//        PriorityQueue<StopNode> pq = new PriorityQueue<>(
+//                Comparator.comparingDouble(distances::get));
+//
+//        // Set all distances to infinity initially
+//        graph.getNodes().values().forEach(node -> distances.put(node, Double.POSITIVE_INFINITY));
+//        distances.put(startNode, 0.0);
+//        pq.add(startNode);
+//
+//        // Dijkstra's algorithm
+//        while (!pq.isEmpty()) {
+//            StopNode current = pq.poll();
+//
+//            for (ConnectionEdge edge : adjList.getOrDefault(current, Collections.emptyList())) {
+//                double altDist = distances.get(current) + edge.getDistance();
+//                if (altDist < distances.get(graph.getNodesByID(edge.getToStopId()))) {
+//                    distances.put(graph.getNodesByID(edge.getToStopId()), altDist);
+//                    // Update priority queue by removing and re-adding the node
+//                    pq.remove(graph.getNodesByID(edge.getToStopId()));
+//                    pq.add(graph.getNodesByID(edge.getToStopId()));
+//                }
+//            }
+//        }
+//
+//        // Remove the start node from the results
+//        distances.remove(startNode);
+//
+//        return distances;
+//    }
+
     private Map<StopNode, Double> calculateTravelTimesFromNode(StopNode startNode) {
-        // Convert the graph to an adjacency list for Dijkstra's algorithm
-        Map<StopNode, List<MinuteEdge>> adjList = convertGraphToAdjacencyList();
+        // Convert the graph to an adjacency list
+        Map<StopNode, List<ConnectionEdge>> adjList = graph.getAdjListMap().entrySet().stream()
+                .collect(Collectors.toMap(
+                        entry -> graph.getNodes().get(entry.getKey()),  // Get StopNode from the ID
+                        Map.Entry::getValue                       // Keep the same List<ConnectionEdge>
+                ));
 
         // Initialize distances
-        Map<StopNode, Double> distances = new HashMap<>();
+        Map<StopNode, Double> gScores = new HashMap<>(); // Actual travel times from start
+        Map<StopNode, Double> fScores = new HashMap<>(); // Estimated total times (g + heuristic)
         PriorityQueue<StopNode> pq = new PriorityQueue<>(
-                Comparator.comparingDouble(distances::get));
+                Comparator.comparingDouble(fScores::get));
 
         // Set all distances to infinity initially
-        graph.getNodes().values().forEach(node -> distances.put(node, Double.POSITIVE_INFINITY));
-        distances.put(startNode, 0.0);
+        graph.getNodes().values().forEach(node -> {
+            gScores.put(node, Double.POSITIVE_INFINITY);
+            fScores.put(node, Double.POSITIVE_INFINITY);
+        });
+
+        gScores.put(startNode, 0.0);
+        fScores.put(startNode, heuristic(startNode, startNode));
         pq.add(startNode);
 
-        // Dijkstra's algorithm
+        // A* algorithm
         while (!pq.isEmpty()) {
             StopNode current = pq.poll();
 
-            for (MinuteEdge edge : adjList.getOrDefault(current, Collections.emptyList())) {
-                double altDist = distances.get(current) + edge.timeMinutes;
-                if (altDist < distances.get(edge.target)) {
-                    distances.put(edge.target, altDist);
+            for (ConnectionEdge edge : adjList.getOrDefault(current, Collections.emptyList())) {
+                double tentativeGScore = gScores.get(current) + edge.getDistance();
+                if (tentativeGScore < gScores.get(graph.getNodesByID(edge.getToStopId()))) {
+                    gScores.put(graph.getNodesByID(edge.getToStopId()), tentativeGScore);
+                    fScores.put(graph.getNodesByID(edge.getToStopId()), tentativeGScore + heuristic(graph.getNodesByID(edge.getToStopId()), startNode));
                     // Update priority queue by removing and re-adding the node
-                    pq.remove(edge.target);
-                    pq.add(edge.target);
+                    pq.remove(graph.getNodesByID(edge.getToStopId()));
+                    pq.add(graph.getNodesByID(edge.getToStopId()));
                 }
             }
         }
 
-        // Remove the start node from the results
-        distances.remove(startNode);
+        return gScores; // Return the actual travel times (g scores)
+    }
+    // Heuristic function - straight-line distance between nodes (assuming nodes have coordinates)
+    private double heuristic(StopNode node1, StopNode node2) {
+        // If the nodes are the same, heuristic is 0
+        if (node1.equals(node2)) return 0;
 
-        return distances;
+        // Assuming StopNode has getLatitude() and getLongitude() methods
+        // This is a simple haversine distance calculation
+        double lat1 = node1.getLatitude();
+        double lon1 = node1.getLongitude();
+        double lat2 = node2.getLatitude();
+        double lon2 = node2.getLongitude();
+
+        // Earth radius in km
+        final int R = 6371;
+
+        double latDistance = Math.toRadians(lat2 - lat1);
+        double lonDistance = Math.toRadians(lon2 - lon1);
+        double a = Math.sin(latDistance / 2) * Math.sin(latDistance / 2)
+                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2))
+                * Math.sin(lonDistance / 2) * Math.sin(lonDistance / 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        double distance = R * c * 1000; // convert to meters
+        // Convert to time heuristic (assuming average walking speed of 1.4 m/s)
+        return distance / 1.4 / 60; // Convert to minutes
     }
 
-    /** Step 1
-     * Convert the graph to an adjacency list with travel times in minutes
-     */
-    private Map<StopNode, List<MinuteEdge>> convertGraphToAdjacencyList() {
-        Map<StopNode, List<MinuteEdge>> adjList = new HashMap<>();
-
-        for (StopNode node : graph.getNodes().values()) {
-            List<ConnectionEdge> edges = graph.getConnectionEdges().getOrDefault(node.getId(), Collections.emptyList());
-            List<MinuteEdge> minuteEdges = edges.stream()
-                    .map(edge -> new MinuteEdge(
-                            graph.getNodes().get(edge.getToStopId()),
-                            edge.getDistance())) // Distance is already in minutes
-                    .collect(Collectors.toList());
-            adjList.put(node, minuteEdges);
-        }
-
-        return adjList;
-    }
-
-    /**
-     * Helper class for Dijkstra's algorithm edges
-     */
-    private static class MinuteEdge {
-        StopNode target;
-        double timeMinutes;
-
-        MinuteEdge(StopNode target, double timeMinutes) {
-            this.target = target;
-            this.timeMinutes = timeMinutes;
-        }
-    }
 }
