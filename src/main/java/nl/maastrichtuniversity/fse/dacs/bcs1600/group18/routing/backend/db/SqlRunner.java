@@ -54,7 +54,7 @@ public final class SqlRunner {
                     try {
                         st.execute(sqlToExecute);
                         count++;
-                        System.out.println(count + " Command successfully executed: " +
+                        System.err.println(count + " Command successfully executed: " +
                             (rawSql.length() <= 50 ? rawSql : rawSql.substring(0, 50)) + "...");
                         builder.setLength(0);
                     } catch (SQLException e) {
