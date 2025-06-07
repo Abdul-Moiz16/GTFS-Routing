@@ -75,6 +75,7 @@ public class GtfsService {
                     List<File> files= ZipUtils.unzip(zipPath, destPath);
                     
                     for(String fileNameString :FILE_PROCESS_ORDER){
+                        System.err.println("Files" + files);
                         File entry=files.stream().filter((file)->file.getName().equals(fileNameString)).findFirst().orElse(null);
                         if (!entry.isDirectory()) {
                             processFile(conn, zipFile, entry);
