@@ -76,8 +76,13 @@ public class GtfsService {
                     
                     for(String fileNameString :FILE_PROCESS_ORDER){
                         System.err.println("Files" + files);
-                        File entry=files.stream().filter((file)->file.getName().equals(fileNameString)).findFirst().orElse(null);
-                        if (!entry.isDirectory()) {
+                        File entry=null;
+                        for(File file:files){
+                            if(file.getName().equals(fileNameString)){
+                                entry=file;
+                            }
+                        }
+                        if (entry!=null) {
                             processFile(conn, zipFile, entry);
                             //System.err.println("Processed file: " + entry.getName());
                             entry.delete();
