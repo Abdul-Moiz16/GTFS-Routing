@@ -18,6 +18,7 @@ public class ZipUtils {
             "trips.txt",
             "stops.txt",
             "stop_times.txt",
+            "transfers.txt",
             "shapes.txt");
 
     public static List<File> unzip(String zipFile, String destFolder) throws IOException {
@@ -28,18 +29,14 @@ public class ZipUtils {
             while ((entry = zis.getNextEntry()) != null) {
                 if (FILE_PROCESS_ORDER.contains(entry.getName())) {
                     File newFile = new File(destFolder + File.separator + entry.getName());
-                    if (entry.isDirectory()) {
-                        newFile.mkdirs();
-                    } else {
-                        new File(newFile.getParent()).mkdirs();
-                        try (FileOutputStream fos = new FileOutputStream(newFile)) {
-                            int length;
-                            while ((length = zis.read(buffer)) > 0) {
-                                fos.write(buffer, 0, length);
-                            }
+                    new File(newFile.getParent()).mkdirs();
+                    try (FileOutputStream fos = new FileOutputStream(newFile)) {
+                        int length;
+                        while ((length = zis.read(buffer)) > 0) {
+                            fos.write(buffer, 0, length);
                         }
-                        files.add(newFile);
                     }
+                    files.add(newFile);
                 }
             }
         }
