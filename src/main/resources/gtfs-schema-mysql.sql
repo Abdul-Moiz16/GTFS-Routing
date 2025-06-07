@@ -53,8 +53,6 @@ CREATE TABLE trips (
                        service_id           VARCHAR(64) NOT NULL,
                        trip_id              VARCHAR(64) PRIMARY KEY,
                        trip_headsign        VARCHAR(255),
-                       direction_id         INTEGER,
-                       shape_id             VARCHAR(64),
                        FOREIGN KEY (route_id)   REFERENCES routes(route_id),
                        FOREIGN KEY (service_id) REFERENCES calendar(service_id)
 );
