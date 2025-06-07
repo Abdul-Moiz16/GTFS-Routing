@@ -27,7 +27,7 @@ public class RoutingEngine {
     }
 
     public RoutingEngine() {
-        this(new JSONReader(new InputStreamReader(System.in)), new JSONWriter<>(new OutputStreamWriter(System.err)));
+        this(new JSONReader(new InputStreamReader(System.in)), new JSONWriter<>(new OutputStreamWriter(System.out)));
     }
 
     public static void main(String[] args) throws IOException {

@@ -58,8 +58,6 @@ CREATE TABLE trips (
 );
 CREATE INDEX idx_trips_route   ON trips (route_id);
 CREATE INDEX idx_trips_service ON trips (service_id);
-CREATE INDEX idx_trips_shape   ON trips (shape_id);
-
 DROP TABLE IF EXISTS stop_times;
 CREATE TABLE stop_times (
     trip_id           VARCHAR(64) NOT NULL,
