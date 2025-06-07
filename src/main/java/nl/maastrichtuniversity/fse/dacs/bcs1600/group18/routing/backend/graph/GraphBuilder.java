@@ -180,7 +180,147 @@ public class GraphBuilder {
             graph.addEdge(edge);
         }
     }
+//     public Graph buildTimeBasedGraph(double startLat, double startLon,
+//         double destLat, double destLon,
+//         double walkingSpeedKmh,
+//         LocalTime startTime) throws SQLException {
+    
+//     // Create base graph with all stop nodes but no connections
+//     Graph graph = new Graph();
+//     addAllStopNodes(graph);
+    
+//     // Create virtual nodes for start and destination
+//     int startNodeId = -1;
+//     int endNodeId = -2;
+    
+//     graph.addStopNode(new StopNode(startNodeId, "Start Point", startLat, startLon));
+//     graph.addStopNode(new StopNode(endNodeId, "Destination Point", destLat, destLon));
+    
+//     // Find stops within walking distance of start and end points
+//     List<Stop> nearStartStops = daoFactory.getStopDao().findStopsNear(startLat, startLon, 1.0);
+//     List<Stop> nearEndStops = daoFactory.getStopDao().findStopsNear(destLat, destLon, 1.0);
+    
+//     // Create walking edges from start point to nearby stops
+//     for (Stop stop : nearStartStops) {
+//         double distanceKm = calculateDistance(startLat, startLon, stop.getLat(), stop.getLon());
+//         double walkingTimeMinutes = (distanceKm / walkingSpeedKmh) * 60;
+        
+//         graph.addEdge(new ConnectionEdge(
+//                 startNodeId,
+//                 Integer.parseInt(stop.getStopId()),
+//                 walkingTimeMinutes,
+//                 RouteType.WALK));
+//     }
+    
+//     // Create walking edges from nearby stops to destination
+//     for (Stop stop : nearEndStops) {
+//         double distanceKm = calculateDistance(stop.getLat(), stop.getLon(), destLat, destLon);
+//         double walkingTimeMinutes = (distanceKm / walkingSpeedKmh) * 60;
+        
+//         graph.addEdge(new ConnectionEdge(
+//                 Integer.parseInt(stop.getStopId()),
+//                 endNodeId,
+//                 walkingTimeMinutes,
+//                 RouteType.WALK));
+//     }
+    
+//     // Get IDs for source and destination stops
+//     List<Integer> startStopIds = nearStartStops.stream()
+//             .map(stop -> Integer.parseInt(stop.getStopId()))
+//             .collect(Collectors.toList());
+    
+//     // Add time-based connections starting from nearby stops at the given time
+//     List<ConnectionEdge> timeBasedConnections = daoFactory.getTripDao()
+//             .findConnectionsAtTime(startStopIds, startTime);
+    
+//     for (ConnectionEdge edge : timeBasedConnections) {
+//         graph.addEdge(edge);
+//     }
+    
+//     return graph;
+// }
 
+// // Add a helper method to add all stop nodes from the database
+// private void addAllStopNodes(Graph graph) throws SQLException {
+//     List<Stop> stops = daoFactory.getStopDao().findAll();
+//     for (Stop stop : stops) {
+//         addStopNode(graph, stop);
+//     }
+// }
+/**
+ * Builds a complete journey graph with all stops and optimal connections
+ */
+public Graph buildCompleteJourneyGraph(
+        double startLat, double startLon,
+        double destLat, double destLon, 
+        double walkingSpeedKmh,
+        LocalTime startTime) throws SQLException {
+    
+    // Create graph with all stop nodes
+    Graph graph = new Graph();
+    addAllStopNodes(graph);
+    
+    // Create virtual nodes for start and destination
+    int startNodeId = -1;
+    int endNodeId = -2;
+    
+    graph.addStopNode(new StopNode(startNodeId, "Start Point", startLat, startLon));
+    graph.addStopNode(new StopNode(endNodeId, "Destination Point", destLat, destLon));
+    
+    // Find stops within walking distance of start and end points
+    double maxWalkingDistance = 1.0; // km
+    List<Stop> nearStartStops = daoFactory.getStopDao().findStopsNear(startLat, startLon, maxWalkingDistance);
+    List<Stop> nearEndStops = daoFactory.getStopDao().findStopsNear(destLat, destLon, maxWalkingDistance);
+    
+    // Add walking edges from start to nearby stops
+    for (Stop stop : nearStartStops) {
+        double distanceKm = calculateDistance(startLat, startLon, stop.getLat(), stop.getLon());
+        double walkingTimeMinutes = (distanceKm / walkingSpeedKmh) * 60;
+        
+        graph.addEdge(new ConnectionEdge(
+                startNodeId,
+                Integer.parseInt(stop.getStopId()),
+                walkingTimeMinutes,
+                RouteType.WALK));
+    }
+    
+    // Add walking edges from nearby stops to destination
+    for (Stop stop : nearEndStops) {
+        double distanceKm = calculateDistance(stop.getLat(), stop.getLon(), destLat, destLon);
+        double walkingTimeMinutes = (distanceKm / walkingSpeedKmh) * 60;
+        
+        graph.addEdge(new ConnectionEdge(
+                Integer.parseInt(stop.getStopId()),
+                endNodeId,
+                walkingTimeMinutes,
+                RouteType.WALK));
+    }
+    
+    // Get IDs for database querying
+    List<String> startStopIds = nearStartStops.stream()
+            .map(stop -> stop.getStopId())
+            .collect(Collectors.toList());
+            
+    // SOLUTION: Query for all connections starting from our source stops
+    // within our time window, without restricting destinations
+    List<ConnectionEdge> allPossibleConnections = daoFactory.getTripDao()
+            .findConnectionsFromStops(startStopIds, startTime);
+    
+    // Add all these connections to the graph
+    for (ConnectionEdge edge : allPossibleConnections) {
+        graph.addEdge(edge);
+    }
+    
+    return graph;
+}
+
+// Helper method to add all stop nodes
+private void addAllStopNodes(Graph graph) throws SQLException {
+    List<Stop> stops = daoFactory.getStopDao().findAll();
+    for (Stop stop : stops) {
+        addStopNode(graph, stop);
+    }
+}
     private LocalTime parseTime(String timeStr) {
         try {
             String[] parts = timeStr.split(":");

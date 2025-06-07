@@ -5,8 +5,7 @@ CREATE TABLE agency (
                         agency_id       VARCHAR(64)  PRIMARY KEY,
                         agency_name     VARCHAR(255) NOT NULL,
                         agency_url      VARCHAR(255) NOT NULL,
-                        agency_timezone VARCHAR(64)  NOT NULL,
-                        agency_lang     VARCHAR(8)
+                        agency_timezone VARCHAR(64)  NOT NULL
 );
 
 DROP TABLE IF EXISTS stops;
@@ -67,20 +66,27 @@ CREATE INDEX idx_trips_shape   ON trips (shape_id);
 
 DROP TABLE IF EXISTS stop_times;
 CREATE TABLE stop_times (
-                            trip_id           VARCHAR(64) NOT NULL,
-                            arrival_time      TIME NOT NULL,
-                            departure_time    TIME NOT NULL,
-                            stop_id           VARCHAR(64) NOT NULL,
-                            stop_sequence     INTEGER     NOT NULL,
-                            PRIMARY KEY (trip_id, stop_sequence,arrival_time,departure_time),
-                            FOREIGN KEY (trip_id) REFERENCES trips(trip_id),
-                            FOREIGN KEY (stop_id) REFERENCES stops(stop_id)
+    trip_id           VARCHAR(64) NOT NULL,
+    arrival_time      TIME NOT NULL,
+    departure_time    TIME NOT NULL,
+    stop_id           VARCHAR(64) NOT NULL,
+    stop_sequence     INTEGER     NOT NULL,
+    PRIMARY KEY (trip_id, stop_sequence, arrival_time, departure_time)
+    /* Foreign keys removed due to partitioning limitation */
+)
+PARTITION BY RANGE COLUMNS(departure_time) (
+    PARTITION p0_early_morning VALUES LESS THAN ('06:00:00'),
+    PARTITION p1_morning_peak VALUES LESS THAN ('09:00:00'),
+    PARTITION p2_midday VALUES LESS THAN ('15:00:00'), 
+    PARTITION p3_evening_peak VALUES LESS THAN ('19:00:00'),
+    PARTITION p4_evening VALUES LESS THAN ('24:00:00'),
+    PARTITION p5_next_day VALUES LESS THAN (MAXVALUE)
 );
-CREATE INDEX idx_stoptimes_stop    ON stop_times (stop_id);
+
 CREATE INDEX idx_stoptimes_depart  ON stop_times (stop_id, departure_time);
 CREATE INDEX idx_stoptimes_tripseq ON stop_times (trip_id, stop_sequence);
-
-
+CREATE INDEX idx_stop_times_departure ON stop_times(departure_time);
+CREATE INDEX idx_stop_times_stop_id ON stop_times(stop_id);
 
 DROP TABLE IF EXISTS shapes;
 CREATE TABLE shapes (
@@ -103,5 +109,28 @@ CREATE TABLE transfers (
                            FOREIGN KEY (from_stop_id) REFERENCES stops(stop_id),
                            FOREIGN KEY (to_stop_id)   REFERENCES stops(stop_id)
 );
+/* 1.1  Each row is a *leg* (consecutive pair of stops on one trip)  */
+CREATE OR REPLACE VIEW v_leg AS
+SELECT
+    st1.stop_id        AS from_stop,
+    st2.stop_id        AS to_stop,
+    st1.departure_time AS dep,
+    st2.arrival_time   AS arr,
+    st1.trip_id,
+    t.route_id,
+    t.trip_headsign,
+    r.route_short_name,
+    r.route_long_name,
+    r.route_type,
+    COALESCE(a.agency_name,'') AS operator
+FROM stop_times st1
+JOIN stop_times st2
+             ON st1.trip_id = st2.trip_id
+            AND st2.stop_sequence = st1.stop_sequence + 1   -- **adjacent** stops
+JOIN trips  t ON t.trip_id  = st1.trip_id
+JOIN routes r ON r.route_id = t.route_id
+LEFT JOIN agency a ON a.agency_id = r.agency_id
+/* optional: calendar join to remove non-running service_ids */
 
+;
 SET foreign_key_checks = 1;

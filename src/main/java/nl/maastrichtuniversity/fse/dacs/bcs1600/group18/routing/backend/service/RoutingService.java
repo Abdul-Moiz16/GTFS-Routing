@@ -69,7 +69,6 @@ public class RoutingService {
             locationData.fromLat, locationData.fromLon,
             locationData.toLat, locationData.toLon,
             finalWalkingSpeed, startTime);
-
             
         // Find the shortest path using A*
         this.latestPath = pathFinder.findShortestPath(latestGraph, -1, -2);
@@ -146,7 +145,7 @@ class GraphServiceImpl implements GraphService {
     public Graph buildGraph(double fromLat, double fromLon, double toLat, double toLon,
                            double walkingSpeedKmh, LocalTime startTime) throws SQLException {
         GraphBuilder graphBuilder = new GraphBuilder(daoFactory);
-        return graphBuilder.buildMultimodalGraph(
+        return graphBuilder.buildCompleteJourneyGraph(
                 fromLat, fromLon, toLat, toLon, walkingSpeedKmh, startTime);
     }
 }

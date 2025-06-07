@@ -1,5 +1,6 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,32 +8,38 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-
+import java.util.Set;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.GtfsLoader;
 
 public class StopDao implements Dao<Stop, String> {
 
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = DbConnection.getInstance();
+        // Connection connection = DbConnection.getInstance();
 
-        String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
-                     "INTO TABLE stops " +
-                     "FIELDS TERMINATED BY ',' " +
-                     "ENCLOSED BY '\"' " +
-                     "LINES TERMINATED BY '\\n' " +
-                     "IGNORE 1 ROWS " + // Skip the header row
-                     "(stop_id, stop_name, stop_lat, stop_lon, vehicle_type);";
+        // String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
+        //              "INTO TABLE stops " +
+        //              "FIELDS TERMINATED BY ',' " +
+        //              "ENCLOSED BY '\"' " +
+        //              "LINES TERMINATED BY '\\n' " +
+        //              "IGNORE 1 ROWS " + // Skip the header row
+        //              "(stop_id, stop_name, stop_lat, stop_lon);";
 
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute(sql);
-        } catch (SQLException e) {
-            throw new SQLException("Error loading stops file: " + e.getMessage(), e);
+        // try (Statement stmt = connection.createStatement()) {
+        //     stmt.execute(sql);
+        // } catch (SQLException e) {
+        //     throw new SQLException("Error loading stops file: " + e.getMessage(), e);
+        // }
+        try{
+            GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
+            loader.load(new File(filePath),"stops" , Set.of("stop_id","stop_name","stop_lat","stop_lon"));
+        }catch(Exception e){
+            e.printStackTrace();
         }
-        
         
 
     }
@@ -106,7 +113,7 @@ public class StopDao implements Dao<Stop, String> {
                         rs.getString("stop_name"),
                         rs.getDouble("stop_lat"),
                         rs.getDouble("stop_lon"),
-                        rs.getInt("vehicle_type")
+                        0
                     ));
                 }
             }

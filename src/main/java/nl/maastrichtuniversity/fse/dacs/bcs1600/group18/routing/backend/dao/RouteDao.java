@@ -1,5 +1,6 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,29 +8,37 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Route;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.GtfsLoader;
 
 public class RouteDao implements Dao<Route,String> {
 
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = DbConnection.getInstance();
-        String path=filePath.replace("\\", "/");
-        String sql = "LOAD DATA LOCAL INFILE ? " +
-                     "INTO TABLE routes " +
-                     "FIELDS TERMINATED BY ',' " +
-                     "ENCLOSED BY '\"' " +
-                     "LINES TERMINATED BY '\\n' " +
-                     "IGNORE 1 ROWS " + // Skip the header row
-                     "(route_id, agency_id, route_short_name, route_long_name, route_type);";
+        // Connection connection = DbConnection.getInstance();
+        // String path=filePath.replace("\\", "/");
+        // String sql = "LOAD DATA LOCAL INFILE ? " +
+        //              "INTO TABLE routes " +
+        //              "FIELDS TERMINATED BY ',' " +
+        //              "ENCLOSED BY '\"' " +
+        //              "LINES TERMINATED BY '\\n' " +
+        //              "IGNORE 1 ROWS " + // Skip the header row
+        //              "(route_id, agency_id, route_short_name, route_long_name, route_type);";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, path);
-            stmt.execute();
-        } catch (SQLException e) {
-            throw new SQLException("Error loading routes file: " + e.getMessage(), e);
+        // try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        //     stmt.setString(1, path);
+        //     stmt.execute();
+        // } catch (SQLException e) {
+        //     throw new SQLException("Error loading routes file: " + e.getMessage(), e);
+        // }
+        try{
+            GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
+            loader.load(new File(filePath),"routes" , Set.of("route_id", "agency_id", "route_short_name", "route_long_name", "route_type"));
+        }catch(Exception e){
+            e.printStackTrace();
         }
     }
 

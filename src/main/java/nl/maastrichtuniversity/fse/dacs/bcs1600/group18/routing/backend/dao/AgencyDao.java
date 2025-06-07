@@ -1,5 +1,6 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,31 +8,39 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import javax.sql.DataSource;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Agency;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.GtfsLoader;
 
 public class AgencyDao implements Dao<Agency, String> {
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = DbConnection.getInstance();
-        String path=filePath.replace("\\", "/");
+        // Connection connection = DbConnection.getInstance();
+        // String path=filePath.replace("\\", "/");
 
-        String sql = "LOAD DATA LOCAL INFILE ? " +
-                     "INTO TABLE agency " +
-                     "FIELDS TERMINATED BY ',' " +
-                     "ENCLOSED BY '\"' " +
-                     "LINES TERMINATED BY '\\n' " +
-                     "IGNORE 1 ROWS " + // Skip the header row
-                     "(agency_id, agency_name, agency_url, agency_timezone, agency_lang);";
+        // String sql = "LOAD DATA LOCAL INFILE ? " +
+        //              "INTO TABLE agency " +
+        //              "FIELDS TERMINATED BY ',' " +
+        //              "ENCLOSED BY '\"' " +
+        //              "LINES TERMINATED BY '\\n' " +
+        //              "IGNORE 1 ROWS " + // Skip the header row
+        //              "(agency_id, agency_name, agency_url, agency_timezone);";
 
-        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, path);
-            stmt.execute();
-        } catch (SQLException e) {
-            throw new SQLException("Error loading agency file: " + e.getMessage(), e);
+        // try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        //     stmt.setString(1, path);
+        //     stmt.execute();
+        // } catch (SQLException e) {
+        //     throw new SQLException("Error loading agency file: " + e.getMessage(), e);
+        // }
+        try{
+            GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
+            loader.load(new File(filePath),"agency" , Set.of("agency_id", "agency_name", "agency_url", "agency_timezone"));
+        }catch(Exception e){
+            e.printStackTrace();
         }
     }
 

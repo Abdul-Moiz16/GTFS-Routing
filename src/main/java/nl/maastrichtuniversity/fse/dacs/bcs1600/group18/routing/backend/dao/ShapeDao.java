@@ -1,5 +1,6 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,31 +8,39 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import javax.sql.DataSource;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Shape;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.GtfsLoader;
 
 public class ShapeDao implements Dao<Shape, Shape.ShapeId> {
     
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection = DbConnection.getInstance();
-        String path = filePath.replace("\\", "/");
+        // Connection connection = DbConnection.getInstance();
+        // String path = filePath.replace("\\", "/");
         
-        String sql = "LOAD DATA LOCAL INFILE '" + path + "' " +
-                     "INTO TABLE shapes " +
-                     "FIELDS TERMINATED BY ',' " +
-                     "ENCLOSED BY '\"' " +
-                     "LINES TERMINATED BY '\\n' " +
-                     "IGNORE 1 ROWS " +
-                     "(shape_id, shape_pt_lat, shape_pt_lon, shape_pt_sequence, shape_dist_traveled);";
+        // String sql = "LOAD DATA LOCAL INFILE '" + path + "' " +
+        //              "INTO TABLE shapes " +
+        //              "FIELDS TERMINATED BY ',' " +
+        //              "ENCLOSED BY '\"' " +
+        //              "LINES TERMINATED BY '\\n' " +
+        //              "IGNORE 1 ROWS " +
+        //              "(shape_id, shape_pt_lat, shape_pt_lon, shape_pt_sequence, shape_dist_traveled);";
 
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute(sql);
-        } catch (SQLException e) {
-            throw new SQLException("Error loading shapes file: " + e.getMessage(), e);
+        // try (Statement stmt = connection.createStatement()) {
+        //     stmt.execute(sql);
+        // } catch (SQLException e) {
+        //     throw new SQLException("Error loading shapes file: " + e.getMessage(), e);
+        // }
+        try{
+            GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
+            loader.load(new File(filePath),"shapes" , Set.of("shape_id","shape_pt_lat","shape_pt_lon","shape_pt_sequence","shape_dist_traveled"));
+        }catch(Exception e){
+            e.printStackTrace();
         }
     }
 
