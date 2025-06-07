@@ -46,7 +46,7 @@ public class TripDao implements Dao<Trip, String> {
         // }
         try{
             GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
-            loader.load(new File(filePath),"trips" , Set.of("route_id","service_id","trip_id","trip_headsign","direction_id","shape_id"));
+            loader.load(new File(filePath),"trips" , Set.of("route_id","service_id","trip_id","trip_headsign"));
         }catch(Exception e){
             e.printStackTrace();
         }
@@ -66,9 +66,7 @@ public class TripDao implements Dao<Trip, String> {
                         rs.getString("route_id"),
                         rs.getString("service_id"),
                         rs.getString("trip_id"),
-                        rs.getString("trip_headsign"),
-                        rs.getInt("direction_id"),
-                        rs.getString("shape_id")
+                        rs.getString("trip_headsign")
                         );
             }
         } catch (SQLException e) {
@@ -89,9 +87,7 @@ public class TripDao implements Dao<Trip, String> {
                         rs.getString("route_id"),
                         rs.getString("service_id"),
                         rs.getString("trip_id"),
-                        rs.getString("trip_headsign"),
-                        rs.getInt("direction_id"),
-                        rs.getString("shape_id")
+                        rs.getString("trip_headsign")
                         ));
 
             }
