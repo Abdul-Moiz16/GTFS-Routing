@@ -54,7 +54,7 @@ public class ZipUtils {
             // Unzip files
             String destinationFolder = "/Users/paddu/Uni_Projects/group18/routing-engine/src/tmp";
             unzip(zipFileName, destinationFolder);
-            System.out.println("Files unzipped successfully.");
+            System.err.println("Files unzipped successfully.");
         } catch (IOException e) {
             e.printStackTrace();
         }

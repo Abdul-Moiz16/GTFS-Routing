@@ -54,7 +54,7 @@ public final class SqlRunner {
                     try {
                         st.execute(sqlToExecute);
                         count++;
-                        System.out.println(count + " Command successfully executed: " +
+                        System.err.println(count + " Command successfully executed: " +
                             (rawSql.length() <= 50 ? rawSql : rawSql.substring(0, 50)) + "...");
                         builder.setLength(0);
                     } catch (SQLException e) {
@@ -69,7 +69,7 @@ public final class SqlRunner {
             if (!leftover.isEmpty()) {
                 try {
                     st.execute(leftover);
-                    System.out.println("Final command executed.");
+                    System.err.println("Final command executed.");
                 } catch (SQLException e) {
                     System.err.println("Error executing leftover SQL: " + e.getMessage());
                 }

@@ -29,7 +29,7 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.Ge
 
 public class RT2 {
     private JSONReader requestReader = new JSONReader(new InputStreamReader(System.in));
-    private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
+    private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.err));
     private GTFSLoader loader;
 
     public static void main(String[] args) throws IOException {
@@ -38,7 +38,7 @@ public class RT2 {
  
     public void run() throws IOException {
         try (var ctx = AppContext.open()) {
-            System.out.println("GTFS schema up – backend starting");
+            System.err.println("GTFS schema up – backend starting");
             
             // Initialize the GTFS service
             GtfsService service = new GtfsService(ctx.dataSource());
@@ -53,8 +53,8 @@ public class RT2 {
             GraphBuilder graphBuilder = new GraphBuilder(data);
             Graph graph = graphBuilder.buildGraph();
 
-            System.out.println("Total nodes in graph: " + graph.getNodeCount());
-            System.out.println("Total edges in graph: " + graph.getEdgeCount());
+            System.err.println("Total nodes in graph: " + graph.getNodeCount());
+            System.err.println("Total edges in graph: " + graph.getEdgeCount());
 
             graph.printGraph();
             
@@ -203,7 +203,7 @@ public class RT2 {
                 // "      \"duration\": " + walkDurationMin + "\n" +
                 // "      \"startTime\": \"" + startingAt + "\"\n" + 
                 // "    }" ;
-                // System.out.println(jsonOutWalk); 
+                // System.err.println(jsonOutWalk); 
                 sendError("No valid trip found from " + fromStop.getStopName() + " to " + toStop.getStopName());
             }    
 

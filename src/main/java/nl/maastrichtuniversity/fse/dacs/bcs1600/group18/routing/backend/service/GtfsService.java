@@ -78,7 +78,7 @@ public class GtfsService {
                         File entry=files.stream().filter((file)->file.getName().equals(fileNameString)).findFirst().orElse(null);
                         if (!entry.isDirectory()) {
                             processFile(conn, zipFile, entry);
-                            //System.out.println("Processed file: " + entry.getName());
+                            //System.err.println("Processed file: " + entry.getName());
                             entry.delete();
                             conn.commit();
                         }
@@ -88,7 +88,7 @@ public class GtfsService {
 
                 destDir.delete();
             } catch (Exception e) {
-                System.out.println(e.getMessage());
+                System.err.println(e.getMessage());
                 conn.rollback();
                 throw e;
             }

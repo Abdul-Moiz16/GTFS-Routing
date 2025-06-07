@@ -23,9 +23,9 @@ public class Graph {
     }
 
     public void printGraph() {
-        System.out.println("Number of stops: " + nodes.size());
+        System.err.println("Number of stops: " + nodes.size());
         int edgeCount = adj_listMap.values().stream().mapToInt(List::size).sum();
-        System.out.println("Number of edges: " + edgeCount);
+        System.err.println("Number of edges: " + edgeCount);
 
         Set<String> seen = new HashSet<>();
         int printed = 0;
@@ -36,7 +36,7 @@ public class Graph {
                 if (seen.contains(key)) continue;
                 seen.add(key);
 
-                System.out.println("Stop " + edge.getFromStopId() + " to Stop " + edge.getToStopId() +
+                System.err.println("Stop " + edge.getFromStopId() + " to Stop " + edge.getToStopId() +
                                 " (time: " + edge.getDistance() + ")");
                 printed++;
                 if (printed >= 5) break;  // limit to first 10 unique connections
