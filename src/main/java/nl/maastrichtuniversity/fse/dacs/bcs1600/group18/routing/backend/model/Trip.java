@@ -5,17 +5,16 @@ public class Trip {
     private final String serviceId;
     private final String tripId;
     private final String tripHeadsign;
-    private int directionId;
-    private String shapeId;
-    private int wheelchairAccessible;
-    private int bikesAllowed;
-    private int maxDelay;
+    private final int directionId;
+    private final String shapeId;
 
-    public Trip(String routeId, String serviceId, String tripId, String tripHeadsign) {
+    public Trip(String routeId, String serviceId, String tripId, String tripHeadsign,int directionId,String shapeId) {
         this.routeId = routeId;
         this.serviceId = serviceId;
         this.tripId = tripId;
         this.tripHeadsign = tripHeadsign;
+        this.directionId = directionId;
+        this.shapeId = shapeId;
     }
     public String getTripId() {
         return this.tripId;
@@ -42,9 +41,6 @@ public class Trip {
                 ", headsign='" + tripHeadsign + '\'' +
                 ", direction=" + directionId +
                 ", shapeId='" + shapeId + '\'' +
-                ", wheelchair=" + wheelchairAccessible +
-                ", bikes=" + bikesAllowed +
-                ", maxDelay=" + maxDelay +
                 '}';
     }
 }

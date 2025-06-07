@@ -6,27 +6,16 @@ CREATE TABLE agency (
                         agency_name     VARCHAR(255) NOT NULL,
                         agency_url      VARCHAR(255) NOT NULL,
                         agency_timezone VARCHAR(64)  NOT NULL,
-                        agency_lang     VARCHAR(8),
-                        agency_phone    VARCHAR(64),
-                        agency_fare_url VARCHAR(255),
-                        agency_email    VARCHAR(255)
+                        agency_lang     VARCHAR(8)
 );
 
 DROP TABLE IF EXISTS stops;
 CREATE TABLE stops (
                        stop_id              VARCHAR(64) PRIMARY KEY,
-                       stop_code            VARCHAR(64),
                        stop_name            VARCHAR(255),
-                       stop_desc            TEXT,
                        stop_lat             REAL,
                        stop_lon             REAL,
-                       zone_id              VARCHAR(64),
-                       stop_url             VARCHAR(255),
-                       location_type        INTEGER,
-                       parent_station       VARCHAR(64),
-                       stop_timezone        VARCHAR(64),
-                       wheelchair_boarding  INTEGER,
-                       vehicle_type  INTEGER
+                       vehicle_type         INTEGER
 );
 CREATE INDEX idx_stops_lat_lon ON stops (stop_lat, stop_lon);
 
@@ -36,9 +25,7 @@ CREATE TABLE routes (
                         agency_id        VARCHAR(64),
                         route_short_name VARCHAR(64),
                         route_long_name  VARCHAR(255),
-                        route_desc       TEXT,
                         route_type       INTEGER,
-                        route_url        VARCHAR(255),
                         FOREIGN KEY (agency_id) REFERENCES agency(agency_id)
 );
 CREATE INDEX idx_routes_agency ON routes (agency_id);
@@ -71,9 +58,6 @@ CREATE TABLE trips (
                        trip_headsign        VARCHAR(255),
                        direction_id         INTEGER,
                        shape_id             VARCHAR(64),
-                       wheelchair_accessible INTEGER,
-                       bikes_allowed         INTEGER,
-                       max_delay         INTEGER,
                        FOREIGN KEY (route_id)   REFERENCES routes(route_id),
                        FOREIGN KEY (service_id) REFERENCES calendar(service_id)
 );
@@ -120,17 +104,4 @@ CREATE TABLE transfers (
                            FOREIGN KEY (to_stop_id)   REFERENCES stops(stop_id)
 );
 
-DROP TABLE IF EXISTS emissions;
-CREATE TABLE emissions (
-                           route_id                    VARCHAR(64) PRIMARY KEY,
-                           agency_id                    VARCHAR(64),
-                           route_short_name                    VARCHAR(64),
-                           type                    VARCHAR(64),
-                           avg_co2_per_vehicle_per_km  REAL NOT NULL,
-                           avg_passenger_count         REAL NOT NULL,
-                           FOREIGN KEY (route_id) REFERENCES routes(route_id),
-                           FOREIGN KEY (agency_id) REFERENCES agency(agency_id)
-);
-CREATE INDEX idx_emis_vals ON emissions (avg_co2_per_vehicle_per_km,
-                                         avg_passenger_count);
 SET foreign_key_checks = 1;

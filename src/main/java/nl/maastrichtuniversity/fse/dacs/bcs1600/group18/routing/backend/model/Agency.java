@@ -6,17 +6,13 @@ public class Agency {
     private final String url;
     private final String timezone;
     private final String agencyLang;
-    private final String agencyPhone;
-    private final String agencyFareUrl;
 
-    public Agency(String id, String name, String url, String timezone, String lang, String phone, String fareUrl) {
+    public Agency(String id, String name, String url, String timezone, String lang) {
         this.agencyId = id;
         this.name = name;
         this.url = url;
         this.timezone = timezone;
         this.agencyLang = lang;
-        this.agencyPhone = phone;
-        this.agencyFareUrl = fareUrl;
     }
     public String getAgencyId() {
         return this.agencyId;
@@ -35,8 +31,6 @@ public class Agency {
                 ", url='" + url + '\'' +
                 ", timezone='" + timezone + '\'' +
                 ", lang='" + agencyLang + '\'' +
-                ", phone='" + agencyPhone + '\'' +
-                ", fareUrl='" + agencyFareUrl + '\'' +
                 '}';
     }
     

@@ -69,6 +69,7 @@ public class RoutingService {
             locationData.fromLat, locationData.fromLon,
             locationData.toLat, locationData.toLon,
             finalWalkingSpeed, startTime);
+
             
         // Find the shortest path using A*
         this.latestPath = pathFinder.findShortestPath(latestGraph, -1, -2);

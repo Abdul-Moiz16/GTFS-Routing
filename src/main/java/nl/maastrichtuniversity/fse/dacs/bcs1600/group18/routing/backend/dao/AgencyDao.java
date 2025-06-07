@@ -25,7 +25,7 @@ public class AgencyDao implements Dao<Agency, String> {
                      "ENCLOSED BY '\"' " +
                      "LINES TERMINATED BY '\\n' " +
                      "IGNORE 1 ROWS " + // Skip the header row
-                     "(agency_id, agency_name, agency_url, agency_timezone, agency_lang, agency_phone, agency_fare_url);";
+                     "(agency_id, agency_name, agency_url, agency_timezone, agency_lang);";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, path);
@@ -48,9 +48,7 @@ public class AgencyDao implements Dao<Agency, String> {
                     rs.getString("agency_name"),
                     rs.getString("agency_url"),
                     rs.getString("agency_timezone"),
-                    rs.getString("agency_lang"),
-                    rs.getString("agency_phone"),
-                    rs.getString("agency_fare_url")
+                    rs.getString("agency_lang")
                 );
             }
         } catch (SQLException e) {
@@ -72,9 +70,7 @@ public class AgencyDao implements Dao<Agency, String> {
                     rs.getString("agency_name"),
                     rs.getString("agency_url"),
                     rs.getString("agency_timezone"),
-                    rs.getString("agency_lang"),
-                    rs.getString("agency_phone"),
-                    rs.getString("agency_fare_url")
+                    rs.getString("agency_lang")
                 ));
             }
         } catch (SQLException e) {

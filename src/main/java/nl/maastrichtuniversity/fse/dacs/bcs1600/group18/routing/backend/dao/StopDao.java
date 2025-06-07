@@ -8,7 +8,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.sql.DataSource;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
@@ -26,7 +25,7 @@ public class StopDao implements Dao<Stop, String> {
                      "ENCLOSED BY '\"' " +
                      "LINES TERMINATED BY '\\n' " +
                      "IGNORE 1 ROWS " + // Skip the header row
-                     "(stop_id, stop_code, stop_name, stop_desc, stop_lat, stop_lon, zone_id, stop_url, location_type, parent_station, stop_timezone, wheelchair_boarding,vehicle_type);";
+                     "(stop_id, stop_name, stop_lat, stop_lon, vehicle_type);";
 
         try (Statement stmt = connection.createStatement()) {
             stmt.execute(sql);
@@ -50,7 +49,8 @@ public class StopDao implements Dao<Stop, String> {
                     rs.getString("stop_id"),
                     rs.getString("stop_name"),
                     rs.getDouble("stop_lat"),
-                    rs.getDouble("stop_lon")
+                    rs.getDouble("stop_lon"),
+                    rs.getInt("vehicle_type")
                 );
             }
         }catch (SQLException e) {
@@ -71,7 +71,8 @@ public class StopDao implements Dao<Stop, String> {
                     rs.getString("stop_id"),
                     rs.getString("stop_name"),
                     rs.getDouble("stop_lat"),
-                    rs.getDouble("stop_lon")
+                    rs.getDouble("stop_lon"),
+                    rs.getInt("vehicle_type")
                 ));
             }
         }catch (SQLException e) {
@@ -104,7 +105,8 @@ public class StopDao implements Dao<Stop, String> {
                         rs.getString("stop_id"),
                         rs.getString("stop_name"),
                         rs.getDouble("stop_lat"),
-                        rs.getDouble("stop_lon")
+                        rs.getDouble("stop_lon"),
+                        rs.getInt("vehicle_type")
                     ));
                 }
             }
@@ -145,7 +147,8 @@ public class StopDao implements Dao<Stop, String> {
                         rs.getString("stop_id"),
                         rs.getString("stop_name"),
                         rs.getDouble("stop_lat"),
-                        rs.getDouble("stop_lon")
+                        rs.getDouble("stop_lon"),
+                        rs.getInt("vehicle_type")
                     ));
                 }
             }

@@ -8,8 +8,6 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.sql.DataSource;
-
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Route;
 
@@ -25,7 +23,7 @@ public class RouteDao implements Dao<Route,String> {
                      "ENCLOSED BY '\"' " +
                      "LINES TERMINATED BY '\\n' " +
                      "IGNORE 1 ROWS " + // Skip the header row
-                     "(route_id, agency_id, route_short_name, route_long_name, route_desc, route_type, route_url);";
+                     "(route_id, agency_id, route_short_name, route_long_name, route_type);";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, path);

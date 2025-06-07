@@ -8,11 +8,6 @@ public class StopTime {
     private final String departureTime;
     private final String stopId;
     private final int stopSequence;
-    private String stopHeadsign;
-    private int pickupType;
-    private int dropOffType;
-    private double shapeDistTraveled;
-    private int timepoint;
 
     public StopTime(String tripId, String arrivalTime, String departureTime, String stopId, int stopSequence) {
         this.tripId = tripId;
@@ -48,11 +43,6 @@ public class StopTime {
                 ", departureTime='" + departureTime + '\'' +
                 ", stopId='" + stopId + '\'' +
                 ", stopSequence=" + stopSequence +
-                ", stopHeadsign='" + stopHeadsign + '\'' +
-                ", pickupType=" + pickupType +
-                ", dropOffType=" + dropOffType +
-                ", shapeDistTraveled=" + shapeDistTraveled +
-                ", timepoint=" + timepoint +
                 '}';
     }
     
