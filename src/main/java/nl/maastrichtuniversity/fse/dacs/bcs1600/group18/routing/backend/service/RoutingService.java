@@ -24,7 +24,7 @@ public class RoutingService {
     private final RouteFormatterService routeFormatter;
     
     private Graph latestGraph;
-    private List<Integer> latestPath;
+    private List<String> latestPath;
 
     public RoutingService(DaoFactory daoFactory) {
         this.graphService = new GraphServiceImpl(daoFactory);
@@ -44,7 +44,7 @@ public class RoutingService {
         return latestGraph;
     }
 
-    public List<Integer> getLatestPath() {
+    public List<String> getLatestPath() {
         return latestPath;
     }
 
@@ -71,7 +71,7 @@ public class RoutingService {
             finalWalkingSpeed, startTime);
             
         // Find the shortest path using A*
-        this.latestPath = pathFinder.findShortestPath(latestGraph, -1, -2);
+        this.latestPath = pathFinder.findShortestPath(latestGraph, "-1", "-2");
         
         // Format the route information for client consumption
         return routeFormatter.formatRoute(latestGraph, latestPath, startTime);
@@ -151,34 +151,34 @@ class GraphServiceImpl implements GraphService {
 }
 
 interface PathFinderService {
-    List<Integer> findShortestPath(Graph graph, int sourceNodeId, int targetNodeId);
+    List<String> findShortestPath(Graph graph, String sourceNodeId, String targetNodeId);
 }
 
 class AStarPathFinderService implements PathFinderService {
     @Override
-    public List<Integer> findShortestPath(Graph graph, int sourceNodeId, int targetNodeId) {
+    public List<String> findShortestPath(Graph graph, String sourceNodeId, String targetNodeId) {
         return ShortestPathAlgorithms.aStarOnGraph(graph, sourceNodeId, targetNodeId);
     }
 }
 
 interface RouteFormatterService {
-    List<Map<String, Object>> formatRoute(Graph graph, List<Integer> path, LocalTime startTime);
+    List<Map<String, Object>> formatRoute(Graph graph, List<String> path, LocalTime startTime);
 }
 
 class RouteFormatterServiceImpl implements RouteFormatterService {
     @Override
-    public List<Map<String, Object>> formatRoute(Graph graph, List<Integer> path, LocalTime startTime) {
+    public List<Map<String, Object>> formatRoute(Graph graph, List<String> path, LocalTime startTime) {
         List<Map<String, Object>> steps = new ArrayList<>();
         
-        Map<Integer, StopNode> nodes = graph.getNodes();
-        Map<Integer, List<ConnectionEdge>> connections = graph.getConnectionEdges();
+        Map<String, StopNode> nodes = graph.getNodes();
+        Map<String, List<ConnectionEdge>> connections = graph.getConnectionEdges();
         
         LocalTime currentTime = startTime;
         
         // Process each segment in the path
         for (int i = 0; i < path.size() - 1; i++) {
-            int fromNodeId = path.get(i);
-            int toNodeId = path.get(i + 1);
+            String fromNodeId = path.get(i);
+            String toNodeId = path.get(i + 1);
             
             ConnectionEdge edge = findEdge(connections, fromNodeId, toNodeId);
             if (edge == null) continue;
@@ -194,13 +194,13 @@ class RouteFormatterServiceImpl implements RouteFormatterService {
         return steps;
     }
     
-    private ConnectionEdge findEdge(Map<Integer, List<ConnectionEdge>> connections, 
-                                   int fromNodeId, int toNodeId) {
+    private ConnectionEdge findEdge(Map<String, List<ConnectionEdge>> connections, 
+    String fromNodeId, String toNodeId) {
         List<ConnectionEdge> edges = connections.get(fromNodeId);
         if (edges == null) return null;
         
         for (ConnectionEdge edge : edges) {
-            if (edge.getToStopId() == toNodeId) {
+            if (edge.getToStopId().equals(toNodeId)) {
                 return edge;
             }
         }

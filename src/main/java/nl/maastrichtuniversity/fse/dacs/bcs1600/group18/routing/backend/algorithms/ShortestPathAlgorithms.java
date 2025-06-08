@@ -74,22 +74,22 @@ public class ShortestPathAlgorithms {
         }
 
         // Reconstruct path from source to target
-        return reconstructPath(parent, source, target);
+        return List.of(0,0);//reconstructPath(parent, source, target);
     }
 
     // ==========================================================================
     // A* ALGORITHM
     // ==========================================================================
 
-    public static List<Integer> aStarOnGraph(Graph graph, int source, int target) {
+    public static List<String> aStarOnGraph(Graph graph, String source, String target) {
         StopNode source_node=graph.getNodes().get(source);
         StopNode target_node=graph.getNodes().get(target);
         // gScore holds the cost of getting from the source to a given node
-        Map<Integer, Double> gScore = new HashMap<>();
+        Map<String, Double> gScore = new HashMap<>();
         // fScore holds the total cost of getting from the source to the target, i.e. gScore + heuristic
-        Map<Integer, Double> fScore = new HashMap<>();
+        Map<String, Double> fScore = new HashMap<>();
         // We'll track parents for path reconstruction
-        Map<Integer, Integer> parent = new HashMap<>();
+        Map<String, String> parent = new HashMap<>();
 
         for (StopNode node : graph.getNodes().values()) {
             gScore.put(node.getId(), Double.POSITIVE_INFINITY);
@@ -100,11 +100,11 @@ public class ShortestPathAlgorithms {
         fScore.put(source_node.getId(), heuristicCost(source_node, target_node));
 
         // Priority queue based on the lowest fScore
-        PriorityQueue<Integer> openSet = new PriorityQueue<>((a, b) -> Double.compare(fScore.get(a), fScore.get(b)));
+        PriorityQueue<String> openSet = new PriorityQueue<>((a, b) -> Double.compare(fScore.get(a), fScore.get(b)));
         openSet.add(source);
 
         while (!openSet.isEmpty()) {
-            int current_id = openSet.poll();
+            String current_id = openSet.poll();
 
             // If we reached the target, we can reconstruct and return the path
             if (current_id == target) {
@@ -154,9 +154,9 @@ public class ShortestPathAlgorithms {
      * @param target end node
      * @return       a list of node IDs representing the path from source to target
      */
-    private static List<Integer> reconstructPath(Map<Integer, Integer> parent, int source, int target) {
-        List<Integer> path = new ArrayList<>();
-        int current = target;
+    private static List<String> reconstructPath(Map<String, String> parent, String source, String target) {
+        List<String> path = new ArrayList<>();
+        String current = target;
 
         // Move backwards from target to source using the parent map
         while (parent.containsKey(current) || current == source) {

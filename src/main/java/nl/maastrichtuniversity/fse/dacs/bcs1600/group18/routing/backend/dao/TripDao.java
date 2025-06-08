@@ -136,8 +136,8 @@ public List<ConnectionEdge> findConnectionsBetweenAreas(
                         rs.getString("trip_headsign"));
 
                 result.add(new ConnectionEdge(
-                        rs.getInt("from_stop_id"),
-                        rs.getInt("to_stop_id"),
+                        rs.getString("from_stop_id"),
+                        rs.getString("to_stop_id"),
                         rs.getDouble("duration"),
                         routeType,
                         rInfo));
@@ -207,8 +207,8 @@ public List<ConnectionEdge> findConnectionsFromStops(
                         rs.getString("trip_headsign"));
 
                 result.add(new ConnectionEdge(
-                        Integer.parseInt(rs.getString("from_stop_id")),
-                        Integer.parseInt(rs.getString("to_stop_id")),
+                        rs.getString("from_stop_id"),
+                        rs.getString("to_stop_id"),
                         rs.getDouble("duration"),
                         routeType,
                         rInfo));

@@ -3,20 +3,20 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
 
 public class ConnectionEdge {
-    private final int fromStopId;
-    private final int toStopId;
+    private final String fromStopId;
+    private final String toStopId;
     private final double distance;
     private final RouteType mode;
     private RouteInfo info;
 
     
-    public ConnectionEdge(int fromStopId, int toStopId, double distance,RouteType mode) {
+    public ConnectionEdge(String fromStopId, String toStopId, double distance,RouteType mode) {
         this.fromStopId=fromStopId;
         this.toStopId=toStopId;
         this.distance=distance;
         this.mode=mode;
     }
-    public ConnectionEdge(int fromStopId, int toStopId, double distance,RouteType mode, RouteInfo info) {
+    public ConnectionEdge(String fromStopId, String toStopId, double distance,RouteType mode, RouteInfo info) {
         this.fromStopId=fromStopId;
         this.toStopId=toStopId;
         this.distance=distance;
@@ -29,11 +29,11 @@ public class ConnectionEdge {
     }
     
 
-    public int getFromStopId() {
+    public String getFromStopId() {
         return fromStopId;
     }
 
-    public int getToStopId() {
+    public String getToStopId() {
         return toStopId;
     }
 

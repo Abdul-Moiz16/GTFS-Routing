@@ -38,8 +38,8 @@ public class GraphBuilder {
                 continue;
 
             ConnectionEdge edge = new ConnectionEdge(
-                    Integer.parseInt(fromStop.getStopId()),
-                    Integer.parseInt(toStop.getStopId()),
+                    fromStop.getStopId(),
+                    toStop.getStopId(),
                     minutes,
                     RouteType.TRANSIT);
 
@@ -57,8 +57,8 @@ public class GraphBuilder {
         Graph graph = new Graph();
 
         // Create virtual nodes for start and destination
-        int startNodeId = -1; // Use negative IDs for virtual nodes
-        int endNodeId = -2;
+        String startNodeId = "-1"; // Use negative IDs for virtual nodes
+        String endNodeId = "-2";
 
         graph.addStopNode(new StopNode(startNodeId, "Start Point", startLat, startLon));
         graph.addStopNode(new StopNode(endNodeId, "Destination Point", destLat, destLon));
@@ -83,7 +83,7 @@ public class GraphBuilder {
 
             graph.addEdge(new ConnectionEdge(
                     startNodeId,
-                    Integer.parseInt(stop.getStopId()),
+                    stop.getStopId(),
                     walkingTimeMinutes,
                     RouteType.WALK));
         }
@@ -94,7 +94,7 @@ public class GraphBuilder {
             double walkingTimeMinutes = (distanceKm / walkingSpeedKmh) * 60;
 
             graph.addEdge(new ConnectionEdge(
-                    Integer.parseInt(stop.getStopId()),
+                    stop.getStopId(),
                     endNodeId,
                     walkingTimeMinutes,
                     RouteType.WALK));
@@ -116,7 +116,7 @@ public class GraphBuilder {
 
     private void addStopNode(Graph graph, Stop stop) {
         graph.addStopNode(new StopNode(
-                Integer.parseInt(stop.getStopId()),
+                stop.getStopId(),
                 stop.getStopName(),
                 stop.getLat(),
                 stop.getLon()));
@@ -156,8 +156,8 @@ public Graph buildCompleteJourneyGraph(
     addAllStopNodes(graph);
     
     // Create virtual nodes for start and destination
-    int startNodeId = -1;
-    int endNodeId = -2;
+    String startNodeId = "-1";
+    String endNodeId = "-2";
     
     graph.addStopNode(new StopNode(startNodeId, "Start Point", startLat, startLon));
     graph.addStopNode(new StopNode(endNodeId, "Destination Point", destLat, destLon));
@@ -174,7 +174,7 @@ public Graph buildCompleteJourneyGraph(
         
         graph.addEdge(new ConnectionEdge(
                 startNodeId,
-                Integer.parseInt(stop.getStopId()),
+                stop.getStopId(),
                 walkingTimeMinutes,
                 RouteType.WALK));
     }
@@ -185,7 +185,7 @@ public Graph buildCompleteJourneyGraph(
         double walkingTimeMinutes = (distanceKm / walkingSpeedKmh) * 60;
         
         graph.addEdge(new ConnectionEdge(
-                Integer.parseInt(stop.getStopId()),
+                stop.getStopId(),
                 endNodeId,
                 walkingTimeMinutes,
                 RouteType.WALK));

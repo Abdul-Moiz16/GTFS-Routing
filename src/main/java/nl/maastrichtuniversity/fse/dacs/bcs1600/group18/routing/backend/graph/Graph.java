@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.Set;
 
 public class Graph {
-    private Map<Integer,StopNode> nodes;
-    private Map<Integer,List< ConnectionEdge>> adj_listMap;
+    private Map<String,StopNode> nodes;
+    private Map<String,List< ConnectionEdge>> adj_listMap;
 
     public Graph() {
         this.nodes = new HashMap<>();
@@ -30,7 +30,7 @@ public class Graph {
         Set<String> seen = new HashSet<>();
         int printed = 0;
 
-        for (Map.Entry<Integer, List<ConnectionEdge>> entry : adj_listMap.entrySet()) {
+        for (Map.Entry<String, List<ConnectionEdge>> entry : adj_listMap.entrySet()) {
             for (ConnectionEdge edge : entry.getValue()) {
                 String key = edge.getFromStopId() + "→" + edge.getToStopId();
                 if (seen.contains(key)) continue;
@@ -49,7 +49,7 @@ public class Graph {
     public int getNodeCount() {
         return nodes.size();
     }
-    public Map<Integer,StopNode> getNodes() {
+    public Map<String,StopNode> getNodes() {
         return nodes;
     }
     public List<StopNode> getNodesList() {
@@ -59,7 +59,7 @@ public class Graph {
     public int getEdgeCount() {
         return adj_listMap.values().stream().mapToInt(List::size).sum();
     }
-    public Map<Integer,List< ConnectionEdge>> getConnectionEdges() {
+    public Map<String,List< ConnectionEdge>> getConnectionEdges() {
         return adj_listMap;
     }
     public void addEdge(ConnectionEdge edge) {
