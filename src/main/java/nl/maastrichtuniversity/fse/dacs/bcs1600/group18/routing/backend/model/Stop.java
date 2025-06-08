@@ -4,9 +4,11 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 
 public class Stop {
-    private final String stopId;
+    // private final String stopId;
+    private String stopId;
     private  String stopCode;
-    private final String stopName;
+    // private final String stopName;
+    private String stopName;
     private  String stopDesc;
     private final double stopLat;
     private final double stopLon;
@@ -24,6 +26,11 @@ public class Stop {
     public Stop(String stopId, String stopName, double stopLat, double stopLon) {
         this.stopId = stopId;
         this.stopName = stopName;
+        this.stopLat = stopLat;
+        this.stopLon = stopLon;
+    }
+
+    public Stop(double stopLat, double stopLon) {
         this.stopLat = stopLat;
         this.stopLon = stopLon;
     }

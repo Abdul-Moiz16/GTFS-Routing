@@ -52,6 +52,8 @@ public class MainController implements Initializable {
 
     public final String[] walkpoints = {"StartPoint", "EndPoint"};
 
+    private boolean selectedByClick = false;
+
 
     @FXML
     private ComboBox<String> fromComboBox;
@@ -177,9 +179,12 @@ public class MainController implements Initializable {
                 RouteInfo.setText("");
 
                 map.setStartNodeID(stop1.getStopId());
-                map.centerMap(stop1.getLat(), stop1.getLon(), stop1.getStopId());
 
                 if (isRoutingMode) {
+
+                    selectedByClick = true;
+
+                    Stop walkPoint1 = new Stop(ClickPoint.getX(), ClickPoint.getY());
 
                     System.out.println("Is routing mode entered");
 
@@ -188,23 +193,34 @@ public class MainController implements Initializable {
                         System.out.println("Routing mode if 1");
                         map.clearRoutingMarkers();
                         routingStartPoint = routingEndPoint = null;
+                        if (!fromComboBox.getValue().equals(null)) {
+                            fromComboBox.setValue(stop1.getStopName());
+                        }
+                        if (!toComboBox.getValue().equals(null)) {
+                            toComboBox.setValue(stop1.getStopName());
+                        }
                     }
 
                     /* Case 2 – choose start */
                     if (routingStartPoint == null) {
                         System.out.println("Routing mode if 2");
-                        routingStartPoint = stop1;
-                        map.setRoutingStartMarker(stop1);
+                        routingStartPoint = walkPoint1;
+                        map.setRoutingStartMarker(walkPoint1);
+                        fromComboBox.setValue(stop1.getStopName());
                         return;
                     }
 
                     /* Case 3 – choose end */
                     if (routingEndPoint == null) {
                         System.out.println("Routing mode if 3");
-                        routingEndPoint = stop1;
-                        map.setRoutingEndMarker(stop1);
+                        routingEndPoint = walkPoint1;
+                        map.setRoutingEndMarker(walkPoint1);
+                        toComboBox.setValue(stop1.getStopName());
+                        selectedByClick = false;
                         return;
                     }
+
+
                 } else if (map.getIsHeatmapMode()) {
 
                     System.out.println("Is Heatmap mode entered");
@@ -381,18 +397,20 @@ public class MainController implements Initializable {
                         comboBox.setItems(allStopNames);
                         comboBox.hide();
                     } else {
-                        ObservableList<String> filtered = allStopNames.stream()
-                                .filter(name -> name.toLowerCase().contains(newVal.toLowerCase()))
-                                .collect(Collectors.toCollection(FXCollections::observableArrayList));
+                        if (!selectedByClick) {
+                            ObservableList<String> filtered = allStopNames.stream()
+                                    .filter(name -> name.toLowerCase().contains(newVal.toLowerCase()))
+                                    .collect(Collectors.toCollection(FXCollections::observableArrayList));
 
-                        comboBox.setItems(filtered);
+                            comboBox.setItems(filtered);
 
-                        if (!filtered.isEmpty()) {
-                            comboBox.show();
-                        } else {
-                            comboBox.hide();
+                            if (!filtered.isEmpty()) {
+                                comboBox.show();
+                            } else {
+                                comboBox.hide();
+                            }
+
                         }
-
                     }
                 });
 

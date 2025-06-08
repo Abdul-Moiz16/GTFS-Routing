@@ -11,7 +11,7 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataS
 
 
 public class HeatMapBuilder {
-    private final Graph graph;
+    private final Graph graph = null;
 
     // Color mapping configuration parameters
     private static final double GREEN_MAX = 15.0;   // Max x for full bright green
@@ -26,7 +26,7 @@ public class HeatMapBuilder {
         System.out.println("Heatmap constructor test");
         GraphBuilder GB = new GraphBuilder(daoFactory);
         System.out.println("Heatmap constructor test 1");
-        this.graph = GB.buildGraph();
+        // this.graph = GB.buildGraph();
         System.out.println("Heatmap constructor test 2");
     }
 
@@ -110,79 +110,33 @@ public class HeatMapBuilder {
     /** Step 2
      * Calculate travel times from a given node to all other nodes using Dijkstra's algorithm
      */
-//    private Map<StopNode, Double> calculateTravelTimesFromNode(StopNode startNode) {
-//        // Convert the graph to an adjacency list for Dijkstra's algorithm
-//        Map<StopNode, List<ConnectionEdge>> adjList = graph.getAdjListMap().entrySet().stream()
-//                .collect(Collectors.toMap(
-//                        entry -> graph.getNodes().get(entry.getKey()),  // Get StopNode from the ID
-//                        Map.Entry::getValue                       // Keep the same List<ConnectionEdge>
-//                ));
-//
-//
-//        // Initialize distances
-//        Map<StopNode, Double> distances = new HashMap<>();
-//        PriorityQueue<StopNode> pq = new PriorityQueue<>(
-//                Comparator.comparingDouble(distances::get));
-//
-//        // Set all distances to infinity initially
-//        graph.getNodes().values().forEach(node -> distances.put(node, Double.POSITIVE_INFINITY));
-//        distances.put(startNode, 0.0);
-//        pq.add(startNode);
-//
-//        // Dijkstra's algorithm
-//        while (!pq.isEmpty()) {
-//            StopNode current = pq.poll();
-//
-//            for (ConnectionEdge edge : adjList.getOrDefault(current, Collections.emptyList())) {
-//                double altDist = distances.get(current) + edge.getDistance();
-//                if (altDist < distances.get(graph.getNodesByID(edge.getToStopId()))) {
-//                    distances.put(graph.getNodesByID(edge.getToStopId()), altDist);
-//                    // Update priority queue by removing and re-adding the node
-//                    pq.remove(graph.getNodesByID(edge.getToStopId()));
-//                    pq.add(graph.getNodesByID(edge.getToStopId()));
-//                }
-//            }
-//        }
-//
-//        // Remove the start node from the results
-//        distances.remove(startNode);
-//
-//        return distances;
-//    }
-
     private Map<StopNode, Double> calculateTravelTimesFromNode(StopNode startNode) {
-        // Convert the graph to an adjacency list
+        // Convert the graph to an adjacency list for Dijkstra's algorithm
         Map<StopNode, List<ConnectionEdge>> adjList = graph.getAdjListMap().entrySet().stream()
                 .collect(Collectors.toMap(
                         entry -> graph.getNodes().get(entry.getKey()),  // Get StopNode from the ID
                         Map.Entry::getValue                       // Keep the same List<ConnectionEdge>
                 ));
 
+
         // Initialize distances
-        Map<StopNode, Double> gScores = new HashMap<>(); // Actual travel times from start
-        Map<StopNode, Double> fScores = new HashMap<>(); // Estimated total times (g + heuristic)
+        Map<StopNode, Double> distances = new HashMap<>();
         PriorityQueue<StopNode> pq = new PriorityQueue<>(
-                Comparator.comparingDouble(fScores::get));
+                Comparator.comparingDouble(distances::get));
 
         // Set all distances to infinity initially
-        graph.getNodes().values().forEach(node -> {
-            gScores.put(node, Double.POSITIVE_INFINITY);
-            fScores.put(node, Double.POSITIVE_INFINITY);
-        });
-
-        gScores.put(startNode, 0.0);
-        fScores.put(startNode, heuristic(startNode, startNode));
+        graph.getNodes().values().forEach(node -> distances.put(node, Double.POSITIVE_INFINITY));
+        distances.put(startNode, 0.0);
         pq.add(startNode);
 
-        // A* algorithm
+        // Dijkstra's algorithm
         while (!pq.isEmpty()) {
             StopNode current = pq.poll();
 
             for (ConnectionEdge edge : adjList.getOrDefault(current, Collections.emptyList())) {
-                double tentativeGScore = gScores.get(current) + edge.getDistance();
-                if (tentativeGScore < gScores.get(graph.getNodesByID(edge.getToStopId()))) {
-                    gScores.put(graph.getNodesByID(edge.getToStopId()), tentativeGScore);
-                    fScores.put(graph.getNodesByID(edge.getToStopId()), tentativeGScore + heuristic(graph.getNodesByID(edge.getToStopId()), startNode));
+                double altDist = distances.get(current) + edge.getDistance();
+                if (altDist < distances.get(graph.getNodesByID(edge.getToStopId()))) {
+                    distances.put(graph.getNodesByID(edge.getToStopId()), altDist);
                     // Update priority queue by removing and re-adding the node
                     pq.remove(graph.getNodesByID(edge.getToStopId()));
                     pq.add(graph.getNodesByID(edge.getToStopId()));
@@ -190,8 +144,54 @@ public class HeatMapBuilder {
             }
         }
 
-        return gScores; // Return the actual travel times (g scores)
+        // Remove the start node from the results
+        distances.remove(startNode);
+
+        return distances;
     }
+
+//    private Map<StopNode, Double> calculateTravelTimesFromNode(StopNode startNode) {
+//        // Convert the graph to an adjacency list
+//        Map<StopNode, List<ConnectionEdge>> adjList = graph.getAdjListMap().entrySet().stream()
+//                .collect(Collectors.toMap(
+//                        entry -> graph.getNodes().get(entry.getKey()),  // Get StopNode from the ID
+//                        Map.Entry::getValue                       // Keep the same List<ConnectionEdge>
+//                ));
+//
+//        // Initialize distances
+//        Map<StopNode, Double> gScores = new HashMap<>(); // Actual travel times from start
+//        Map<StopNode, Double> fScores = new HashMap<>(); // Estimated total times (g + heuristic)
+//        PriorityQueue<StopNode> pq = new PriorityQueue<>(
+//                Comparator.comparingDouble(fScores::get));
+//
+//        // Set all distances to infinity initially
+//        graph.getNodes().values().forEach(node -> {
+//            gScores.put(node, Double.POSITIVE_INFINITY);
+//            fScores.put(node, Double.POSITIVE_INFINITY);
+//        });
+//
+//        gScores.put(startNode, 0.0);
+//        fScores.put(startNode, heuristic(startNode, startNode));
+//        pq.add(startNode);
+//
+//        // A* algorithm
+//        while (!pq.isEmpty()) {
+//            StopNode current = pq.poll();
+//
+//            for (ConnectionEdge edge : adjList.getOrDefault(current, Collections.emptyList())) {
+//                double tentativeGScore = gScores.get(current) + edge.getDistance();
+//                if (tentativeGScore < gScores.get(graph.getNodesByID(edge.getToStopId()))) {
+//                    gScores.put(graph.getNodesByID(edge.getToStopId()), tentativeGScore);
+//                    fScores.put(graph.getNodesByID(edge.getToStopId()), tentativeGScore + heuristic(graph.getNodesByID(edge.getToStopId()), startNode));
+//                    // Update priority queue by removing and re-adding the node
+//                    pq.remove(graph.getNodesByID(edge.getToStopId()));
+//                    pq.add(graph.getNodesByID(edge.getToStopId()));
+//                }
+//            }
+//        }
+//
+//        return gScores; // Return the actual travel times (g scores)
+//    }
     // Heuristic function - straight-line distance between nodes (assuming nodes have coordinates)
     private double heuristic(StopNode node1, StopNode node2) {
         // If the nodes are the same, heuristic is 0
