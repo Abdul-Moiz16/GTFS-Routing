@@ -88,6 +88,19 @@ public class RoutingService {
         // Find the shortest path using A*
         this.latestPath = pathFinder.findShortestPath(latestGraph, "-1", "-2");
         
+        if (latestPath == null || latestPath.isEmpty()) {
+            System.err.println("No path found between source and target.");
+
+            Map<String, Object> fallback = new HashMap<>();
+            fallback.put("mode", "walk");
+            fallback.put("startTime", startingAtStr);
+            fallback.put("duration", 0);
+            fallback.put("to", Map.of("lat", locationData.toLat, "lon", locationData.toLon));
+
+            return List.of(fallback);
+        }
+
+        
         // Format the route information for client consumption
         return routeFormatter.formatRoute(latestGraph, latestPath, startTime);
     }
@@ -123,8 +136,22 @@ class LocationParser {
     
     private static Double getDoubleValue(Map<?, ?> map, String key) {
         Object value = map.get(key);
-        return (value instanceof Number) ? ((Number) value).doubleValue() : null;
+        //System.err.printf("Extracting key '%s': value=%s (%s)\n",
+            //key, value, value != null ? value.getClass().getSimpleName() : "null");
+
+        if (value instanceof Number) {
+            return ((Number) value).doubleValue();
+        } else if (value instanceof String s) {
+            try {
+                return Double.parseDouble(s);
+            } catch (NumberFormatException e) {
+                System.err.println("Failed to parse string: " + s);
+                return null;
+            }
+        }
+        return null;
     }
+
 }
 
 class TimeParser {
