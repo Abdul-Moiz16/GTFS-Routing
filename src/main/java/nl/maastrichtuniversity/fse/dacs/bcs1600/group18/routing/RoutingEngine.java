@@ -85,7 +85,7 @@ public class RoutingEngine {
         sendOk(Map.of("pong", request.get("ping")));
     }
 
-    private void loadRequest(Map<?, ?> request) throws IOException {
+    public void loadRequest(Map<?, ?> request) throws IOException {
         try {
             // Initialize the GTFS service
             System.err.println("Just inside method");
