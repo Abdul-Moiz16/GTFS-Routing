@@ -14,7 +14,6 @@ CREATE TABLE stops (
                        stop_lon             REAL,
                        vehicle_type         INTEGER
 );
-CREATE INDEX idx_stops_lat_lon ON stops (stop_lat, stop_lon);
 
 DROP TABLE IF EXISTS routes;
 CREATE TABLE routes (
@@ -25,8 +24,6 @@ CREATE TABLE routes (
                         route_type       INTEGER,
                         FOREIGN KEY (agency_id) REFERENCES agency(agency_id)
 );
-CREATE INDEX idx_routes_agency ON routes (agency_id);
-CREATE INDEX idx_routes_type   ON routes (route_type);
 
 DROP TABLE IF EXISTS calendar;
 CREATE TABLE calendar (
@@ -56,16 +53,14 @@ CREATE TABLE trips (
                        FOREIGN KEY (route_id)   REFERENCES routes(route_id),
                        FOREIGN KEY (service_id) REFERENCES calendar(service_id)
 );
-CREATE INDEX idx_trips_route   ON trips (route_id);
-CREATE INDEX idx_trips_service ON trips (service_id);
+
 DROP TABLE IF EXISTS stop_times;
 CREATE TABLE stop_times (
     trip_id           VARCHAR(64) NOT NULL,
     arrival_time      TIME NOT NULL,
     departure_time    TIME NOT NULL,
     stop_id           VARCHAR(64) NOT NULL,
-    stop_sequence     INTEGER     NOT NULL,
-    PRIMARY KEY (trip_id, stop_sequence, arrival_time, departure_time)
+    stop_sequence     INTEGER     NOT NULL
     /* Foreign keys removed due to partitioning limitation */
 )
 PARTITION BY RANGE COLUMNS(departure_time) (
@@ -77,11 +72,6 @@ PARTITION BY RANGE COLUMNS(departure_time) (
     PARTITION p5_next_day VALUES LESS THAN (MAXVALUE)
 );
 
-CREATE INDEX idx_stoptimes_depart  ON stop_times (stop_id, departure_time);
-CREATE INDEX idx_stoptimes_tripseq ON stop_times (trip_id, stop_sequence);
-CREATE INDEX idx_stop_times_departure ON stop_times(departure_time);
-CREATE INDEX idx_stop_times_stop_id ON stop_times(stop_id);
-
 DROP TABLE IF EXISTS shapes;
 CREATE TABLE shapes (
                         shape_id            VARCHAR(64) NOT NULL,
@@ -91,7 +81,6 @@ CREATE TABLE shapes (
                         shape_dist_traveled REAL,
                         PRIMARY KEY (shape_id, shape_pt_sequence)
 );
-CREATE INDEX idx_shapes_id ON shapes (shape_id);
 
 DROP TABLE IF EXISTS transfers;
 CREATE TABLE transfers (

@@ -60,8 +60,9 @@ public class GtfsService {
             conn.setAutoCommit(false);
             try (Statement stmt = conn.createStatement()) {
                 stmt.execute("SET foreign_key_checks = 0;");
-                stmt.execute("SET GLOBAL local_infile=1; ");
-            }        
+                stmt.execute("SET GLOBAL local_infile=1;");
+                stmt.execute("SET UNIQUE_CHECKS = 0;");
+                        }        
             try (ZipFile zipFile = new ZipFile(zipPath)) {
                 String destPath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
                 if(destPath.equals(null)){
@@ -97,8 +98,8 @@ public class GtfsService {
                 throw e;
             }
             try (Statement stmt = conn.createStatement()) {
-                stmt.execute("SET foreign_key_checks = 1;");
-            }
+                stmt.execute("SET UNIQUE_CHECKS = 1;");
+                stmt.execute("SET foreign_key_checks = 1;");                        }
         }
     }
 
