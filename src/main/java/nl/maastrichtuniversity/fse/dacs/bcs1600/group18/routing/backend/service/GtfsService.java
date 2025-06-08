@@ -74,7 +74,6 @@ public class GtfsService {
                     List<File> files= ZipUtils.unzip(zipPath, destPath);
                     
                     for(String fileNameString :FILE_PROCESS_ORDER){
-                        System.err.println("Files" + files);
                         File entry=null;
                         for(File file:files){
                             if(file.getName().equals(fileNameString)){

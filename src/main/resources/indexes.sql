@@ -8,5 +8,3 @@ CREATE INDEX idx_stoptimes_tripseq ON stop_times (trip_id, stop_sequence);
 CREATE INDEX idx_stop_times_departure ON stop_times(departure_time);
 CREATE INDEX idx_stop_times_stop_id ON stop_times(stop_id);
 CREATE INDEX idx_shapes_id ON shapes (shape_id);
-
-ANALYZE TABLE stops, routes, trips, stop_times, shapes, transfers;
