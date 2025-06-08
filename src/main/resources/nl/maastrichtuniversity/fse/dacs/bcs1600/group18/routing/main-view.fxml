@@ -2,24 +2,26 @@
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 <?import javafx.scene.text.TextFlow?>
 
+<?import javafx.scene.control.Tooltip?>
 <AnchorPane fx:id="MainAnchorPane" prefHeight="573.0" prefWidth="628.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.MainController">
    <children>
-      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="47.0" stroke="BLACK" strokeType="INSIDE" width="412.0" />
-      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="47.0" layoutX="412.0" stroke="BLACK" strokeType="INSIDE" width="122.0" />
-      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="47.0" layoutX="534.0" stroke="BLACK" strokeType="INSIDE" width="122.0" />
+      <StackPane fx:id="mapContainer" layoutX="209" layoutY="47" onMousePressed="#clickCheckPress" onMouseReleased="#clickCheckRelease" prefHeight="525" prefWidth="447" style="-fx-background-color: transparent;" />
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="47.0" stroke="BLACK" strokeType="INSIDE" width="439.0" />
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="47.0" layoutX="439.0" stroke="BLACK" strokeType="INSIDE" width="135.0" />
+      <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="47.0" layoutX="573.0" stroke="BLACK" strokeType="INSIDE" width="83.0" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="267.0" layoutY="47.0" stroke="BLACK" strokeType="INSIDE" width="210.0" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="DODGERBLUE" height="259.0" layoutY="314.0" stroke="BLACK" strokeType="INSIDE" width="210.0" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#ddefff" height="38.0" layoutX="14.0" layoutY="60.0" stroke="BLACK" strokeType="INSIDE" width="83.0" />
-      <TextArea editable="false" layoutX="14.0" layoutY="105.0" prefHeight="167.0" prefWidth="187.0" />
+      <TextArea fx:id="RouteInfo" editable="false" layoutX="14.0" layoutY="107.0" prefHeight="167.0" prefWidth="187.0" />
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#ddefff" height="38.0" layoutX="56.0" layoutY="324.0" stroke="BLACK" strokeType="INSIDE" width="90.0" />
       <Label layoutX="31.0" layoutY="65.0" text="Route">
          <font>
@@ -36,31 +38,42 @@
             <Font size="18.0" />
          </font></TextArea>
       <Rectangle arcHeight="5.0" arcWidth="5.0" fill="#ddefff" height="29.0" layoutX="18.0" layoutY="275.0" stroke="BLACK" strokeType="INSIDE" width="111.0" />
-      <Label layoutX="11.0" layoutY="10.0" text="From">
+
+      <Label layoutX="11.0" layoutY="10.0" text="From:">
          <font>
             <Font size="19.0" />
          </font>
       </Label>
-      <TextField blendMode="SRC_ATOP" layoutX="267.0" layoutY="11.0" prefHeight="29.0" prefWidth="135.0" style="-fx-background-color: #ddefff;">
-         <font>
-            <Font size="10.0" />
-         </font>
-      </TextField>
-      <Label layoutX="225.0" layoutY="10.0" text="To">
+
+      <ComboBox fx:id="fromComboBox"
+                layoutX="64.0" layoutY="8.0"
+                prefHeight="30.0" prefWidth="159.0"
+                style="-fx-background-color: #ddefff;"
+                editable="true" promptText="Enter departure stop"
+                onAction="#handleFromSelection"
+                styleClass="autocomplete-combo" >
+
+      </ComboBox>
+
+      <Label layoutX="243.0" layoutY="10.0" text="To:">
          <font>
             <Font size="19.0" />
          </font>
       </Label>
-      <TextField fx:id="adwefa" blendMode="SRC_ATOP" layoutX="61.0" layoutY="11.0" prefHeight="29.0" prefWidth="147.0" style="-fx-background-color: #ddefff;">
-         <font>
-            <Font size="10.0" />
-         </font>
-      </TextField>
-      <ChoiceBox fx:id="LabelsChoiceBox" layoutX="420.0" layoutY="9.0" prefHeight="27.0" prefWidth="105.0" />
+      <ComboBox fx:id="toComboBox"
+                layoutX="274.0" layoutY="8.0"
+                prefHeight="30.0" prefWidth="158.0"
+                style="-fx-background-color: #ddefff;"
+                editable="true" promptText="Enter destination stop"
+                onAction="#handleToSelection"
+                styleClass="autocomplete-combo" >
+      </ComboBox>
+
+
+      <ChoiceBox fx:id="LabelsChoiceBox" layoutX="452.0" layoutY="9.0" prefHeight="27.0" prefWidth="111.0" />
       <ChoiceBox fx:id="routeChoiceBox" layoutX="108.0" layoutY="65.0" prefHeight="27.0" prefWidth="88.0" />
       <Button layoutX="152.0" layoutY="277.0" mnemonicParsing="false" onAction="#extraInfo" style="-fx-background-color: #ddefff;" text="+" />
-      <Button layoutX="574.0" layoutY="10.0" mnemonicParsing="false" onAction="#help" text="Help" />
+      <Button layoutX="595.0" layoutY="10.0" mnemonicParsing="false" onAction="#help" text="Help" />
       <TextFlow fx:id="routeTime" layoutX="28.0" layoutY="284.0" prefHeight="19.0" prefWidth="98.0" />
-      <StackPane fx:id="mapContainer" layoutX="209" layoutY="47" onMousePressed="#clickCheckPress" onMouseReleased="#clickCheckRelease" prefHeight="525" prefWidth="447" />
    </children>
 </AnchorPane>

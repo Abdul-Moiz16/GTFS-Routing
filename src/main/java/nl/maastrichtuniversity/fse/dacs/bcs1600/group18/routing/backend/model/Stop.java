@@ -2,25 +2,17 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model;
 
 public class Stop {
     private final String stopId;
-    private  String stopCode;
     private final String stopName;
-    private  String stopDesc;
     private final double stopLat;
     private final double stopLon;
-    private  String zoneId;
-    private  String stopUrl;
-    private  int locationType;
-    private  String parentStation;
-    private  int wheelchairBoarding;
-    private  String platformCode;
-    private  String vehicleType;
-    private  double radius;
+    private final int vehicleType;
 
-    public Stop(String stopId, String stopName, double stopLat, double stopLon) {
+    public Stop(String stopId, String stopName, double stopLat, double stopLon, int vehicleType) {
         this.stopId = stopId;
         this.stopName = stopName;
         this.stopLat = stopLat;
         this.stopLon = stopLon;
+        this.vehicleType = vehicleType;
     }
     
     public double getLat() {
@@ -40,19 +32,10 @@ public class Stop {
     public String toString() {
         return "Stop{" +
                "stopId='" + stopId + '\'' +
-               ", stopCode='" + stopCode + '\'' +
                ", stopName='" + stopName + '\'' +
-               ", stopDesc='" + stopDesc + '\'' +
                ", stopLat=" + stopLat +
                ", stopLon=" + stopLon +
-               ", zoneId='" + zoneId + '\'' +
-               ", stopUrl='" + stopUrl + '\'' +
-               ", locationType=" + locationType +
-               ", parentStation='" + parentStation + '\'' +
-               ", wheelchairBoarding=" + wheelchairBoarding +
-               ", platformCode='" + platformCode + '\'' +
                ", vehicleType='" + vehicleType + '\'' +
-               ", radius=" + radius +
                '}';
     }
 }

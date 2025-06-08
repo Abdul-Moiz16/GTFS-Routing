@@ -1,5 +1,6 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
+import java.io.File;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,44 +8,45 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
-import javax.sql.DataSource;
-
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.GtfsLoader;
 
 public class StopDao implements Dao<Stop, String> {
 
-    protected final DataSource ds;
-    
-    public StopDao(DataSource ds) {
-        this.ds = ds;
-    }
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        Connection connection= ds.getConnection();
+        // Connection connection = DbConnection.getInstance();
 
-        String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
-                     "INTO TABLE stops " +
-                     "FIELDS TERMINATED BY ',' " +
-                     "ENCLOSED BY '\"' " +
-                     "LINES TERMINATED BY '\\n' " +
-                     "IGNORE 1 ROWS " + // Skip the header row
-                     "(stop_id, stop_code, stop_name, stop_desc, stop_lat, stop_lon, zone_id, stop_url, location_type, parent_station, stop_timezone, wheelchair_boarding,vehicle_type);";
+        // String sql = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
+        //              "INTO TABLE stops " +
+        //              "FIELDS TERMINATED BY ',' " +
+        //              "ENCLOSED BY '\"' " +
+        //              "LINES TERMINATED BY '\\n' " +
+        //              "IGNORE 1 ROWS " + // Skip the header row
+        //              "(stop_id, stop_name, stop_lat, stop_lon);";
 
-        try (Statement stmt = connection.createStatement()) {
-            stmt.execute(sql);
-            System.out.println("Successfully loaded stops from file: " + filePath);
-        } catch (SQLException e) {
-            throw new SQLException("Error loading stops file: " + e.getMessage(), e);
+        // try (Statement stmt = connection.createStatement()) {
+        //     stmt.execute(sql);
+        // } catch (SQLException e) {
+        //     throw new SQLException("Error loading stops file: " + e.getMessage(), e);
+        // }
+        try{
+            GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
+            loader.load(new File(filePath),"stops" , Set.of("stop_id","stop_name","stop_lat","stop_lon"));
+        }catch(Exception e){
+            e.printStackTrace();
         }
-        
         
 
     }
 
     @Override
     public Stop findById(String id) throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
                 String sql = "SELECT * FROM stops WHERE stop_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, id);
@@ -54,7 +56,8 @@ public class StopDao implements Dao<Stop, String> {
                     rs.getString("stop_id"),
                     rs.getString("stop_name"),
                     rs.getDouble("stop_lat"),
-                    rs.getDouble("stop_lon")
+                    rs.getDouble("stop_lon"),
+                    rs.getInt("vehicle_type")
                 );
             }
         }catch (SQLException e) {
@@ -65,7 +68,7 @@ public class StopDao implements Dao<Stop, String> {
     
     @Override
     public List<Stop> findAll() throws SQLException {
-        Connection connection= ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         List<Stop> stops = new ArrayList<>();
         String sql = "SELECT * FROM stops";
         try (Statement stmt = connection.createStatement()) {
@@ -75,7 +78,8 @@ public class StopDao implements Dao<Stop, String> {
                     rs.getString("stop_id"),
                     rs.getString("stop_name"),
                     rs.getDouble("stop_lat"),
-                    rs.getDouble("stop_lon")
+                    rs.getDouble("stop_lon"),
+                    rs.getInt("vehicle_type")
                 ));
             }
         }catch (SQLException e) {
@@ -85,7 +89,7 @@ public class StopDao implements Dao<Stop, String> {
     }
     public List<Stop> findStopsNear(double lat, double lon, double maxDistanceKm) throws SQLException {
         List<Stop> nearbyStops = new ArrayList<>();
-        Connection connection = ds.getConnection();
+        Connection connection = DbConnection.getInstance();
         
         // Find stops within walking distance using Haversine formula
         String sql = "SELECT stop_id, stop_name, stop_lat, stop_lon, " +
@@ -108,7 +112,8 @@ public class StopDao implements Dao<Stop, String> {
                         rs.getString("stop_id"),
                         rs.getString("stop_name"),
                         rs.getDouble("stop_lat"),
-                        rs.getDouble("stop_lon")
+                        rs.getDouble("stop_lon"),
+                        0
                     ));
                 }
             }
@@ -116,6 +121,49 @@ public class StopDao implements Dao<Stop, String> {
         
         return nearbyStops;
     }
+
+    public List<Stop> findByRouteType(RouteType... types) throws SQLException {
+        if (types == null || types.length == 0) {
+            throw new IllegalArgumentException("At least one RouteType required");
+        }
+
+        // Build a dynamic IN-clause like "(?, ?, ?, …)"
+        StringBuilder placeholders = new StringBuilder("(");
+        for (int i = 0; i < types.length; i++) {
+            placeholders.append("?");
+            if (i < types.length - 1) placeholders.append(", ");
+        }
+        placeholders.append(")");
+
+        String sql =
+            "SELECT stop_id, stop_name, stop_lat, stop_lon " +
+            "FROM stops " +
+            "WHERE vehicle_type IN " + placeholders;
+
+        List<Stop> result = new ArrayList<>();
+        Connection connection = DbConnection.getInstance();
+
+        try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+            for (int i = 0; i < types.length; i++) {
+                stmt.setInt(i + 1, types[i].gtfsCode);
+            }
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    result.add(new Stop(
+                        rs.getString("stop_id"),
+                        rs.getString("stop_name"),
+                        rs.getDouble("stop_lat"),
+                        rs.getDouble("stop_lon"),
+                        rs.getInt("vehicle_type")
+                    ));
+                }
+            }
+        }
+
+        return result;
+    }
+
 
 
 }

@@ -1,13 +1,10 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
-import javax.sql.DataSource;
-
 /**
  * Factory class for creating DAO instances.
  * This centralizes the creation of all DAOs and ensures they share the same DataSource.
  */
 public class DaoFactory {
-    private final DataSource dataSource;
     
     // DAO instances - lazily initialized
     private AgencyDao agencyDao;
@@ -25,8 +22,7 @@ public class DaoFactory {
      * 
      * @param dataSource The DataSource to be used by all DAOs
      */
-    public DaoFactory(DataSource dataSource) {
-        this.dataSource = dataSource;
+    public DaoFactory() {
     }
     
     /**
@@ -36,7 +32,7 @@ public class DaoFactory {
      */
     public AgencyDao getAgencyDao() {
         if (agencyDao == null) {
-            agencyDao = new AgencyDao(dataSource);
+            agencyDao = new AgencyDao();
         }
         return agencyDao;
     }
@@ -48,7 +44,7 @@ public class DaoFactory {
      */
     public CalendarDao getCalendarDao() {
         if (calendarDao == null) {
-            calendarDao = new CalendarDao(dataSource);
+            calendarDao = new CalendarDao();
         }
         return calendarDao;
     }
@@ -60,7 +56,7 @@ public class DaoFactory {
      */
     public CalendarDatesDao getCalendarDatesDao() {
         if (calendarDatesDao == null) {
-            calendarDatesDao = new CalendarDatesDao(dataSource);
+            calendarDatesDao = new CalendarDatesDao();
         }
         return calendarDatesDao;
     }
@@ -72,7 +68,7 @@ public class DaoFactory {
      */
     public RouteDao getRouteDao() {
         if (routeDao == null) {
-            routeDao = new RouteDao(dataSource);
+            routeDao = new RouteDao();
         }
         return routeDao;
     }
@@ -84,7 +80,7 @@ public class DaoFactory {
      */
     public ShapeDao getShapeDao() {
         if (shapeDao == null) {
-            shapeDao = new ShapeDao(dataSource);
+            shapeDao = new ShapeDao();
         }
         return shapeDao;
     }
@@ -96,7 +92,7 @@ public class DaoFactory {
      */
     public StopDao getStopDao() {
         if (stopDao == null) {
-            stopDao = new StopDao(dataSource);
+            stopDao = new StopDao();
         }
         return stopDao;
     }
@@ -108,7 +104,7 @@ public class DaoFactory {
      */
     public StopTimeDao getStopTimeDao() {
         if (stopTimeDao == null) {
-            stopTimeDao = new StopTimeDao(dataSource);
+            stopTimeDao = new StopTimeDao();
         }
         return stopTimeDao;
     }
@@ -120,7 +116,7 @@ public class DaoFactory {
      */
     public TripDao getTripDao() {
         if (tripDao == null) {
-            tripDao = new TripDao(dataSource);
+            tripDao = new TripDao();
         }
         return tripDao;
     }
@@ -132,7 +128,7 @@ public class DaoFactory {
      */
     public TransferDao getTransferDao() {
         if (transferDao == null) {
-            transferDao = new TransferDao(dataSource);
+            transferDao = new TransferDao();
         }
         return transferDao;
     }

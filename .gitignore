@@ -18,6 +18,7 @@ release.properties
 
 # IntelliJ IDEA
 /.idea/
+/.vscode/
 /*.iml
 /out/
 
@@ -38,3 +39,6 @@ Thumbs.db
 
 #Uncomplete Schema
 gtfs-schema-sqlite.sql
+
+#VSCode launcher
+*/launch.json

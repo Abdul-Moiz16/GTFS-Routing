@@ -1,0 +1,52 @@
+[
+    {
+        "duration": 1.2578205677850296,
+        "mode": "walk",
+        "startTime": "08:30",
+        "to": {
+            "lat": 60.170379,
+            "lon": 24.939846
+        }
+    },
+    {
+        "duration": 2,
+        "mode": "ride",
+        "route": {
+            "headSign": "Puotila",
+            "longName": "Kivenlahti - Vuosaari",
+            "operator": "Helsingin seudun liikenne",
+            "shortName": "M1"
+        },
+        "startTime": "08:31",
+        "stop": "Helsingin yliopisto",
+        "to": {
+            "lat": 60.172009,
+            "lon": 24.947915
+        }
+    },
+    {
+        "duration": 2,
+        "mode": "ride",
+        "route": {
+            "headSign": "Puotila",
+            "longName": "Kivenlahti - Vuosaari",
+            "operator": "Helsingin seudun liikenne",
+            "shortName": "M1"
+        },
+        "startTime": "08:33",
+        "stop": "Hakaniemi",
+        "to": {
+            "lat": 60.180481,
+            "lon": 24.950188
+        }
+    },
+    {
+        "duration": 0.6852783349615205,
+        "mode": "walk",
+        "startTime": "08:35",
+        "to": {
+            "lat": 60.180046,
+            "lon": 24.950737
+        }
+    }
+]

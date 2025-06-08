@@ -8,8 +8,8 @@ import java.util.Map;
 import java.util.Set;
 
 public class Graph {
-    private Map<Integer,StopNode> nodes;
-    private Map<Integer,List< ConnectionEdge>> adj_listMap;
+    private Map<String,StopNode> nodes;
+    private Map<String,List< ConnectionEdge>> adj_listMap;
 
     public Graph() {
         this.nodes = new HashMap<>();
@@ -22,26 +22,21 @@ public class Graph {
         this.adj_listMap.put(node.getId(),new ArrayList<>());
     }
 
-    public void addConnectionEdge(StopNode nodeFrom,StopNode nodeTo, int distance) {
-        ConnectionEdge edge=new ConnectionEdge(nodeFrom.getId(),nodeTo.getId() , distance);
-        adj_listMap.get(nodeFrom.getId()).add(edge);
-    }
-
     public void printGraph() {
-        System.out.println("Number of stops: " + nodes.size());
+        System.err.println("Number of stops: " + nodes.size());
         int edgeCount = adj_listMap.values().stream().mapToInt(List::size).sum();
-        System.out.println("Number of edges: " + edgeCount);
+        System.err.println("Number of edges: " + edgeCount);
 
         Set<String> seen = new HashSet<>();
         int printed = 0;
 
-        for (Map.Entry<Integer, List<ConnectionEdge>> entry : adj_listMap.entrySet()) {
+        for (Map.Entry<String, List<ConnectionEdge>> entry : adj_listMap.entrySet()) {
             for (ConnectionEdge edge : entry.getValue()) {
                 String key = edge.getFromStopId() + "→" + edge.getToStopId();
                 if (seen.contains(key)) continue;
                 seen.add(key);
 
-                System.out.println("Stop " + edge.getFromStopId() + " to Stop " + edge.getToStopId() +
+                System.err.println("Stop " + edge.getFromStopId() + " to Stop " + edge.getToStopId() +
                                 " (time: " + edge.getDistance() + ")");
                 printed++;
                 if (printed >= 5) break;  // limit to first 10 unique connections
@@ -54,7 +49,7 @@ public class Graph {
     public int getNodeCount() {
         return nodes.size();
     }
-    public Map<Integer,StopNode> getNodes() {
+    public Map<String,StopNode> getNodes() {
         return nodes;
     }
     public List<StopNode> getNodesList() {
@@ -64,12 +59,14 @@ public class Graph {
     public int getEdgeCount() {
         return adj_listMap.values().stream().mapToInt(List::size).sum();
     }
-    public Map<Integer,List< ConnectionEdge>> getConnectionEdges() {
+    public Map<String,List< ConnectionEdge>> getConnectionEdges() {
         return adj_listMap;
     }
     public void addEdge(ConnectionEdge edge) {
         adj_listMap.get(edge.getFromStopId()).add(edge);
     }
-    
+    public StopNode getNodeByID(String id) {
+        return nodes.get(id);
+    }
     
 }

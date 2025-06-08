@@ -1,126 +1,127 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing;
 
-import java.io.BufferedReader;
-import java.io.EOFException;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.StringReader;
+import java.io.*;
 import java.sql.SQLException;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-
-import javax.sql.DataSource;
 
 import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GtfsService;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.RoutingService;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.SqlRunner;
 
-public final class RoutingEngine {
+public class RoutingEngine {
+    private final JSONReader requestReader;
+    private final JSONWriter<OutputStreamWriter> responseWriter;
     private DaoFactory daoFactory;
-    private JSONReader requestReader;
-    private JSONWriter<OutputStreamWriter> responseWriter = new JSONWriter<>(new OutputStreamWriter(System.out));
 
-    public RoutingEngine(DataSource ds) {
-        this.daoFactory = new DaoFactory(ds);
+    public RoutingEngine(JSONReader requestReader, JSONWriter<OutputStreamWriter> responseWriter) {
+        this.requestReader = requestReader;
+        this.responseWriter = responseWriter;
+        this.daoFactory = new DaoFactory();
     }
 
-    public static void main(String[] args) throws IOException{
-        //DataSource ds = AppContext.getInstance().dataSource();
-        RoutingEngine routingEngine = new RoutingEngine(DataSourceProvider.build());
-        while (true) {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
-            String request = reader.readLine();
-            try{
-                Map<?, ?> response = routingEngine.request(request).get();
-            }catch(Exception ex){
+    public RoutingEngine() {
+        this(new JSONReader(new InputStreamReader(System.in)), new JSONWriter<>(new OutputStreamWriter(System.out)));
+    }
 
+    public static void main(String[] args) throws IOException {
+        new RoutingEngine().run();
+    }
+
+    public void run() throws IOException {
+        while (true) {
+            Object json;
+            try {
+                json = requestReader.read();
+            } catch (JSONSyntaxError e) {
+                sendError("Bad JSON input");
+                break;
+            } catch (EOFException e) {
+                System.err.println("End of input detected");
+                break;
+            }
+
+            if (json instanceof Map<?, ?> request) {
+                try {
+                    // Handle ping request
+                    if (request.containsKey("ping")) {
+                        pingRequest(request);
+                        continue;
+                    }
+                    
+                    // Handle load request
+                    if (request.containsKey("load")) {
+                        System.err.println("before load");
+                        loadRequest(request);
+                        continue;
+                    }
+                    
+                    // Handle route request
+                    if (request.containsKey("routeFrom") && request.containsKey("to")) {
+                        routeRequest(request);
+                        continue;
+                    }
+                    
+                    sendError("Bad request");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    System.err.println("Unexpected error: " + e.getMessage());
+                    sendError("Unexpected error: " + e.getMessage());
+                }
             }
         }
     }
 
-    public CompletableFuture<Map<?, ?>> request(String bodyString) throws IOException {
-        return CompletableFuture.supplyAsync(() -> {
-            String body = bodyString.trim();
-            if (body.startsWith("\"") && body.endsWith("\"")) {
-                body = body.substring(1, body.length() - 1);
-            }
-            if (body.contains("\\")){
-                body = body.replace("\\", "\\\\");
-            }
-            requestReader = new JSONReader(new StringReader(body));
-            Map<?, ?> responseMap = new HashMap<>();
-            Object json = null;
-
-            try {
-                try {
-                    json = requestReader.read();
-                } catch (JSONSyntaxError e) {
-                    sendError("Bad JSON input");
-                } catch (EOFException e) {
-                    System.err.println("End of input detected");
-                }
-                if (json instanceof Map<?, ?>) {
-                    Map<?, ?> request = (Map<?, ?>) json;
-                    if (request.containsKey("ping")) {
-                        responseMap = pingRequest(request);
-                    }
-                    if (request.containsKey("load")) {
-                        responseMap = loadRequest(request);
-                    }
-                    if (request.containsKey("routeFrom")) {
-                        routeRequest(request);
-                    }
-
-                }
-
-            } catch (Exception e) {
-                
-            }
-
-            return responseMap;
-        });
-    }
-
-    private Map<?, ?> pingRequest(Map<?, ?> request) throws IOException {
-
+    public void pingRequest(Map<?, ?> request) throws IOException {
         sendOk(Map.of("pong", request.get("ping")));
-        return Map.of("pong", request.get("ping"));
     }
 
-    private Map<?, ?> loadRequest(Map<?, ?> request) throws IOException {
+    public void loadRequest(Map<?, ?> request) throws IOException {
         try {
             // Initialize the GTFS service
+            System.err.println("Just inside method");
             GtfsService service = new GtfsService(daoFactory);
+            System.err.println("after initializing GtfsService");
 
+    
             Object file = request.get("load");
+            System.err.println("after getting request");
 
+            System.err.println("Filename: "+ file.toString());
             if (file instanceof String filename) {
                 try {
-
                     service.loadGtfsData(filename);
-
+                    System.err.println("File loaded");
+                    SqlRunner.runSchema("indexes.sql");
+                    
                     sendOk("loaded");
-                    return Map.of("ok", "loaded");
                 } catch (Exception e) {
-                    sendError("File not found");
+                    e.printStackTrace();
+                    System.err.println("Error loading file: " + e.getMessage());
+                    sendError("Error loading file: " + e.getMessage());
                 }
+            } else {
+                System.err.println("File not found");
+
+                sendError("Invalid filename");
             }
-        } finally {
+        } catch (Exception e) {
+            System.err.println("Unexpected error: " + e.getMessage());
+
+            e.printStackTrace();
+            sendError("Unexpected error: " + e.getMessage());
         }
-        return null;
     }
 
-    private Map<?, ?> routeRequest(Map<?, ?> request) throws IOException, SQLException {
+    public void routeRequest(Map<?, ?> request) throws IOException, SQLException {
         if (daoFactory == null) {
             sendError("GTFS data not loaded");
-            return null;
+            return;
         }
 
         // Get nested coordinate objects
@@ -130,7 +131,7 @@ public final class RoutingEngine {
 
         if (routeFrom == null || to == null) {
             sendError("Missing or invalid coordinates");
-            return null;
+            return;
         }
 
         // Get walking speed (default to 5 km/h if not specified)
@@ -140,17 +141,16 @@ public final class RoutingEngine {
         RoutingService routingService = new RoutingService(daoFactory);
 
         // Delegate to the service
-        Map<String, Object> routeInfo = routingService.findRoute(
+        List<Map<String, Object>> routeInfo = routingService.findRoute(
                 routeFrom, to, startingAtStr, walkingSpeedKmh);
 
         if (routeInfo == null) {
             sendError("Could not calculate route");
-            return null;
+            return;
         }
 
         // Send the routing result
         sendOk(routeInfo);
-        return Map.of("ok", routeInfo);
     }
 
     private Double getDoubleValue(Map<?, ?> map, String key) {
@@ -174,6 +174,7 @@ public final class RoutingEngine {
 
     private void sendError(String message) throws IOException {
         responseWriter.write(Map.of("error", message));
+        System.err.println("error: " + message);
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
     }

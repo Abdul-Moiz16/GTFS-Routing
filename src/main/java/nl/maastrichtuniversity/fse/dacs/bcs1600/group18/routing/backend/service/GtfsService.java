@@ -1,10 +1,10 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service;
 
 
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.Environment;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.Dao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DataSourceProvider;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.SqlRunner;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.ZipUtils;
 
 import java.io.File;
@@ -34,38 +34,55 @@ public class GtfsService {
 
     public GtfsService(DaoFactory daoFactory) {
         this.daoFactory = daoFactory;
+        System.err.println("Attached dao Factory");
         registerProcessors();
     }
 
     private void registerProcessors() {
-        processors.put("agency.txt", daoFactory.getAgencyDao());
-        processors.put("calendar.txt", daoFactory.getCalendarDao());
-        processors.put("calendar_dates.txt", daoFactory.getCalendarDatesDao());
-        processors.put("routes.txt", daoFactory.getRouteDao());
-        processors.put("stops.txt", daoFactory.getStopDao());
-        processors.put("stop_times.txt", daoFactory.getStopTimeDao());
-        processors.put("trips.txt", daoFactory.getTripDao());
-        processors.put("shapes.txt", daoFactory.getShapeDao());
+        try {
+            processors.put("agency.txt", daoFactory.getAgencyDao());
+            processors.put("calendar.txt", daoFactory.getCalendarDao());
+            processors.put("calendar_dates.txt", daoFactory.getCalendarDatesDao());
+            processors.put("routes.txt", daoFactory.getRouteDao());
+            processors.put("stops.txt", daoFactory.getStopDao());
+            processors.put("stop_times.txt", daoFactory.getStopTimeDao());
+            processors.put("trips.txt", daoFactory.getTripDao());
+            processors.put("shapes.txt", daoFactory.getShapeDao());
+    
+        } catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
     }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
-        try (Connection conn = DataSourceProvider.getConnection()) {
+        SqlRunner.runSchema( "gtfs-schema-mysql.sql");
+        try (Connection conn = DbConnection.getInstance()) {
             conn.setAutoCommit(false);
             try (Statement stmt = conn.createStatement()) {
                 stmt.execute("SET foreign_key_checks = 0;");
-            }        
+                stmt.execute("SET GLOBAL local_infile=1;");
+                stmt.execute("SET UNIQUE_CHECKS = 0;");
+                        }        
             try (ZipFile zipFile = new ZipFile(zipPath)) {
-                String destPath=Environment.getInstance().dotenv.get("STORAGE_DIRECTORY")+"/gtfs";
+                String destPath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
+                if(destPath.equals(null)){
+                    destPath=System.getProperty("java.io.tempdir");
+                }
                 File destDir=new File(destPath);
 
                 if(destDir.mkdirs()|| destDir.exists()){
                     List<File> files= ZipUtils.unzip(zipPath, destPath);
                     
                     for(String fileNameString :FILE_PROCESS_ORDER){
-                        File entry=files.stream().filter((file)->file.getName().equals(fileNameString)).findFirst().orElse(null);
-                        if (!entry.isDirectory()) {
+                        File entry=null;
+                        for(File file:files){
+                            if(file.getName().equals(fileNameString)){
+                                entry=file;
+                            }
+                        }
+                        if (entry!=null) {
                             processFile(conn, zipFile, entry);
-                            System.out.println("Processed file: " + entry.getName());
+                            //System.err.println("Processed file: " + entry.getName());
                             entry.delete();
                             conn.commit();
                         }
@@ -75,13 +92,13 @@ public class GtfsService {
 
                 destDir.delete();
             } catch (Exception e) {
-                System.out.println(e.getMessage());
+                System.err.println(e.getMessage());
                 conn.rollback();
                 throw e;
             }
             try (Statement stmt = conn.createStatement()) {
-                stmt.execute("SET foreign_key_checks = 1;");
-            }
+                stmt.execute("SET UNIQUE_CHECKS = 1;");
+                stmt.execute("SET foreign_key_checks = 1;");                        }
         }
     }
 

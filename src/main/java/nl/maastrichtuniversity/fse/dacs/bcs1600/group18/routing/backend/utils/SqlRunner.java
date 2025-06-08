@@ -8,10 +8,13 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
+
 public final class SqlRunner {
     private SqlRunner() {}
 
-    public static void runSchema(Connection c, String resource) throws SQLException, IOException {
+    public static void runSchema(String resource) throws SQLException, IOException {
+        Connection c=DbConnection.getInstance();
         try (InputStream in = SqlRunner.class.getClassLoader().getResourceAsStream(resource)) {
             if (in == null) throw new FileNotFoundException(resource);
             String ddl = new String(in.readAllBytes(), StandardCharsets.UTF_8);
@@ -20,8 +23,14 @@ public final class SqlRunner {
             for (String stmt : ddl.split(";")) {
                 String sql = stmt.trim();
                 if (sql.isEmpty()) continue;
-                try (Statement s = c.createStatement()) { s.execute(sql); }
+                try (Statement s = c.createStatement()) {
+                    s.execute("SET foreign_key_checks = 0;");
+                    s.execute(sql);
+                    s.execute("SET foreign_key_checks = 1;");
+                    }
             }
+            System.err.println("Database tables created successfully");
+
         }
     }
 }

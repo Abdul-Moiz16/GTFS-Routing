@@ -1,17 +1,13 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend;
-import com.gluonhq.maps.MapLayer;
-import com.gluonhq.maps.MapPoint;
-import com.gluonhq.maps.MapView;
-import com.opencsv.CSVReader;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Point2D;
 import javafx.scene.Scene;
-import javafx.scene.control.ChoiceBox;
-import javafx.scene.control.TextArea;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -21,49 +17,90 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.Layers.StopLayer;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
+
 import javafx.event.ActionEvent;
 
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.Reader;
 import java.net.URL;
+import java.sql.SQLException;
+import java.util.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 public class MainController implements Initializable {
-    
-    private final StopLayer layerStop = new StopLayer("/stops.csv");
-    MapView mapView = new MapView();
+
+    private HelsinkiOfflineMapComponent map = new HelsinkiOfflineMapComponent();
+    private StopDao stopDao = map.getStopDao();
+
 
     double PressCoordX;
     double PressCoordY;
+    double ReleaseCoordX;
+    double ReleaseCoordY;
 
     private boolean isRoutingMode = false;
-    private MapPoint routingStartPoint;
-    private MapPoint routingEndPoint;
-    private MapLayer routingLayer = null;
+    private Stop routingStartPoint;
+    private Stop routingEndPoint;
 
-    private final List<MapLayer> highlightLayers = new ArrayList<>();
+    public final String[] walkpoints = {"StartPoint", "EndPoint"};
+
+    private boolean selectedByClick = false;
+
+
+    @FXML
+    private ComboBox<String> fromComboBox;
+    @FXML
+    private ComboBox<String> toComboBox;
+
+    private final ObservableList<String> allStopNames = FXCollections.observableArrayList();
+    private final Map<String, Stop> stopNameToStopMap = new HashMap<>();
+
+    @FXML
+    private StackPane mapContainer = new StackPane();
+
+
+    @FXML
+    public void clickCheckPress(MouseEvent event) {
+        PressCoordX = event.getX();
+        PressCoordY = event.getY();
+        System.out.println(PressCoordX + " " + PressCoordY);
+    }
+
+    @FXML
+    public void clickCheckRelease(MouseEvent event) throws SQLException {
+        ReleaseCoordX = event.getX();
+        ReleaseCoordY = event.getY();
+        if (PressCoordX == ReleaseCoordX && PressCoordY == ReleaseCoordY) {
+            getStationOnClick(ReleaseCoordX, ReleaseCoordY);
+            System.out.println("Clicked Check Press");
+        }
+    }
 
     @FXML
     private ChoiceBox<String> LabelsChoiceBox;
-    private final String[] labels = {"Routing", "Unavailable", "Available", "Pin", "Stop Info"};
+    private final String[] labels = {"Routing", "Stop Info", "Heat Map"};
     public void getLabelSelection(ActionEvent event) {
+        System.out.println("getLabelSelection");
         String myLabels = LabelsChoiceBox.getValue();
         isRoutingMode = "Routing".equals(myLabels);
+        map.clearRoutingMarkers();
+        routingStartPoint = null;
+        routingEndPoint   = null;
+
+
+        map.setIsHeatmapMode("Heat Map".equals(myLabels));
 
         routingStartPoint = null;
         routingEndPoint = null;
 
-        if (routingLayer != null) {
-            mapView.removeLayer(routingLayer);
-            routingLayer = null;
-        }
     }
+
 
     @FXML
     private ChoiceBox<String> routeChoiceBox;
@@ -95,185 +132,332 @@ public class MainController implements Initializable {
     private final int routeTimeValue = 0;
     private final String routeTimeText = "Route Time: " + routeTimeValue + "m";
 
-    @FXML
-    private StackPane mapContainer;
+
+
 
     @FXML
     private AnchorPane MainAnchorPane;
 
-    @FXML
-    public void clickCheckPress(MouseEvent event) {
-        PressCoordX = event.getX();
-        PressCoordY = event.getY();
-    }
 
     @FXML
-    public void clickCheckRelease(MouseEvent event) throws IOException {
-        double ReleaseCoordX = event.getX();
-        double ReleaseCoordY = event.getY();
-        if (PressCoordX == ReleaseCoordX && PressCoordY == ReleaseCoordY) {
-            getStationOnClick(event, ReleaseCoordX, ReleaseCoordY);
+    TextArea RouteInfo = new TextArea();
+
+    private void setRouteInfoText(List<Stop> StationsArray) {
+        StringBuilder formattedText = new StringBuilder();
+
+        for (int i = 0; i < StationsArray.size(); i++) {
+            formattedText.append((i + 1))
+                    .append(". ")
+                    .append(StationsArray.get(i))
+                    .append("\n");
         }
+
+        RouteInfo.setText(formattedText.toString());
     }
 
-    private void getStationOnClick(MouseEvent event, double ReleaseCoordX, double ReleaseCoordY) throws IOException {
+    private List<String> selectedStations = new ArrayList<>();
 
-        MapPoint ClickPoint = mapView.getMapPosition(ReleaseCoordX, ReleaseCoordY);
-        List<String[]> rows;
-        String[] Station = new String[4];
+    private void getStationOnClick(double ReleaseCoordX, double ReleaseCoordY) throws SQLException {
 
-        try (Reader reader = new InputStreamReader(getClass().getResourceAsStream("/stops.csv"));
-             CSVReader csvReader = new CSVReader(reader)) {
+        Point2D ClickPoint = map.screenToLatLon(ReleaseCoordX, ReleaseCoordY);
+        List<Stop> stops = stopDao.findStopsNear(ClickPoint.getX(), ClickPoint.getY(), 5);
+        if (!stops.isEmpty()) {
+            Stop stop1 = stops.get(0);
+            System.out.println(stop1.getLat());
 
-            rows = csvReader.readAll();
+            if (stops.getFirst() != null) {
+                RouteInfo.clear();
+                RouteInfo.setText("");
 
-            double minDistance = Double.MAX_VALUE;
-            MapPoint closestStation = null;
-
-            for (int i = 1; i < rows.size(); i++) {
-                String[] parts = rows.get(i);
-                String name = parts[2].replaceAll("\"", "").trim();
-                double lat = Double.parseDouble(parts[4].trim());
-                double lon = Double.parseDouble(parts[5].trim());
-                int transpType = Integer.parseInt(parts[12].trim());
-
-                double distance = Math.sqrt(Math.pow(ClickPoint.getLatitude() - lat, 2) +
-                        Math.pow(ClickPoint.getLongitude() - lon, 2));
-
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    closestStation = new MapPoint(lat, lon);
-                    Station[0] = name;
-                    Station[1] = String.valueOf(lat);
-                    Station[2] = String.valueOf(lon);
-                    Station[3] = String.valueOf(transpType);
-                }
-            }
-
-            if (closestStation != null) {
-                // Clear previous highlights
-                for (MapLayer layer : highlightLayers) {
-                    mapView.removeLayer(layer);
-                }
-                highlightLayers.clear();
-
-                mapView.flyTo(0, closestStation, 1);
-                System.out.println(Station[0]);
-
-                String labelMode = LabelsChoiceBox.getValue();
-                boolean isRoutingMode = "Routing".equals(labelMode);
-                MapPoint clickMarkMP = mapView.getMapPosition(ReleaseCoordX, ReleaseCoordY);
+                map.setStartNodeID(stop1.getStopId());
 
                 if (isRoutingMode) {
-                    if (routingStartPoint == null) {
-                        routingStartPoint = closestStation;
-                    } else {
-                        routingEndPoint = closestStation;
 
-                        final MapPoint start = routingStartPoint;
-                        final MapPoint end = routingEndPoint;
+                    selectedByClick = true;
 
-                        routingLayer = new MapLayer() {
-                            @Override
-                            protected void layoutLayer() {
-                                getChildren().clear();
+                    Stop walkPoint1 = new Stop("-1","Start Point",ClickPoint.getX(), ClickPoint.getY(),-1);
 
-                                if (start == null || end == null) return;
+                    System.out.println("Is routing mode entered");
 
-                                Point2D p1 = getMapPoint(start.getLatitude(), start.getLongitude());
-                                Point2D p2 = getMapPoint(end.getLatitude(), end.getLongitude());
-
-                                Line routeLine = new Line(p1.getX(), p1.getY(), p2.getX(), p2.getY());
-                                routeLine.setStroke(Color.ORANGE);
-                                routeLine.setStrokeWidth(3);
-
-                                Circle startCircle = new Circle(6, Color.BLUE);
-                                Circle endCircle = new Circle(6, Color.GREEN);
-                                startCircle.setTranslateX(p1.getX());
-                                startCircle.setTranslateY(p1.getY());
-                                endCircle.setTranslateX(p2.getX());
-                                endCircle.setTranslateY(p2.getY());
-
-                                getChildren().addAll(routeLine, startCircle, endCircle);
-                            }
-                        };
-
-                        mapView.addLayer(routingLayer);
-                        highlightLayers.add(routingLayer);
-
-                        routingStartPoint = null;
-                        routingEndPoint = null;
-
+                    /* Case 1 – starting fresh or third click: clear & start new */
+                    if (routingStartPoint != null && routingEndPoint != null) {
+                        System.out.println("Routing mode if 1");
+                        map.clearRoutingMarkers();
+                        routingStartPoint = routingEndPoint = null;
+                        if (!fromComboBox.getValue().equals(null)) {
+                            fromComboBox.setValue(stop1.getStopName());
+                        }
+                        if (!toComboBox.getValue().equals(null)) {
+                            toComboBox.setValue(stop1.getStopName());
+                        }
                     }
-                    return;
+
+                    /* Case 2 – choose start */
+                    if (routingStartPoint == null) {
+                        System.out.println("Routing mode if 2");
+                        routingStartPoint = walkPoint1;
+                        map.setRoutingStartMarker(walkPoint1);
+                        fromComboBox.setValue(stop1.getStopName());
+
+                        return;
+                    }
+
+                    /* Case 3 – choose end */
+                    if (routingEndPoint == null) {
+                        System.out.println("Routing mode if 3");
+                        routingEndPoint = walkPoint1;
+                        map.setRoutingEndMarker(walkPoint1);
+                        toComboBox.setValue(stop1.getStopName());
+                        selectedByClick = false;
+                        return;
+                    }
+
+
+                } else if (map.getIsHeatmapMode()) {
+
+                    System.out.println("Is Heatmap mode entered");
+
+//                    Map<String, Color> colorsMap = map.getAllColors(stop1.getStopId());
+//                    for (Map.Entry<String, Color> entry : colorsMap.entrySet()) {
+//                        String stopID = entry.getKey();
+//                        Color color = entry.getValue();
+//
+//                        Stop stop = stopDao.findById(stopID);
+////                        if (stop != null) {
+////                            stop.setColor(color);
+////                        } else {
+////                            System.err.println("Stop with ID " + stopID + " not found.");
+////                        }
+//
+//
+//                    }
                 }
 
-                // STOP INFO or other label: red marker + pin + walk line
-                Circle highlight = new Circle(5.5, Color.RED);
-                highlight.setStroke(Color.BLACK);
-                highlight.setStrokeWidth(1.5);
-                Tooltip.install(highlight, new Tooltip(Station[0]));
 
-                Circle clickMarker = new Circle(5.5, Color.GRAY);
-                clickMarker.setStroke(Color.BLACK);
-                clickMarker.setStrokeWidth(1.5);
-                Tooltip.install(clickMarker, new Tooltip("Pin"));
 
-                setStopInfoText(Station[0], Integer.parseInt(Station[3]), "UnavailableInfo");
+//                setStopInfoText(stops.getFirst());
+//                Point2D clickLocation = map.screenToLatLon(ReleaseCoordX, ReleaseCoordY);
+//
+//                Stop walkPoint = new Stop("1", "walkPoint", clickLocation.getX(), clickLocation.getY());
+//                map.highlightStop(walkPoint.getStopId());
+//                map.refreshMap();
 
-                MapLayer highlightLayer = new MapLayer() {
-                    @Override
-                    protected void layoutLayer() {
-                        getChildren().clear();
-                        Point2D point = getMapPoint(Double.parseDouble(Station[1]), Double.parseDouble(Station[2]));
-                        Point2D clicked = getMapPoint(clickMarkMP.getLatitude(), clickMarkMP.getLongitude());
 
-                        highlight.setTranslateX(point.getX());
-                        highlight.setTranslateY(point.getY());
 
-                        clickMarker.setTranslateX(clicked.getX());
-                        clickMarker.setTranslateY(clicked.getY());
-
-                        Line walk = new Line(clicked.getX(), clicked.getY(), point.getX(), point.getY());
-
-                        getChildren().addAll(walk, highlight, clickMarker);
-                    }
-                };
-
-                mapView.addLayer(highlightLayer);
-                highlightLayers.add(highlightLayer);
             }
 
-        } catch (Exception e) {
-            System.err.println("Failed to load bus stops: " + e.getMessage());
+        } else {
+            System.out.println("No stops found");
         }
+
     }
+
+
 
     @FXML
     TextArea StopInfo = new TextArea();
 
-    private void setStopInfoText(String StationName, int transpType, String Line) {
-        String[] transpTypeStrings = new String[]{"Tram", "Unknown", "Train", "Bus"};
-        StopInfo.setText(StationName + ":\n" + transpTypeStrings[transpType] + "\n\n" + Line);
+    private String transportationType(int a) {
+        if (a == 109) {
+            return "Train";
+        }
+        String[] transpTypeStrings = new String[]{"Tram", "Metro", "", "Bus"};
+        return transpTypeStrings[a];
+    }
+
+    private void setStopInfoText(Stop stop) throws SQLException {
+        String WheelchairBoarding;
+        
+        StopInfo.setText(stop.getStopName());
+
+        //TODO: Perhaps add more information for the stopinfo
+        //TODO: If no more information is to be added, increase the font in the main-view.fxml
     }
 
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
+
         LabelsChoiceBox.getItems().addAll(labels);
         LabelsChoiceBox.setOnAction(this::getLabelSelection);
-        LabelsChoiceBox.setValue("Routing");
 
+
+        // Initialize route choice box
         routeChoiceBox.getItems().addAll(routeFilters);
         routeChoiceBox.setValue("All");
 
         routeTime.getChildren().addAll(new Text(routeTimeText));
-        mapContainer.getChildren().add(mapView);
+
+
+
+        mapContainer.getChildren().clear();
+        mapContainer.getChildren().add(map);
+
+        map.setStyle("-fx-background-color: transparent;");
 
         Platform.runLater(() -> {
-            mapView.setZoom(10.7);
-            MapPoint helsinki = new MapPoint(60.1699, 24.9384);
-            mapView.flyTo(0, helsinki, 0.01);
-            mapView.addLayer(layerStop);
+            map.setMapSize(mapContainer.getWidth(), mapContainer.getHeight());
+            initializeStopSearchFields();
         });
+
+        // Bind to container size changes
+        mapContainer.widthProperty().addListener((obs, oldVal, newVal) -> {
+            map.setMapSize(newVal.doubleValue(), mapContainer.getHeight());
+        });
+
+        mapContainer.heightProperty().addListener((obs, oldVal, newVal) -> {
+            map.setMapSize(mapContainer.getWidth(), newVal.doubleValue());
+        });
+
+
+    }
+
+    private void initializeStopSearchFields() {
+
+        try {
+            List<Stop> allStops = map.getStopDao().findAll();
+
+            List<String> sortedStopNames = allStops.stream()
+                    .map(Stop::getStopName)
+                    .sorted(String.CASE_INSENSITIVE_ORDER) // Case-insensitive sort
+                    .collect(Collectors.toList());
+
+            allStopNames.setAll(sortedStopNames);
+
+            stopNameToStopMap.clear();
+            for (Stop stop : allStops) {
+                stopNameToStopMap.put(stop.getStopName(), stop);
+            }
+
+
+            // Setup autocomplete
+            setupAutocompleteComboBox(fromComboBox, "from");
+            setupAutocompleteComboBox(toComboBox, "to");
+
+        } catch (SQLException e) {
+            map.showErrorAlert("Database error", "Failed to load stops", e.getMessage());
+        }
+    }
+
+
+    private void setupAutocompleteComboBox(ComboBox<String> comboBox, String highlightType) {
+        // Make the ComboBox editable
+        comboBox.setEditable(true);
+
+        comboBox.setCellFactory(lv -> new ListCell<String>() {
+            @Override
+            protected void updateItem(String stopName, boolean empty) {
+                super.updateItem(stopName, empty);
+
+                if (empty || stopName == null) {
+                    setText(null);
+                    setGraphic(null);
+                    setStyle("");
+                } else {
+                    setText(stopName);
+
+                    // Default style
+                    setStyle("-fx-background-color: transparent;");
+
+                    // Hover effect
+                    setOnMouseEntered(e -> {
+                        setStyle("-fx-background-color: #e3f2fd; -fx-text-fill: #1976d2;");
+                        highlightStopInDropdown(stopName);
+                    });
+
+                    setOnMouseExited(e -> {
+                        setStyle("-fx-background-color: transparent; -fx-text-fill: black;");
+                        map.clearTemporaryHighlight();
+                    });
+                }
+            }
+        });
+
+        // Add listener for text changes
+        comboBox.getEditor().textProperty().addListener((obs, oldVal, newVal) -> {
+                    if (newVal == null || newVal.isEmpty()) {
+                        comboBox.setItems(allStopNames);
+                        comboBox.hide();
+                    } else {
+
+                            ObservableList<String> filtered = allStopNames.stream()
+                                    .filter(name -> name.toLowerCase().contains(newVal.toLowerCase()))
+                                    .collect(Collectors.toCollection(FXCollections::observableArrayList));
+
+                            comboBox.setItems(filtered);
+
+                            if (!filtered.isEmpty()) {
+                                comboBox.show();
+                            } else {
+                                comboBox.hide();
+                            }
+
+                    }
+                });
+
+        // Handle selection
+        comboBox.setOnAction(event -> {
+            String selected = comboBox.getSelectionModel().getSelectedItem();
+            if (selected != null) {
+                Stop stop = stopNameToStopMap.get(selected);
+                if (stop != null) {
+                    map.highlightStop(stop.getStopId(), highlightType);
+                    map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), highlightType);
+                }
+            }
+        });
+
+
+        comboBox.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            if (comboBox.isShowing()) {
+                event.consume();
+            }
+        });
+    }
+
+    @FXML
+    private void handleFromSelection(ActionEvent event) {
+        String selectedName = fromComboBox.getSelectionModel().getSelectedItem();
+        if (selectedName != null) {
+            Stop stop = stopNameToStopMap.get(selectedName);
+            if (stop != null) {
+                // Specify "from" as the highlight type
+                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), "from");
+            }
+        } else {
+            map.clearHighlight("from");
+        }
+    }
+
+    @FXML
+    private void handleToSelection(ActionEvent event) {
+        String selectedName = toComboBox.getSelectionModel().getSelectedItem();
+        if (selectedName != null) {
+            Stop stop = stopNameToStopMap.get(selectedName);
+            if (stop != null) {
+                // Specify "to" as the highlight type
+                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), "to");
+            }
+        } else {
+            map.clearHighlight("to");
+        }
+    }
+
+
+
+
+    private void highlightStopInDropdown(String stopName) {
+        Stop stop = stopNameToStopMap.get(stopName);
+        if (stop != null && !map.isPermanentlyHighlighted(stop.getStopId())) {
+            map.highlightStopTemporarily(stop.getStopId());
+        }
+    }
+
+
+    private void updateStopInfo(Stop stop) {
+        if (stop != null) {
+            StopInfo.setText(stop.getStopName() + "\n"
+                    + "Lat: " + stop.getLat() + "\n"
+                    + "Lon: " + stop.getLon());
+        }
     }
 }
