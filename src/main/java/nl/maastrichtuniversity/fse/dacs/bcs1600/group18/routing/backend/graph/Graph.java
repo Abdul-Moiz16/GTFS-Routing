@@ -65,6 +65,8 @@ public class Graph {
     public void addEdge(ConnectionEdge edge) {
         adj_listMap.get(edge.getFromStopId()).add(edge);
     }
-    
+    public StopNode getNodeByID(String id) {
+        return nodes.get(id);
+    }
     
 }
