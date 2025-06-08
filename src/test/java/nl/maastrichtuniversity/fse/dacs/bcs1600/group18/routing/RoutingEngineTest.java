@@ -24,7 +24,7 @@ public class RoutingEngineTest {
         RoutingEngine engine = new RoutingEngine();
 
         // Load GTFS dataset first
-        Map<String, Object> loadRequest = Map.of("load", "C:/Users/imoiz/Downloads/hsl.zip");
+        Map<String, Object> loadRequest = Map.of("load", "src/test/resources/test-gtfs.zip");
         engine.loadRequest(loadRequest); // This creates tables
 
         // Now route
