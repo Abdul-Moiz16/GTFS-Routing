@@ -56,6 +56,21 @@ public class RoutingService {
         if (locationData == null) {
             return null;
         }
+        if (locationData.fromLat == locationData.toLat &&
+            locationData.fromLon == locationData.toLon) {
+
+            Map<String, Object> step = new HashMap<>();
+            step.put("mode", "walk");
+            step.put("startTime", startingAtStr);
+            step.put("duration", 0);
+            step.put("to", Map.of("lat", locationData.toLat, "lon", locationData.toLon));
+
+            List<Map<String, Object>> steps = new ArrayList<>();
+            steps.add(step);
+
+            return steps;
+        }
+
         
         // Process walking speed and time
         double finalWalkingSpeed = walkingSpeedKmh != null ? walkingSpeedKmh : 5.0;
