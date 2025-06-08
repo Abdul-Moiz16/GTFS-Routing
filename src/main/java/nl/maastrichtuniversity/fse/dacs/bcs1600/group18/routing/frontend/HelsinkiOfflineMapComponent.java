@@ -17,7 +17,6 @@ import java.util.HashSet;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import javafx.stage.Stage;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -293,29 +292,40 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         if (tileViewCache.containsKey(tileKey)) {
             return;
         }
-
+    
         // Try to get from image cache first
         Image image = tileImageCache.get(tileKey);
-
+    
         if (image == null) {
-            File tileFile = new File(TILE_DIRECTORY, zoom + "/" + x + "/" + y + ".png");
-            if (tileFile.exists()) {
-                try {
-                    image = new Image(tileFile.toURI().toString());
+            String resourcePath = "FinalHelsinkiTiles/" + zoom + "/" + x + "/" + y + ".png";
+            try {
+                // Try to load from resources first
+                var resourceUrl = getClass().getClassLoader().getResource(resourcePath);
+                if (resourceUrl != null) {
+                    image = new Image(resourceUrl.toString());
                     tileImageCache.put(tileKey, image);
-                } catch (Exception e) {
-                    System.err.println("Error loading tile: " + tileFile);
-                    return;
+                } else {
+                    // Fallback to file system
+                    File tileFile = new File(TILE_DIRECTORY, zoom + "/" + x + "/" + y + ".png");
+                    if (tileFile.exists()) {
+                        image = new Image(tileFile.toURI().toString());
+                        tileImageCache.put(tileKey, image);
+                    }
                 }
+            } catch (Exception e) {
+                System.err.println("Error loading tile: " + resourcePath);
+                return;
             }
         }
-
-        ImageView imageView = new ImageView(image);
-        imageView.setTranslateX(x * TILE_SIZE + translateX);
-        imageView.setTranslateY(y * TILE_SIZE + translateY);
-
-        tileViewCache.put(tileKey, imageView);
-        mapPane.getChildren().add(imageView);
+    
+        if (image != null) {
+            ImageView imageView = new ImageView(image);
+            imageView.setTranslateX(x * TILE_SIZE + translateX);
+            imageView.setTranslateY(y * TILE_SIZE + translateY);
+    
+            tileViewCache.put(tileKey, imageView);
+            mapPane.getChildren().add(imageView);
+        }
     }
 
 

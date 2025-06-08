@@ -88,6 +88,80 @@ Run the following command to build the application:
 ```bash
 mvn clean package
 ```
+# Environment Variables Setup Guide
+
+This guide explains how to set up environment variables for the routing application in different development environments.
+
+## Required Environment Variables
+
+The application requires the following environment variables:
+
+- `ROUTING_ENGINE_MYSQL_JDBC`: Database connection string
+- `ROUTING_ENGINE_STORAGE_DIRECTORY`: Directory for temporary storage
+
+**Values:**
+```
+ROUTING_ENGINE_MYSQL_JDBC=jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true
+ROUTING_ENGINE_STORAGE_DIRECTORY=/Users/paddu/Uni_Projects/group18/src/tmp
+```
+
+## Maven Command Line
+
+### Set for Single Command
+```bash
+ROUTING_ENGINE_MYSQL_JDBC="jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true" ROUTING_ENGINE_STORAGE_DIRECTORY="/Users/paddu/Uni_Projects/group18/src/tmp" mvn javafx:run
+```
+
+## IntelliJ IDEA
+
+### Method 1: Run Configuration
+1. Open **Run** → **Edit Configurations...**
+2. Select your run configuration (or create a new one)
+3. In the **Environment variables** field, click the browse button (📁)
+4. Click the **+** button to add new variables:
+   - Name: `ROUTING_ENGINE_MYSQL_JDBC`
+   - Value: `jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true`
+   - Name: `ROUTING_ENGINE_STORAGE_DIRECTORY`
+   - Value: `/Users/paddu/Uni_Projects/group18/src/tmp`
+5. Click **OK** to save
+
+### Method 2: Maven Tool Window
+1. Open the **Maven** tool window (View → Tool Windows → Maven)
+2. Navigate to **Plugins** → **javafx** → **javafx:run**
+3. Right-click and select **Modify Run Configuration...**
+4. Add environment variables as described in Method 1
+
+## Visual Studio Code
+
+### Update launch.json
+The project already has a `launch.json` file. To run with environment variables, use the existing "Start" configuration which includes:
+
+```json
+{
+    "type": "java",
+    "name": "Start",
+    "request": "launch",
+    "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start",
+    "projectName": "routing",
+    "vmArgs": "--module-path /Users/paddu/Downloads/javafx-sdk-21.0.1/lib --add-modules javafx.controls,javafx.fxml",
+    "env": {
+        "ROUTING_ENGINE_MYSQL_JDBC": "jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true",
+        "ROUTING_ENGINE_STORAGE_DIRECTORY": "/Users/paddu/Uni_Projects/group18/src/tmp"
+    }
+}
+```
+
+<!-- ## Running the Application
+
+### JavaFX Application (Start class)
+```bash
+mvn javafx:run
+```
+
+### Routing Engine
+```bash
+mvn exec:java
+```
 
 ### 2. Start the Application
 
@@ -95,4 +169,4 @@ Run the application using the following command:
 
 ```bash
 java --module-path java --module-path /path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml -jar target/routing-2025.jar
-```
+``` -->

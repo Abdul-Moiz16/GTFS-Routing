@@ -57,7 +57,17 @@
       <artifactId>javafx-fxml</artifactId>
       <version>21-ea+24</version>
     </dependency>
-
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-controls</artifactId>
+      <version>21</version>
+    </dependency>
+    <dependency>
+      <groupId>org.openjfx</groupId>
+      <artifactId>javafx-fxml</artifactId>
+      <version>21</version>
+    </dependency>
+  
 
   </dependencies>
 
@@ -111,19 +121,10 @@
       </executions>
       <configuration>
         <mainClass>nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start</mainClass>
-        <environmentVariables>
-          <ROUTING_ENGINE_MYSQL_JDBC>jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true</ROUTING_ENGINE_MYSQL_JDBC>
-          <ROUTING_ENGINE_STORAGE_DIRECTORY>/Users/paddu/Uni_Projects/group18/src/tmp</ROUTING_ENGINE_STORAGE_DIRECTORY>
-        </environmentVariables>
-        <options>
-          <option>--module-path</option>
-          <option>/Users/paddu/Downloads/javafx-sdk-21.0.1/lib</option>
-          <option>--add-modules</option>
-          <option>javafx.controls,javafx.fxml</option>
-        </options>
       </configuration>
     
     </plugin>
+    
 
     
 
