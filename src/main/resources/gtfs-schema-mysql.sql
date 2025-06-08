@@ -103,7 +103,6 @@ CREATE TABLE transfers (
                            FOREIGN KEY (from_stop_id) REFERENCES stops(stop_id),
                            FOREIGN KEY (to_stop_id)   REFERENCES stops(stop_id)
 );
-/* 1.1  Each row is a *leg* (consecutive pair of stops on one trip)  */
 CREATE OR REPLACE VIEW v_leg AS
 SELECT
     st1.stop_id        AS from_stop,
@@ -120,10 +119,7 @@ SELECT
 FROM stop_times st1
 JOIN stop_times st2
              ON st1.trip_id = st2.trip_id
-            AND st2.stop_sequence = st1.stop_sequence + 1   -- **adjacent** stops
+            AND st2.stop_sequence = st1.stop_sequence + 1  
 JOIN trips  t ON t.trip_id  = st1.trip_id
 JOIN routes r ON r.route_id = t.route_id
-LEFT JOIN agency a ON a.agency_id = r.agency_id
-/* optional: calendar join to remove non-running service_ids */
-
-;
+LEFT JOIN agency a ON a.agency_id = r.agency_id;
