@@ -77,7 +77,7 @@ public class RoutingEngine {
         }
     }
 
-    private void pingRequest(Map<?, ?> request) throws IOException {
+    public void pingRequest(Map<?, ?> request) throws IOException {
         sendOk(Map.of("pong", request.get("ping")));
     }
 
@@ -118,7 +118,7 @@ public class RoutingEngine {
         }
     }
 
-    private void routeRequest(Map<?, ?> request) throws IOException, SQLException {
+    public void routeRequest(Map<?, ?> request) throws IOException, SQLException {
         if (daoFactory == null) {
             sendError("GTFS data not loaded");
             return;
