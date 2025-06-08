@@ -28,7 +28,7 @@ public class RoutingEngineTest {
         jsonWriter.getWriter().flush();
 
         String response = out.toString().trim();
-        assertTrue(response.contains("\"pong\":\"hello\""));  // Match the actual JSON
+        assertTrue(response.contains("\"pong\":\"hello\""));  // Match the actual JSON output
     }
 
 
