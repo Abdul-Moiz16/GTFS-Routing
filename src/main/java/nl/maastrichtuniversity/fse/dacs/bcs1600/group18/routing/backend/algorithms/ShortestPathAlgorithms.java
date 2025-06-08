@@ -29,7 +29,7 @@ public class ShortestPathAlgorithms {
 
         public Coordinate(double x, double y) {
             this.x = x;
-            this.x = y;
+            this.y = y;
         }
     }
 

@@ -519,7 +519,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
     public void refreshMap() {
         updateTiles();
-        // updateBusStops();
+        updateBusStops();
     }
 
 
@@ -576,16 +576,10 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
     private void updateSingleRoutingMarker(Circle marker, Stop stop) {
         if (marker == null || stop == null) return;
-
-        Point2D pixelPoint = latLonToPixel(stop.getLat(), stop.getLon(), currentZoom);
-        marker.setTranslateX(pixelPoint.getX() + translateX);
-        marker.setTranslateY(pixelPoint.getY() + translateY);
-
-        if (!mapPane.getChildren().contains(marker)) {
-            mapPane.getChildren().add(marker);
-        }
+        Point2D p = latLonToPixel(stop.getLat(), stop.getLon(), currentZoom);
+        marker.setTranslateX(p.getX() + translateX);
+        marker.setTranslateY(p.getY() + translateY);
     }
-
 
     private void updateRoutingMarkers() {
         updateSingleRoutingMarker(routingStartMarker, routingStartStop);

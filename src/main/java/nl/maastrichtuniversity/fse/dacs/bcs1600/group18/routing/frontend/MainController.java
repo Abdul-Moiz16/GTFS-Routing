@@ -207,6 +207,7 @@ public class MainController implements Initializable {
                         routingStartPoint = walkPoint1;
                         map.setRoutingStartMarker(walkPoint1);
                         fromComboBox.setValue(stop1.getStopName());
+
                         return;
                     }
 
@@ -344,9 +345,6 @@ public class MainController implements Initializable {
                 stopNameToStopMap.put(stop.getStopName(), stop);
             }
 
-//            // Set up ComboBoxes with full list initially
-//            ObservableList<String> allStopNames = FXCollections.observableArrayList(stopNameToStopMap.keySet());
-
 
             // Setup autocomplete
             setupAutocompleteComboBox(fromComboBox, "from");
@@ -397,7 +395,7 @@ public class MainController implements Initializable {
                         comboBox.setItems(allStopNames);
                         comboBox.hide();
                     } else {
-                        if (!selectedByClick) {
+
                             ObservableList<String> filtered = allStopNames.stream()
                                     .filter(name -> name.toLowerCase().contains(newVal.toLowerCase()))
                                     .collect(Collectors.toCollection(FXCollections::observableArrayList));
@@ -410,7 +408,6 @@ public class MainController implements Initializable {
                                 comboBox.hide();
                             }
 
-                        }
                     }
                 });
 
