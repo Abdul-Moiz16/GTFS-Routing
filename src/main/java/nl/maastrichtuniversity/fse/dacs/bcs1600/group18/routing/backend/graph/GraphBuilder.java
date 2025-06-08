@@ -20,7 +20,23 @@ public class GraphBuilder {
     public GraphBuilder(DaoFactory daoFactory) {
         this.daoFactory = daoFactory;
     }
-
+    public Graph createConnectionsFromStop(String stopId) throws SQLException {
+        // Create a new graph instance
+        Graph graph = new Graph();
+    
+        // Add the stop node to the graph
+        addAllStopNodes(graph);
+    
+        // Fetch connections originating from the stop
+        List<ConnectionEdge> connections = daoFactory.getTripDao().findConnectionsFromStop(stopId);
+    
+        // Add these connections to the graph
+        for (ConnectionEdge edge : connections) {
+            graph.addEdge(edge);
+        }
+    
+        return graph;
+    }
     private void buildTransferEdges(Graph graph) throws SQLException {
         int transferEdgeCount = 0;
         List<Transfer> transfers = daoFactory.getTransferDao().findAll();
@@ -214,6 +230,26 @@ private void addAllStopNodes(Graph graph) throws SQLException {
     List<Stop> stops = daoFactory.getStopDao().findAll();
     for (Stop stop : stops) {
         addStopNode(graph, stop);
+    }
+}
+public static void main(String[] args) {
+    try {
+        // Initialize DaoFactory (assuming a default constructor or factory method exists)
+        DaoFactory daoFactory = new DaoFactory();
+
+        // Create an instance of GraphBuilder
+        GraphBuilder graphBuilder = new GraphBuilder(daoFactory);
+
+        // Build the complete graph
+        Graph completeGraph = graphBuilder.createConnectionsFromStop("1180440");
+
+        // Print the graph details (assuming Graph has a toString or similar method)
+        System.out.println("Complete graph created successfully:");
+        System.out.println(completeGraph);
+
+    } catch (SQLException e) {
+        System.err.println("Error creating the complete graph: " + e.getMessage());
+        e.printStackTrace();
     }
 }
 }

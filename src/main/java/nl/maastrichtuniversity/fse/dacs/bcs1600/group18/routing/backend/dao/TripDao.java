@@ -74,8 +74,53 @@ public class TripDao implements Dao<Trip, String> {
         }
         return trips;
     }
-
-public List<ConnectionEdge> findConnectionsBetweenAreas(
+    public List<ConnectionEdge> findConnectionsFromStop(String stopId) throws SQLException {
+        String sql =
+            "SELECT " +
+            "  from_stop  AS from_stop_id, " +
+            "  to_stop    AS to_stop_id, " +
+            "  TIMESTAMPDIFF(MINUTE, dep, arr) AS duration, " +
+            "  trip_headsign, " +
+            "  route_short_name, " +
+            "  route_long_name, " +
+            "  route_type, " +
+            "  operator " +
+            "FROM v_leg " +
+            "WHERE from_stop = ? " +
+            "ORDER BY dep, duration";
+    
+        List<ConnectionEdge> result = new ArrayList<>();
+    
+        try (PreparedStatement ps = DbConnection.getInstance().prepareStatement(sql)) {
+            ps.setString(1, stopId);
+    
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    RouteType routeType;
+                    try {
+                        routeType = RouteType.of(rs.getInt("route_type"));
+                    } catch (IllegalArgumentException _ignored) {
+                        routeType = RouteType.TRANSIT;
+                    }
+    
+                    RouteInfo rInfo = new RouteInfo(
+                            rs.getString("operator"),
+                            rs.getString("route_short_name"),
+                            rs.getString("route_long_name"),
+                            rs.getString("trip_headsign"));
+    
+                    result.add(new ConnectionEdge(
+                            rs.getString("from_stop_id"),
+                            rs.getString("to_stop_id"),
+                            rs.getDouble("duration"),
+                            routeType,
+                            rInfo));
+                }
+            }
+        }
+        return result;
+    }
+    public List<ConnectionEdge> findConnectionsBetweenAreas(
         List<Integer> sourceStopIds,
         List<Integer> destStopIds,
         int maxTransfers,            // still here, but ignored (0-transfer)
