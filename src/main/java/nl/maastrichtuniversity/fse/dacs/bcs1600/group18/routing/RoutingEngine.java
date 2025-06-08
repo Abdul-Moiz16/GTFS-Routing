@@ -9,9 +9,7 @@ import com.leastfixedpoint.json.JSONReader;
 import com.leastfixedpoint.json.JSONSyntaxError;
 import com.leastfixedpoint.json.JSONWriter;
 
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.core.AppContext;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.SchemaManager;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GtfsService;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.RoutingService;
 

@@ -10,7 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import javax.sql.DataSource;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Calendar;
@@ -20,22 +19,6 @@ public class CalendarDao implements Dao<Calendar, String> {
     
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        // Connection connection = DbConnection.getInstance();
-        // String path = filePath.replace("\\", "/");
-        
-        // String sql = "LOAD DATA LOCAL INFILE '" + path + "' " +
-        //              "INTO TABLE calendar " +
-        //              "FIELDS TERMINATED BY ',' " +
-        //              "ENCLOSED BY '\"' " +
-        //              "LINES TERMINATED BY '\\n' " +
-        //              "IGNORE 1 ROWS " + // Skip the header row
-        //              "(service_id, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date);";
-
-        // try (Statement stmt = connection.createStatement()) {
-        //     stmt.execute(sql);
-        // } catch (SQLException e) {
-        //     throw new SQLException("Error loading calendar file: " + e.getMessage(), e);
-        // }
         try{
             GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
             loader.load(new File(filePath),"calendar" , Set.of("service_id","monday","tuesday","wednesday","thursday","friday","saturday","sunday","start_date","end_date"));

@@ -1,7 +1,6 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
 public class ConnectionEdge {
     private final int fromStopId;

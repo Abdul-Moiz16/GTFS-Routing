@@ -10,8 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import javax.sql.DataSource;
-
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Transfer;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.TransferKey;
@@ -21,22 +19,6 @@ public class TransferDao implements Dao<Transfer, TransferKey> {
 
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        // Connection connection = DbConnection.getInstance();
-        // String path=filePath.replace("\\", "/");
-        // String sql = "LOAD DATA LOCAL INFILE ? " +
-        //              "INTO TABLE transfers " +
-        //              "FIELDS TERMINATED BY ',' " +
-        //              "ENCLOSED BY '\"' " +
-        //              "LINES TERMINATED BY '\\n' " +
-        //              "IGNORE 1 ROWS " + // Skip the header row
-        //              "(from_stop_id, to_stop_id, transfer_type, min_transfer_time);";
-
-        // try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-        //     stmt.setString(1, path);
-        //     stmt.execute();
-        // } catch (SQLException e) {
-        //     throw new SQLException("Error loading stops transfers: " + e.getMessage(), e);
-        // }
         try{
             GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
             loader.load(new File(filePath),"transfers" , Set.of("from_stop_id","to_stop_id","transfer_type","min_transfer_time"));

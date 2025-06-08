@@ -10,8 +10,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import javax.sql.DataSource;
-
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.StopTime;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.StopTimeKey;
@@ -21,21 +19,6 @@ public class StopTimeDao implements Dao<StopTime,StopTimeKey> {
 
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        // Connection connection = DbConnection.getInstance();
-        // String LOAD = "LOAD DATA LOCAL INFILE '" + filePath.replace("\\", "/") + "' " +
-        //              "INTO TABLE stop_times " +
-        //              "FIELDS TERMINATED BY ',' " +
-        //              "ENCLOSED BY '\"' " +
-        //              "LINES TERMINATED BY '\\n' " +
-        //              "IGNORE 1 ROWS " + // Skip the header row
-        //              "(trip_id, arrival_time, departure_time, stop_id, stop_sequence);";//, stop_headsign, pickup_type, drop_off_type, shape_dist_traveled, timepoint);";
-        
-        //     try (Statement createStmt = connection.createStatement()) {
-
-        //     createStmt.execute("SET foreign_key_checks = 0;");
-        //     createStmt.execute(LOAD);
-        //     createStmt.execute("SET foreign_key_checks = 1;");
-        // }
         try{
             GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
             loader.load(new File(filePath),"stop_times" , Set.of("trip_id","arrival_time","departure_time","stop_id","stop_sequence"));

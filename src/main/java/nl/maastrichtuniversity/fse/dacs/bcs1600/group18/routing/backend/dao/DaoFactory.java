@@ -1,7 +1,5 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
-import javax.sql.DataSource;
-
 /**
  * Factory class for creating DAO instances.
  * This centralizes the creation of all DAOs and ensures they share the same DataSource.
