@@ -163,7 +163,7 @@ public Graph buildCompleteJourneyGraph(
     graph.addStopNode(new StopNode(endNodeId, "Destination Point", destLat, destLon));
     
     // Find stops within walking distance of start and end points
-    double maxWalkingDistance = 15; // km
+    double maxWalkingDistance = 25; // km
     List<Stop> nearStartStops = daoFactory.getStopDao().findStopsNear(startLat, startLon, maxWalkingDistance);
     List<Stop> nearEndStops = daoFactory.getStopDao().findStopsNear(destLat, destLon, maxWalkingDistance);
     
