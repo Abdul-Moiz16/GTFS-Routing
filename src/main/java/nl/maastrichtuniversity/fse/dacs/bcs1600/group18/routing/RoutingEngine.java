@@ -1,6 +1,9 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing;
 
-import java.io.*;
+import java.io.EOFException;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Map;
@@ -168,6 +171,7 @@ public class RoutingEngine {
 
     private void sendOk(Object value) throws IOException {
         responseWriter.write(Map.of("ok", value));
+        System.err.println("ok" + value);
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
     }
