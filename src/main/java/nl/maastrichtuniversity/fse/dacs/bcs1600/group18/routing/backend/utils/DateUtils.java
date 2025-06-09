@@ -2,6 +2,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils;
 
 import java.sql.Date;
 import java.sql.Time;
+import java.time.LocalTime;
 
 public class DateUtils {
     public static Date formatDate(String date) {
@@ -21,5 +22,8 @@ public class DateUtils {
     public static String getCurrentDate() {
         java.util.Date date = new java.util.Date();
         return new java.text.SimpleDateFormat("yyyy-MM-dd").format(date);
+    }
+    public static String formatToTimeString(LocalTime time){
+        return String.valueOf(time.getHour())+ ":" + String.valueOf(time.getMinute());
     }
 }
