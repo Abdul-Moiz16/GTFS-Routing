@@ -1,4 +1,3 @@
-DROP TABLE IF EXISTS agency;
 CREATE TABLE agency (
                         agency_id       VARCHAR(64)  PRIMARY KEY,
                         agency_name     VARCHAR(255) NOT NULL,
@@ -6,7 +5,6 @@ CREATE TABLE agency (
                         agency_timezone VARCHAR(64)  NOT NULL
 );
 
-DROP TABLE IF EXISTS stops;
 CREATE TABLE stops (
                        stop_id              VARCHAR(64) PRIMARY KEY,
                        stop_name            VARCHAR(255),
@@ -15,7 +13,6 @@ CREATE TABLE stops (
                        vehicle_type         INTEGER
 );
 
-DROP TABLE IF EXISTS routes;
 CREATE TABLE routes (
                         route_id         VARCHAR(64) PRIMARY KEY,
                         agency_id        VARCHAR(64),
@@ -25,7 +22,6 @@ CREATE TABLE routes (
                         FOREIGN KEY (agency_id) REFERENCES agency(agency_id)
 );
 
-DROP TABLE IF EXISTS calendar;
 CREATE TABLE calendar (
                           service_id  VARCHAR(64) PRIMARY KEY,
                           monday      INTEGER, tuesday  INTEGER, wednesday INTEGER,
@@ -34,7 +30,6 @@ CREATE TABLE calendar (
                           end_date    DATE
 );
 
-DROP TABLE IF EXISTS calendar_dates;
 CREATE TABLE calendar_dates (
                                 service_id     VARCHAR(64) NOT NULL,
                                 date           DATE        NOT NULL,
@@ -44,7 +39,6 @@ CREATE TABLE calendar_dates (
 );
 
 
-DROP TABLE IF EXISTS trips;
 CREATE TABLE trips (
                        route_id             VARCHAR(64) NOT NULL,
                        service_id           VARCHAR(64) NOT NULL,
@@ -54,7 +48,6 @@ CREATE TABLE trips (
                        FOREIGN KEY (service_id) REFERENCES calendar(service_id)
 );
 
-DROP TABLE IF EXISTS stop_times;
 CREATE TABLE stop_times (
     trip_id           VARCHAR(64) NOT NULL,
     arrival_time      TIME NOT NULL,
@@ -72,26 +65,6 @@ PARTITION BY RANGE COLUMNS(departure_time) (
     PARTITION p5_next_day VALUES LESS THAN (MAXVALUE)
 );
 
-DROP TABLE IF EXISTS shapes;
-CREATE TABLE shapes (
-                        shape_id            VARCHAR(64) NOT NULL,
-                        shape_pt_lat        REAL        NOT NULL,
-                        shape_pt_lon        REAL        NOT NULL,
-                        shape_pt_sequence   INTEGER     NOT NULL,
-                        shape_dist_traveled REAL,
-                        PRIMARY KEY (shape_id, shape_pt_sequence)
-);
-
-DROP TABLE IF EXISTS transfers;
-CREATE TABLE transfers (
-                           from_stop_id       VARCHAR(64) NOT NULL,
-                           to_stop_id         VARCHAR(64) NOT NULL,
-                           transfer_type      INTEGER,
-                           min_transfer_time  INTEGER,
-                           PRIMARY KEY (from_stop_id, to_stop_id),
-                           FOREIGN KEY (from_stop_id) REFERENCES stops(stop_id),
-                           FOREIGN KEY (to_stop_id)   REFERENCES stops(stop_id)
-);
 CREATE OR REPLACE VIEW v_leg AS
 SELECT
     st1.stop_id        AS from_stop,

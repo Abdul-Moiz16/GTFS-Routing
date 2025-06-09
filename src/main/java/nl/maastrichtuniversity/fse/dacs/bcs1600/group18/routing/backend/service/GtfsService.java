@@ -46,7 +46,6 @@ public class GtfsService {
             processors.put("stops.txt", daoFactory.getStopDao());
             processors.put("stop_times.txt", daoFactory.getStopTimeDao());
             processors.put("trips.txt", daoFactory.getTripDao());
-            processors.put("shapes.txt", daoFactory.getShapeDao());
     
         } catch (Exception e) {
             System.err.println(e.getMessage());
@@ -54,6 +53,7 @@ public class GtfsService {
     }
 
     public void loadGtfsData(String zipPath) throws SQLException, IOException {
+        SqlRunner.runSchema( "drop-schema.sql");
         SqlRunner.runSchema( "gtfs-schema-mysql.sql");
         try (Connection conn = DbConnection.getInstance()) {
             conn.setAutoCommit(false);
@@ -62,6 +62,7 @@ public class GtfsService {
                 stmt.execute("SET GLOBAL local_infile=1;");
                 stmt.execute("SET UNIQUE_CHECKS = 0;");
                         }        
+                
             try (ZipFile zipFile = new ZipFile(zipPath)) {
                 String destPath = System.getenv("ROUTING_ENGINE_STORAGE_DIRECTORY");
                 if(destPath.equals(null)){
@@ -95,10 +96,12 @@ public class GtfsService {
                 conn.rollback();
                 throw e;
             }
-            SqlRunner.runSchema( "indexes.sql");
             try (Statement stmt = conn.createStatement()) {
                 stmt.execute("SET UNIQUE_CHECKS = 1;");
-                stmt.execute("SET foreign_key_checks = 1;");                        }
+                stmt.execute("SET foreign_key_checks = 1;");  
+            }
+            SqlRunner.runSchema( "indexes.sql");
+            conn.setAutoCommit(true);
         }
     }
 

@@ -107,7 +107,6 @@ public class RoutingEngine {
                 try {
                     service.loadGtfsData(filename);
                     System.err.println("File loaded");
-                    SqlRunner.runSchema("indexes.sql");
                     
                     sendOk("loaded");
                 } catch (Exception e) {
