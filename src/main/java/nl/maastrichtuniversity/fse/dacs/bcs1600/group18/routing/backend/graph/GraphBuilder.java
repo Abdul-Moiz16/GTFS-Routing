@@ -13,6 +13,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums.RouteType;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
@@ -20,6 +21,7 @@ public class GraphBuilder {
     private final DaoFactory daoFactory;
     private final Map<String, Stop> stopMap = new HashMap<>();
     private static final double SECONDS_TO_MINUTES = 1.0 / 60.0;
+    private final StopDao stopDao = new StopDao();
 
     public GraphBuilder(DaoFactory daoFactory) {
         this.daoFactory = daoFactory;
@@ -31,6 +33,7 @@ public class GraphBuilder {
                 stop.getLat(),
                 stop.getLon()));
     }
+
 
     // Haversine formula for distance calculation
     private double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
@@ -134,8 +137,7 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
         }
     }
     
-    // Dynamic hop calculation based on distance
-    int maxHops = graph.getNodeCount();
+    int maxHops = stopDao.findAll().size();
     System.err.println("Route distance: " + String.format("%.2f", maxDistance) + "km, using " + maxHops + " max hops");
     
     // Start with source stops
@@ -223,7 +225,7 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
 
 private void addSelectiveWalkingTransfers(Graph graph, double walkingSpeedKmh) throws SQLException {
     double maxTransferDistance = 0.5; // 500 meters for transfers
-    double minTransferTime = 2.0; // minimum 2 minutes for any transfer
+    double minTransferTime = 10.0; // minimum 2 minutes for any transfer
     
     System.err.println("Adding selective walking transfers...");
     long startTime = System.currentTimeMillis();

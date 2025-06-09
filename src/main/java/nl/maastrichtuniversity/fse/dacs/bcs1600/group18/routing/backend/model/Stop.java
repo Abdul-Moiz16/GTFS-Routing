@@ -15,6 +15,14 @@ public class Stop {
         this.vehicleType = vehicleType;
     }
     
+    public Stop(String stopId, String stopName, double stopLat, double stopLon) {
+        this.stopId = stopId;
+        this.stopName = stopName;
+        this.stopLat = stopLat;
+        this.stopLon = stopLon;
+        this.vehicleType = -1;
+    }
+    
     public double getLat() {
         return this.stopLat;
     }
