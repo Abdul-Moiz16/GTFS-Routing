@@ -242,7 +242,7 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
     }
     
     // Dynamic hop calculation based on distance
-    int maxHops = calculateMaxHops(maxDistance);
+    int maxHops = 150;
     System.err.println("Route distance: " + String.format("%.2f", maxDistance) + "km, using " + maxHops + " max hops");
     
     // Start with source stops
@@ -283,7 +283,7 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
             String toStopId = edge.getToStopId();
             if (targetStopIds.contains(toStopId)) {
                 foundTargetConnection = true;
-                System.err.println("Found connection to target area at hop " + (currentHop + 1));
+                //System.err.println("Found connection to target area at hop " + (currentHop + 1));
             }
             
             // Add destination stop if not already processed
@@ -328,14 +328,6 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
     addSelectiveWalkingTransfers(graph, walkingSpeedKmh);
 }
 
-private int calculateMaxHops(double distanceKm) {
-    // Dynamic hop calculation based on route distance
-    if (distanceKm <= 10) return 5;      // Short routes: 3 hops
-    else if (distanceKm <= 25) return 25;  // Medium routes: 5 hops  
-    else if (distanceKm <= 50) return 40;  // Long routes: 7 hops
-    else if (distanceKm <= 100) return 60; // Very long routes: 9 hops
-    else return 90;                       // Intercity routes: 12 hops
-}
 private void addSelectiveWalkingTransfers(Graph graph, double walkingSpeedKmh) throws SQLException {
     double maxTransferDistance = 0.5; // 500 meters for transfers
     double minTransferTime = 2.0; // minimum 2 minutes for any transfer
