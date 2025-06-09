@@ -11,11 +11,9 @@ public class DaoFactory {
     private CalendarDao calendarDao;
     private CalendarDatesDao calendarDatesDao; 
     private RouteDao routeDao;
-    private ShapeDao shapeDao;
     private StopDao stopDao;
     private StopTimeDao stopTimeDao;
     private TripDao tripDao;
-    private TransferDao transferDao;
     
     /**
      * Creates a new DaoFactory with the specified DataSource.
@@ -74,18 +72,6 @@ public class DaoFactory {
     }
     
     /**
-     * Get the ShapeDao instance.
-     * 
-     * @return The ShapeDao
-     */
-    public ShapeDao getShapeDao() {
-        if (shapeDao == null) {
-            shapeDao = new ShapeDao();
-        }
-        return shapeDao;
-    }
-    
-    /**
      * Get the StopDao instance.
      * 
      * @return The StopDao
@@ -121,15 +107,4 @@ public class DaoFactory {
         return tripDao;
     }
     
-    /**
-     * Get the TransferDao instance.
-     * 
-     * @return The TransferDao
-     */
-    public TransferDao getTransferDao() {
-        if (transferDao == null) {
-            transferDao = new TransferDao();
-        }
-        return transferDao;
-    }
 }
