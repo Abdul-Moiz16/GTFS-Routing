@@ -17,9 +17,7 @@ public class ZipUtils {
             "routes.txt",
             "trips.txt",
             "stops.txt",
-            "stop_times.txt",
-            "transfers.txt",
-            "shapes.txt");
+            "stop_times.txt");
 
     public static List<File> unzip(String zipFile, String destFolder) throws IOException {
         List<File> files = new ArrayList<>();

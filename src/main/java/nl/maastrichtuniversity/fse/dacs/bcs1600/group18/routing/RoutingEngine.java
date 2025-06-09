@@ -107,6 +107,7 @@ public class RoutingEngine {
                 try {
                     service.loadGtfsData(filename);
                     System.err.println("File loaded");
+                    SqlRunner.runSchema("indexes.sql");
                     
                     sendOk("loaded");
                 } catch (Exception e) {
@@ -177,6 +178,7 @@ public class RoutingEngine {
 
     private void sendOk(Object value) throws IOException {
         responseWriter.write(Map.of("ok", value));
+        System.err.println("ok" + value);
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
     }

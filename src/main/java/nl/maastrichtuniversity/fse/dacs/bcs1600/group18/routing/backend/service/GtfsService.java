@@ -28,8 +28,7 @@ public class GtfsService {
         "routes.txt",
         "trips.txt",
         "stops.txt",
-        "stop_times.txt",
-        "shapes.txt"
+        "stop_times.txt"
     );
 
     public GtfsService(DaoFactory daoFactory) {
