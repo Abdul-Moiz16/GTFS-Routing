@@ -262,4 +262,5 @@ public List<ConnectionEdge> findConnectionsFromStops(
     }
     return result;
 }
+
 }
