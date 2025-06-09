@@ -80,8 +80,7 @@ public class StopDao implements Dao<Stop, String> {
                     rs.getString("stop_id"),
                     rs.getString("stop_name"),
                     rs.getDouble("stop_lat"),
-                    rs.getDouble("stop_lon"),
-                    rs.getInt("vehicle_type")
+                    rs.getDouble("stop_lon")
                 ));
             }
         }catch (SQLException e) {
