@@ -94,7 +94,6 @@ public Graph buildCompleteJourneyGraph(
                 walkingTimeMinutes,
                 RouteType.WALK));
     }
-    
     // Add walking edges from nearby stops to destination
     for (Stop stop : nearEndStops) {
         double distanceKm = calculateDistance(stop.getLat(), stop.getLon(), destLat, destLon);
@@ -136,7 +135,7 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
     }
     
     // Dynamic hop calculation based on distance
-    int maxHops = 150;
+    int maxHops = graph.getNodeCount();
     System.err.println("Route distance: " + String.format("%.2f", maxDistance) + "km, using " + maxHops + " max hops");
     
     // Start with source stops
