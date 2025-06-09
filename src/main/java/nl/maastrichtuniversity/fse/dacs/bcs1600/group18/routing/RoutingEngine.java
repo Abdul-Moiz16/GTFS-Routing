@@ -178,7 +178,6 @@ public class RoutingEngine {
 
     private void sendOk(Object value) throws IOException {
         responseWriter.write(Map.of("ok", value));
-        System.err.println("ok" + value);
         responseWriter.getWriter().write('\n');
         responseWriter.getWriter().flush();
     }

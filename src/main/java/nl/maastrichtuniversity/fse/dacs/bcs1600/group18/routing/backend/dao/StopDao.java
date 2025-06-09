@@ -7,7 +7,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db.DbConnection;
@@ -136,7 +138,7 @@ public class StopDao implements Dao<Stop, String> {
         placeholders.append(")");
 
         String sql =
-            "SELECT stop_id, stop_name, stop_lat, stop_lon " +
+            "SELECT stop_id, stop_name, stop_lat, stop_lon, vehicle_type " +
             "FROM stops " +
             "WHERE vehicle_type IN " + placeholders;
 
@@ -164,6 +166,97 @@ public class StopDao implements Dao<Stop, String> {
         return result;
     }
 
+public List<Stop> findStopsWithinTransferDistance(String stopId, double maxDistanceKm) throws SQLException {
+    Connection connection = DbConnection.getInstance();
+    List<Stop> nearbyStops = new ArrayList<>();
+    
+    String sql = """
+        SELECT s2.stop_id, s2.stop_name, s2.stop_lat, s2.stop_lon, s2.vehicle_type
+        FROM stops s1
+        CROSS JOIN stops s2
+        WHERE s1.stop_id = ?
+        AND s2.stop_id != s1.stop_id
+        AND (
+            6371 * acos(
+                cos(radians(s1.stop_lat)) * cos(radians(s2.stop_lat)) *
+                cos(radians(s2.stop_lon) - radians(s1.stop_lon)) +
+                sin(radians(s1.stop_lat)) * sin(radians(s2.stop_lat))
+            )
+        ) <= ?
+        """;
+    
+    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        stmt.setString(1, stopId);
+        stmt.setDouble(2, maxDistanceKm);
+        
+        ResultSet rs = stmt.executeQuery();
+        while (rs.next()) {
+            nearbyStops.add(new Stop(
+                rs.getString("stop_id"),
+                rs.getString("stop_name"),
+                rs.getDouble("stop_lat"),
+                rs.getDouble("stop_lon"),
+                rs.getInt("vehicle_type")
+            ));
+        }
+    }
+    
+    return nearbyStops;
+}
 
+// Alternative batch method for better performance
+public Map<String, List<Stop>> findAllStopsWithinTransferDistance(double maxDistanceKm) throws SQLException {
+    Connection connection = DbConnection.getInstance();
+    Map<String, List<Stop>> transferMap = new HashMap<>();
+    
+    String sql = """
+        SELECT 
+            s1.stop_id as from_stop_id,
+            s2.stop_id as to_stop_id, 
+            s2.stop_name as to_stop_name,
+            s2.stop_lat as to_stop_lat, 
+            s2.stop_lon as to_stop_lon,
+            s2.vehicle_type as vehicle_type,
+            (
+                6371 * acos(
+                    cos(radians(s1.stop_lat)) * cos(radians(s2.stop_lat)) *
+                    cos(radians(s2.stop_lon) - radians(s1.stop_lon)) +
+                    sin(radians(s1.stop_lat)) * sin(radians(s2.stop_lat))
+                )
+            ) as distance_km
+        FROM stops s1
+        CROSS JOIN stops s2
+        WHERE s2.stop_id != s1.stop_id
+        AND (
+            6371 * acos(
+                cos(radians(s1.stop_lat)) * cos(radians(s2.stop_lat)) *
+                cos(radians(s2.stop_lon) - radians(s1.stop_lon)) +
+                sin(radians(s1.stop_lat)) * sin(radians(s2.stop_lat))
+            )
+        ) <= ?
+        ORDER BY s1.stop_id, distance_km
+        """;
+    
+    try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+        stmt.setDouble(1, maxDistanceKm);
+        
+        ResultSet rs = stmt.executeQuery();
+        while (rs.next()) {
+            String fromStopId = rs.getString("from_stop_id");
+            Stop toStop = new Stop(
+                rs.getString("to_stop_id"),
+                rs.getString("to_stop_name"),
+                rs.getDouble("to_stop_lat"),
+                rs.getDouble("to_stop_lon"),
+                rs.getInt("vehicle_type")
+
+            );
+            
+            transferMap.computeIfAbsent(fromStopId, k -> new ArrayList<>()).add(toStop);
+        }
+    }
+    
+    return transferMap;
+}
 
 }
