@@ -96,6 +96,7 @@ public class GtfsService {
                 conn.rollback();
                 throw e;
             }
+            SqlRunner.runSchema( "indexes.sql");
             try (Statement stmt = conn.createStatement()) {
                 stmt.execute("SET UNIQUE_CHECKS = 1;");
                 stmt.execute("SET foreign_key_checks = 1;");                        }
