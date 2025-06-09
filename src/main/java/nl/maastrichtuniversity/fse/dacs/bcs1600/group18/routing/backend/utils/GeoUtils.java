@@ -44,5 +44,10 @@ public class GeoUtils {
         double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return R * c;
     }
+    public static double calculateWalkingDuration(double lat1, double lon1, double lat2, double lon2, double walkingSpeedKmh) {
+        double distanceKm = haversine(lat1, lon1, lat2, lon2);
+        return (distanceKm / walkingSpeedKmh) * 60.0; // Convert hours to minutes
+    }
+    
 }
 
