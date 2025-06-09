@@ -72,14 +72,26 @@ public class RoutingService {
             return steps;
         }
 
-        
         // Process walking speed and time
         double finalWalkingSpeed = walkingSpeedKmh != null ? walkingSpeedKmh : 5.0;
         LocalTime startTime = TimeParser.parseTime(startingAtStr);
         if (startTime == null) {
             return null;
         }
+      
+
+    if (GeoUtils.calculateWalkingDuration(locationData.fromLat, locationData.fromLon, locationData.toLat, locationData.toLon, finalWalkingSpeed) < 0.3) { // e.g. 300m
         
+        System.err.println(" Direct walk fallback triggered");
+        Map<String, Object> directStep = new HashMap<>();
+        directStep.put("mode", "walk");
+        directStep.put("startTime", startingAtStr);
+        directStep.put("duration", GeoUtils.calculateWalkingDuration(locationData.fromLat, locationData.fromLon, locationData.toLat, locationData.toLon, finalWalkingSpeed));
+        directStep.put("to", Map.of("lat", locationData.toLat, "lon", locationData.toLon));
+
+        return List.of(directStep);
+    }
+
         // Build the multimodal graph
         this.latestGraph = graphService.buildGraph(
             locationData.fromLat, locationData.fromLon,
