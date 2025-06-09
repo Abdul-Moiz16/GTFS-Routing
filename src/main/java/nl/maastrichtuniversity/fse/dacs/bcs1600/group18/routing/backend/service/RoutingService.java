@@ -17,6 +17,7 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph.Gr
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph.GraphBuilder;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph.RouteInfo;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.graph.StopNode;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.GeoUtils;
 
 public class RoutingService {
     private final GraphService graphService;
@@ -94,7 +95,7 @@ public class RoutingService {
             Map<String, Object> fallback = new HashMap<>();
             fallback.put("mode", "walk");
             fallback.put("startTime", startingAtStr);
-            fallback.put("duration", 0);
+            fallback.put("duration", GeoUtils.calculateWalkingDuration(locationData.fromLat, locationData.fromLon, locationData.toLat, locationData.toLon, finalWalkingSpeed));
             fallback.put("to", Map.of("lat", locationData.toLat, "lon", locationData.toLon));
 
             return List.of(fallback);
