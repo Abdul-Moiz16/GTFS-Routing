@@ -271,7 +271,7 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
         List<ConnectionEdge> connections = daoFactory.getTripDao()
                 .findConnectionsFromStops(currentStopIds, startTime);
         
-        System.err.println("Found " + connections.size() + " transit connections at hop " + (currentHop + 1));
+        //System.err.println("Found " + connections.size() + " transit connections at hop " + (currentHop + 1));
         
         Set<String> newStopsThisHop = new HashSet<>();
         
