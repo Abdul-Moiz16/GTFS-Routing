@@ -53,7 +53,7 @@ public Graph buildCompleteJourneyGraph(
         double walkingSpeedKmh,
         LocalTime startTime) throws SQLException {
     
-    System.err.println("Building optimized journey graph...");
+    System.err.println("Building complete journey graph with all stops...");
     long graphStartTime = System.currentTimeMillis();
     
     Graph graph = new Graph();
@@ -65,26 +65,26 @@ public Graph buildCompleteJourneyGraph(
     graph.addStopNode(new StopNode(startNodeId, "Start Point", startLat, startLon));
     graph.addStopNode(new StopNode(endNodeId, "Destination Point", destLat, destLon));
     
-    // Find stops within walking distance of start and end points
+    // Load ALL stops first
+    System.err.println("Loading all stops into graph...");
+    long stopLoadStart = System.currentTimeMillis();
+    List<Stop> allStops = daoFactory.getStopDao().findAll();
+    
+    for (Stop stop : allStops) {
+        addStopNode(graph, stop);
+        stopMap.put(stop.getStopId(), stop);
+    }
+    
+    long stopLoadEnd = System.currentTimeMillis();
+    System.err.println("Loaded " + allStops.size() + " stops in " + (stopLoadEnd - stopLoadStart) + "ms");
+    
+    // Find stops within walking distance of start and end points for connections
     double maxWalkingDistance = 1.0; // km
     List<Stop> nearStartStops = daoFactory.getStopDao().findStopsNear(startLat, startLon, maxWalkingDistance);
     List<Stop> nearEndStops = daoFactory.getStopDao().findStopsNear(destLat, destLon, maxWalkingDistance);
     
     System.err.println("Found " + nearStartStops.size() + " stops near start, " + 
                       nearEndStops.size() + " stops near destination");
-    
-    // Add only the relevant stops to the graph initially
-    for (Stop stop : nearStartStops) {
-        addStopNode(graph, stop);
-        stopMap.put(stop.getStopId(), stop);
-    }
-    
-    for (Stop stop : nearEndStops) {
-        if (!stopMap.containsKey(stop.getStopId())) {
-            addStopNode(graph, stop);
-            stopMap.put(stop.getStopId(), stop);
-        }
-    }
     
     // Add walking edges from start to nearby stops
     for (Stop stop : nearStartStops) {
@@ -97,6 +97,7 @@ public Graph buildCompleteJourneyGraph(
                 walkingTimeMinutes,
                 RouteType.WALK));
     }
+    
     // Add walking edges from nearby stops to destination
     for (Stop stop : nearEndStops) {
         double distanceKm = calculateDistance(stop.getLat(), stop.getLon(), destLat, destLon);
@@ -109,7 +110,7 @@ public Graph buildCompleteJourneyGraph(
                 RouteType.WALK));
     }
     
-    // Get transit connections and build graph incrementally
+    // Build transit connections incrementally starting from source stops
     buildTransitNetworkIncremental(graph, nearStartStops, nearEndStops, startTime, walkingSpeedKmh);
     
     long graphEndTime = System.currentTimeMillis();
@@ -125,20 +126,9 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
     Set<String> processedStops = new HashSet<>();
     Set<String> targetStopIds = endStops.stream().map(Stop::getStopId).collect(Collectors.toSet());
     
-    // Calculate distance to determine max hops dynamically
-    double maxDistance = 0;
-    for (Stop startStop : startStops) {
-        for (Stop endStop : endStops) {
-            double distance = calculateDistance(
-                startStop.getLat(), startStop.getLon(),
-                endStop.getLat(), endStop.getLon()
-            );
-            maxDistance = Math.max(maxDistance, distance);
-        }
-    }
-    
-    int maxHops = stopDao.findAll().size();
-    System.err.println("Route distance: " + String.format("%.2f", maxDistance) + "km, using " + maxHops + " max hops");
+    // Since we have all stops loaded, we can be more generous with max hops
+    int maxHops = Math.min(10, stopMap.size() / 100); // Reasonable limit based on network size
+    System.err.println("Using " + maxHops + " max hops for incremental transit building");
     
     // Start with source stops
     Queue<String> stopQueue = new LinkedList<>();
@@ -166,44 +156,35 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
         List<ConnectionEdge> connections = daoFactory.getTripDao()
                 .findConnectionsFromStops(currentStopIds, startTime);
         
-        //System.err.println("Found " + connections.size() + " transit connections at hop " + (currentHop + 1));
+        System.err.println("Found " + connections.size() + " transit connections at hop " + (currentHop + 1));
         
         Set<String> newStopsThisHop = new HashSet<>();
         
         for (ConnectionEdge edge : connections) {
-            // Add the connection to graph
+            // Add the connection to graph (stops are already loaded)
             graph.addEdge(edge);
             
             // Check if we've reached target area
             String toStopId = edge.getToStopId();
             if (targetStopIds.contains(toStopId)) {
                 foundTargetConnection = true;
-                //System.err.println("Found connection to target area at hop " + (currentHop + 1));
+                System.err.println("Found connection to target area at hop " + (currentHop + 1));
             }
             
-            // Add destination stop if not already processed
+            // Track stops for next hop expansion
             if (!processedStops.contains(toStopId)) {
                 newStopsThisHop.add(toStopId);
             }
         }
         
-        // Add new stops to graph and queue for next hop
+        // Queue new stops for next hop (stops are already in graph)
         for (String stopId : newStopsThisHop) {
             if (!processedStops.contains(stopId)) {
-                try {
-                    Stop stop = daoFactory.getStopDao().findById(stopId);
-                    if (stop != null) {
-                        addStopNode(graph, stop);
-                        stopMap.put(stopId, stop);
-                        processedStops.add(stopId);
-                        
-                        // Continue expanding unless we've found target connections and are doing final cleanup
-                        if (currentHop < maxHops - 1) {
-                            stopQueue.offer(stopId);
-                        }
-                    }
-                } catch (SQLException e) {
-                    System.err.println("Error loading stop " + stopId + ": " + e.getMessage());
+                processedStops.add(stopId);
+                
+                // Continue expanding unless we've found target connections and are doing final cleanup
+                if (currentHop < maxHops - 1) {
+                    stopQueue.offer(stopId);
                 }
             }
         }
@@ -217,35 +198,39 @@ private void buildTransitNetworkIncremental(Graph graph, List<Stop> startStops, 
         }
     }
     
-    System.err.println("Completed transit network with " + processedStops.size() + " stops after " + currentHop + " hops");
+    System.err.println("Completed transit network with connections from " + processedStops.size() + 
+                      " stops after " + currentHop + " hops");
     
-    // Add walking transfers only between stops that are actually in our graph
-    addSelectiveWalkingTransfers(graph, walkingSpeedKmh);
+    // Add walking transfers between all stops in graph
+    addComprehensiveWalkingTransfers(graph, walkingSpeedKmh);
 }
 
-private void addSelectiveWalkingTransfers(Graph graph, double walkingSpeedKmh) throws SQLException {
+private void addComprehensiveWalkingTransfers(Graph graph, double walkingSpeedKmh) throws SQLException {
     double maxTransferDistance = 0.5; // 500 meters for transfers
-    double minTransferTime = 10.0; // minimum 2 minutes for any transfer
+    double minTransferTime = 2.0; // minimum 2 minutes for any transfer
     
-    System.err.println("Adding selective walking transfers...");
+    System.err.println("Adding comprehensive walking transfers between all stops...");
     long startTime = System.currentTimeMillis();
     
-    List<String> graphStopIds = new ArrayList<>(stopMap.keySet());
+    List<String> allStopIds = new ArrayList<>(stopMap.keySet());
     int transferCount = 0;
+    int totalComparisons = 0;
     
-    // Only check transfers between stops that are actually in our graph
-    for (int i = 0; i < graphStopIds.size(); i++) {
-        String fromStopId = graphStopIds.get(i);
+    // Check transfers between all stops (this will be more comprehensive but slower)
+    for (int i = 0; i < allStopIds.size(); i++) {
+        String fromStopId = allStopIds.get(i);
         Stop fromStop = stopMap.get(fromStopId);
         
         if (fromStop == null) continue;
         
-        // Check against all other stops in graph
-        for (int j = i + 1; j < graphStopIds.size(); j++) {
-            String toStopId = graphStopIds.get(j);
+        // Check against stops that come after this one (to avoid duplicates)
+        for (int j = i + 1; j < allStopIds.size(); j++) {
+            String toStopId = allStopIds.get(j);
             Stop toStop = stopMap.get(toStopId);
             
             if (toStop == null) continue;
+            
+            totalComparisons++;
             
             double distanceKm = calculateDistance(
                 fromStop.getLat(), fromStop.getLon(),
@@ -267,10 +252,15 @@ private void addSelectiveWalkingTransfers(Graph graph, double walkingSpeedKmh) t
                 transferCount += 2;
             }
         }
+        
+        // Progress indicator for large datasets
+        if (i % 1000 == 0 && i > 0) {
+            System.err.println("Processed " + i + "/" + allStopIds.size() + " stops for transfers");
+        }
     }
     
     long endTime = System.currentTimeMillis();
-    System.err.println("Added " + transferCount + " walking transfers in " + 
-                      (endTime - startTime) + "ms");
+    System.err.println("Added " + transferCount + " walking transfers from " + totalComparisons + 
+                      " comparisons in " + (endTime - startTime) + "ms");
 }
 }
