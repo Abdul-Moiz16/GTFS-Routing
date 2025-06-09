@@ -67,7 +67,7 @@ public class GtfsLoader {
         }
         if (!remaining.isEmpty()) {                        // at least one required column missing
             throw new IllegalArgumentException(
-                    "Header is missing required column(s): " + remaining);
+                    "Header is missing required column(s): " + remaining + rawHeader.toString());
         }
         return cols.toString();
     }
