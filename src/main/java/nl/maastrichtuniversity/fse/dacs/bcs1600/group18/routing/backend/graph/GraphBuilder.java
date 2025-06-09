@@ -84,7 +84,7 @@ public class GraphBuilder {
             List<ConnectionEdge> connections = daoFactory.getTripDao()
                     .findConnectionsFromStops(currentStopIds, startTime);
 
-            System.err.println("Found " + connections.size() + " transit connections at hop " + (currentHop + 1));
+            //System.err.println("Found " + connections.size() + " transit connections at hop " + (currentHop + 1));
 
             Set<String> newStopsThisHop = new HashSet<>();
 
@@ -96,7 +96,7 @@ public class GraphBuilder {
                 String toStopId = edge.getToStopId();
                 if (targetStopIds.contains(toStopId)) {
                     foundTargetConnection = true;
-                    System.err.println("Found connection to target area at hop " + (currentHop + 1));
+                    //System.err.println("Found connection to target area at hop " + (currentHop + 1));
                 }
 
                 // Track stops for next hop expansion
