@@ -145,10 +145,10 @@ The project already has a `launch.json` file. To run with environment variables,
     "request": "launch",
     "mainClass": "nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start",
     "projectName": "routing",
-    "vmArgs": "--module-path /Users/paddu/Downloads/javafx-sdk-21.0.1/lib --add-modules javafx.controls,javafx.fxml",
+    "vmArgs": "--module-path path/to/javafx-sdk/lib --add-modules javafx.controls,javafx.fxml",
     "env": {
-        "ROUTING_ENGINE_MYSQL_JDBC": "jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true",
-        "ROUTING_ENGINE_STORAGE_DIRECTORY": "/Users/paddu/Uni_Projects/group18/src/tmp"
+        "ROUTING_ENGINE_MYSQL_JDBC": "jdbc:mysql://user_name:password@your_host:port_number/database_name?allowLoadLocalInfile=true",
+        "ROUTING_ENGINE_STORAGE_DIRECTORY": "path/to/your/temp/directory"
     }
 }
 ```
