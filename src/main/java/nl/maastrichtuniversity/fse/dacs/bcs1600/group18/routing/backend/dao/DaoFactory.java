@@ -1,12 +1,9 @@
 package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao;
 
-/**
- * Factory class for creating DAO instances.
- * This centralizes the creation of all DAOs and ensures they share the same DataSource.
- */
+// Factory class for creating DAO instances
+// This centralizes the creation of all DAOs
 public class DaoFactory {
     
-    // DAO instances - lazily initialized
     private AgencyDao agencyDao;
     private CalendarDao calendarDao;
     private CalendarDatesDao calendarDatesDao; 
@@ -15,19 +12,10 @@ public class DaoFactory {
     private StopTimeDao stopTimeDao;
     private TripDao tripDao;
     
-    /**
-     * Creates a new DaoFactory with the specified DataSource.
-     * 
-     * @param dataSource The DataSource to be used by all DAOs
-     */
     public DaoFactory() {
     }
     
-    /**
-     * Get the AgencyDao instance.
-     * 
-     * @return The AgencyDao
-     */
+    // Get the AgencyDao instance
     public AgencyDao getAgencyDao() {
         if (agencyDao == null) {
             agencyDao = new AgencyDao();
@@ -35,11 +23,7 @@ public class DaoFactory {
         return agencyDao;
     }
     
-    /**
-     * Get the CalendarDao instance.
-     * 
-     * @return The CalendarDao
-     */
+    // Get the CalendarDao instance
     public CalendarDao getCalendarDao() {
         if (calendarDao == null) {
             calendarDao = new CalendarDao();
@@ -47,11 +31,7 @@ public class DaoFactory {
         return calendarDao;
     }
     
-    /**
-     * Get the CalendarDatesDao instance.
-     * 
-     * @return The CalendarDatesDao
-     */
+    // Get the CalendarDatesDao instance
     public CalendarDatesDao getCalendarDatesDao() {
         if (calendarDatesDao == null) {
             calendarDatesDao = new CalendarDatesDao();
@@ -59,11 +39,7 @@ public class DaoFactory {
         return calendarDatesDao;
     }
     
-    /**
-     * Get the RouteDao instance.
-     * 
-     * @return The RouteDao
-     */
+    // Get the RouteDao instance
     public RouteDao getRouteDao() {
         if (routeDao == null) {
             routeDao = new RouteDao();
@@ -71,11 +47,7 @@ public class DaoFactory {
         return routeDao;
     }
     
-    /**
-     * Get the StopDao instance.
-     * 
-     * @return The StopDao
-     */
+    // Get the StopDao instance
     public StopDao getStopDao() {
         if (stopDao == null) {
             stopDao = new StopDao();
@@ -83,11 +55,7 @@ public class DaoFactory {
         return stopDao;
     }
     
-    /**
-     * Get the StopTimeDao instance.
-     * 
-     * @return The StopTimeDao
-     */
+    // Get the StopTimeDao instance
     public StopTimeDao getStopTimeDao() {
         if (stopTimeDao == null) {
             stopTimeDao = new StopTimeDao();
@@ -95,11 +63,7 @@ public class DaoFactory {
         return stopTimeDao;
     }
     
-    /**
-     * Get the TripDao instance.
-     * 
-     * @return The TripDao
-     */
+    // Get the TripDao instance
     public TripDao getTripDao() {
         if (tripDao == null) {
             tripDao = new TripDao();

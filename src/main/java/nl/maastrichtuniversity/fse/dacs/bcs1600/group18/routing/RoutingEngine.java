@@ -16,7 +16,6 @@ import com.leastfixedpoint.json.JSONWriter;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.GtfsService;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.service.RoutingService;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.utils.SqlRunner;
 
 public class RoutingEngine {
     private final JSONReader requestReader;

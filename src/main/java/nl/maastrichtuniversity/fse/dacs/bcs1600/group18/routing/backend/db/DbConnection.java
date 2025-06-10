@@ -3,6 +3,7 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.db;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+// Singleton class for database connection
 public final class DbConnection {
     private static DbConnection instance = null;
     private Connection conn = null;

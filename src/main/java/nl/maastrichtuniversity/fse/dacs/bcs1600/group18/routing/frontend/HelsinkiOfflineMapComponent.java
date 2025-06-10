@@ -6,21 +6,19 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.*;
 
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+
 import java.io.File;
 
+import javafx.scene.shape.Line;
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.algorithms.HeatMapBuilder;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
@@ -47,7 +45,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
     private final Map<String, Circle> stopMarkers = new HashMap<>();
     public Map<String, Color> heatmapColors = new HashMap<>();
-    private final Map<String, String> stopHighlights = new HashMap<>();
+    private final List<String> stopHighlights = new ArrayList<>();
     private String temporaryHighlightId = null;
 
     private double currentZoom = INITIAL_ZOOM;
@@ -69,6 +67,10 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     public boolean getIsRoutingMode() { return isRoutingMode; }
     public void setIsRoutingMode( boolean isRoutingMode ) { this.isRoutingMode = isRoutingMode; }
 
+    public boolean isStopInfoMode = false;
+    public boolean getIsStopInfoMode() { return isStopInfoMode; }
+    public void setStopInfoMode( boolean isStopInfoMode ) { this.isStopInfoMode = isStopInfoMode; }
+
     public boolean isHeatMapMode = false;
     public boolean getIsHeatmapMode() { return isHeatMapMode; }
     public void setIsHeatmapMode( boolean isHeatMapMode ) { this.isHeatMapMode = isHeatMapMode; }
@@ -78,6 +80,14 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     public boolean getHeatMapRendered() { return heatMapRendered; }
     public void setHeatMapRendered( boolean heatMapRendered ) { this.heatMapRendered = heatMapRendered; }
 
+    public boolean routeMapRendered = false;
+    public boolean getRouteMapRendered() { return routeMapRendered; }
+    public void setRouteMapRendered( boolean routeMapRendered ) { this.routeMapRendered = routeMapRendered; }
+
+    List<Stop> journeyStops = new ArrayList<>();
+    public void setJourneyStops(List<Stop> journeyStops) {
+        this.journeyStops = journeyStops;
+    }
 
     // --- inside class, together with the other fields
     /* ── Routing pins ─────────────────────────────────────────────── */
@@ -90,7 +100,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     public Stop getSTARTPOINT() { return STARTPOINT; }
     public void setSTARTPOINT(Stop stop) { this.STARTPOINT = stop; }
 
-
+    int DEFAULT_MARKER_RADIUS = 4;
 
 
     public static HelsinkiOfflineMapComponent getInstance() {
@@ -140,25 +150,20 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         refreshMap();
     }
 
-    public void centerMap(double lat, double lon, String stopId, String highlightType) {
+    public void centerMap(double lat, double lon, String stopId) {
         Point2D centerPoint = latLonToPixel(lat, lon, currentZoom);
         translateX = -centerPoint.getX() + mapWidth / 2;
         translateY = -centerPoint.getY() + mapHeight / 2;
 
         if (stopId != null) {
-            highlightStop(stopId, highlightType); // Now includes highlight type
+            highlightStop(stopId);
         }
 
         refreshMap();
     }
 
-    // Overload for backward compatibility
-    public void centerMap(double lat, double lon, String stopId) {
-        centerMap(lat, lon, stopId, "from"); // Default to "from" type
-    }
-
     public void centerMap(double lat, double lon) {
-        centerMap(lat, lon, null, null);
+        centerMap(lat, lon, null);
     }
 
     public Point2D latLonToPixel(double lat, double lon, double zoom) {
@@ -290,6 +295,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
                 }
             }
         }
+
         updateBusStops();
         updateRoutingMarkers();
 
@@ -338,48 +344,78 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         }
     }
 
-
     private void updateBusStops() {
 
 
-            mapPane.getChildren().removeIf(node ->
-                    node instanceof Circle && node.getUserData() instanceof Stop);
+        mapPane.getChildren().removeIf(node ->
+                node instanceof Circle && node.getUserData() instanceof Stop);
+        mapPane.getChildren().removeIf(node ->
+                node instanceof Line);
 
+        if (stopDao == null) return;
 
-            if (stopDao == null) return;
+        try {
+            List<Stop> stops = stopDao.findAll();
 
-            try {
-                //TODO: This list needs to be updated to the list that is returned from the routing method
-                List<Stop> stops = stopDao.findAll();
+            for (Stop stop : stops) {
 
-                for (Stop stop : stops) {
+                Point2D point = latLonToPixel(stop.getLat(), stop.getLon(), currentZoom);
+                double x = point.getX() + translateX;
+                double y = point.getY() + translateY;
 
-                    Point2D point = latLonToPixel(stop.getLat(), stop.getLon(), currentZoom);
-                    double x = point.getX() + translateX;
-                    double y = point.getY() + translateY;
-
-                    if (x >= 0 && x <= mapWidth && y >= 0 && y <= mapHeight) {
-                        Circle marker = createStopMarker(stop);
-                        mapPane.getChildren().add(marker);
-                        stopMarkers.put(stop.getStopId(), marker);
+                if (x >= 0 && x <= mapWidth && y >= 0 && y <= mapHeight) {
+                    if(!journeyStops.isEmpty()) {
+                        System.out.println("if entered");
+                        createRouteLine(journeyStops);
+                        System.out.println("line added to map");
                     }
+                    Circle marker = createStopMarker(stop);
+                    mapPane.getChildren().add(marker);
+                    stopMarkers.put(stop.getStopId(), marker);
                 }
-                refreshMarkers();
-                updateRoutingMarkers();
-            } catch (SQLException e) {
-                showErrorAlert("Database Error", "Failed to load stops", e.getMessage());
             }
 
+            if(routeMapRendered){
+                for(int i = 0; i < journeyStops.size(); i++){
+                    highlightStop(journeyStops.get(i).getStopId());
+                    System.out.println(journeyStops.get(i).getStopId());
+                }
+            }
 
+            refreshMarkers();
+            updateRoutingMarkers();
+        } catch (SQLException e) {
+            showErrorAlert("Database Error", "Failed to load stops", e.getMessage());
+        }
     }
 
+
+    public void createRouteLine(List<Stop> journeyStops) {
+        List<Line> lines = new ArrayList<>();
+        for (int i = 0; i < journeyStops.size() - 1; i++) {
+            Line line= new Line();
+            line.setStrokeWidth(1.5);
+            line.setFill(Color.PURPLE);
+            line.setStroke(Color.PURPLE);
+            line.setStartX(latLonToPixel(journeyStops.get(i).getLat(), journeyStops.get(i).getLon(), currentZoom).getX() + translateX);
+            line.setStartY(latLonToPixel(journeyStops.get(i).getLat(), journeyStops.get(i).getLon(), currentZoom).getY() + translateY);
+            line.setEndX(latLonToPixel(journeyStops.get(i+1).getLat(), journeyStops.get(i+1).getLon(), currentZoom).getX() + translateX);
+            line.setEndY(latLonToPixel(journeyStops.get(i+1).getLat(), journeyStops.get(i+1).getLon(), currentZoom).getY() + translateY);
+            lines.add(line);
+        }
+        mapPane.getChildren().addAll(lines);
+        System.out.println("Line created/updated");
+    }
+
+
     public Circle createStopMarker(Stop stop) {
-        Circle marker = new Circle(4); // Default size
+        Circle marker = new Circle(DEFAULT_MARKER_RADIUS); // Default size
         updateMarkerAppearance(marker, stop.getStopId()); // Set initial appearance
 
         marker.setCenterX(latLonToPixel(stop.getLat(), stop.getLon(), currentZoom).getX() + translateX);
         marker.setCenterY(latLonToPixel(stop.getLat(), stop.getLon(), currentZoom).getY() + translateY);
         marker.setUserData(stop);
+
 
 
         if(!getHeatMapRendered()) {
@@ -412,7 +448,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
                 marker.setFill(heatmapColors.get(nodeId));
                 marker.setStroke(Color.NAVY);
                 marker.setStrokeWidth(1.5);
-                marker.setRadius(4);
+                marker.setRadius(DEFAULT_MARKER_RADIUS);
             }
         }
 
@@ -423,8 +459,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     public void updateMarkerAppearance(Circle marker, String stopId) {
             if (isPermanentlyHighlighted(stopId)) {
                 // Permanently highlighted (from/to selection)
-                String type = getHighlightType(stopId);
-                marker.setFill("from".equals(type) ? Color.MAGENTA : Color.FUCHSIA);
+                marker.setFill(Color.MAGENTA);
                 marker.setStroke(Color.NAVY);
                 marker.setStrokeWidth(1.5);
                 marker.setRadius(6);
@@ -439,7 +474,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
                 marker.setFill(Color.DODGERBLUE);
                 marker.setStroke(Color.NAVY);
                 marker.setStrokeWidth(1.5);
-                marker.setRadius(4);
+                marker.setRadius(DEFAULT_MARKER_RADIUS);
             }
 
     }
@@ -447,23 +482,14 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
 
     public boolean isPermanentlyHighlighted(String stopId) {
-        return stopHighlights.containsValue(stopId);
+        return stopHighlights.contains(stopId);
     }
 
-    private String getHighlightType(String stopId) {
-        return stopHighlights.entrySet().stream()
-                .filter(e -> e.getValue().equals(stopId))
-                .findFirst()
-                .map(Map.Entry::getKey)
-                .orElse("");
-    }
 
-    public void highlightStop(String stopId, String highlightType) {
+    public void highlightStop(String stopId) {
         // Clear any existing highlight of this type
-        stopHighlights.entrySet().removeIf(e -> e.getKey().equals(highlightType));
-
         if (stopId != null) {
-            stopHighlights.put(highlightType, stopId);
+            stopHighlights.add(stopId);
         }
         refreshMarkers();
     }
@@ -473,7 +499,7 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         refreshMarkers();
     }
 
-    public void clearAllHighlights(String highlightType) {
+    public void clearAllHighlights() {
         stopHighlights.clear();
         refreshMarkers();
     }
@@ -489,26 +515,29 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     }
 
     public boolean isStopHighlighted(String stopId) {
-        return stopHighlights.containsValue(stopId);
+        return stopHighlights.contains(stopId);
     }
 
     public void refreshMarkers() {
-        if(isRoutingMode){
-        stopMarkers.forEach((stopId, marker) -> {
-            updateMarkerAppearance(marker, stopId);
-        });
-        } else if(isHeatMapMode){
+        if (isRoutingMode) {
+            // First hide all markers
+            hideAllMarkers();
+            // Then show only journey stops
+            for (Stop stop : journeyStops) {
+                Circle marker = stopMarkers.get(stop.getStopId());
+                if (marker != null) {
+                    marker.setRadius(DEFAULT_MARKER_RADIUS);
+                    updateMarkerAppearance(marker, stop.getStopId());
+                }
+            }
+        } else if (isHeatMapMode) {
+            // Show all markers for heatmap mode
+            showAllMarkers();
             updateHeatMapMarkerAppearance();
+        } else {
+            // Default mode - show all markers
+            showAllMarkers();
         }
-    }
-
-
-
-    private void handleStopClick(MouseEvent event) {
-        ImageView marker = (ImageView) event.getSource();
-        Stop stop = (Stop) marker.getUserData();
-//        showStopDetails(stop);
-        centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
     }
 
 //
@@ -576,8 +605,6 @@ public class HelsinkiOfflineMapComponent extends StackPane {
     }
 
 
-    // BELOW ARE METHODS PROVIDED BY
-
     /* Place or move the start pin */
     public void setRoutingStartMarker(Stop stop) {
         routingStartStop = stop;
@@ -600,7 +627,6 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         updateSingleRoutingMarker(routingEndMarker, routingEndStop);
     }
 
-    /* Remove both pins */
     public void clearRoutingMarkers() {
         if (routingStartMarker != null) mapPane.getChildren().remove(routingStartMarker);
         if (routingEndMarker   != null) mapPane.getChildren().remove(routingEndMarker);
@@ -628,15 +654,17 @@ public class HelsinkiOfflineMapComponent extends StackPane {
         updateSingleRoutingMarker(routingEndMarker,   routingEndStop);
     }
 
+    private void hideAllMarkers() {
+        for (Circle marker : stopMarkers.values()) {
+            marker.setRadius(0);
+            marker.setStrokeWidth(0);
+        }
+    }
 
-
-
-//    public void clearSearch() {
-//        highlightedStopIds.clear();
-//        stopMarkers.values().forEach(marker -> {
-//            marker.setFill(Color.DODGERBLUE);
-//            marker.setRadius(4);
-//        });
-//        refreshMap();
-//    }
+    private void showAllMarkers() {
+        for (Circle marker : stopMarkers.values()) {
+            marker.setRadius(DEFAULT_MARKER_RADIUS);
+            marker.setStrokeWidth(1.5);
+        }
+    }
 }
