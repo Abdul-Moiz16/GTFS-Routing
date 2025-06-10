@@ -80,7 +80,7 @@ public class HeatMapBuilder {
                 walkpoint.getLat(),
                 walkpoint.getLon(),
                 WALKING_SPEED_KMH,
-                LocalTime.NOON
+                LocalTime.now()
         );
 
         for (Stop stop : allStops) {

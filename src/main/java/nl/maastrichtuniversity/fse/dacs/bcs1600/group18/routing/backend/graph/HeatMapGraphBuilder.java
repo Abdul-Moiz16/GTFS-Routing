@@ -14,7 +14,7 @@ public class HeatMapGraphBuilder {
     private static final double DEFAULT_MAX_WALKING_DISTANCE = 1.0; // km
     private static final double DEFAULT_TRANSFER_DISTANCE = 0.5; // km
     private static final double MIN_TRANSFER_TIME = 2.0; // minutes
-    private static final int DEFAULT_MAX_HOPS = 50;
+    private static final int DEFAULT_MAX_HOPS = 15;
     private static final int BATCH_SIZE = 100;
     private static final int LARGE_GRAPH_THRESHOLD = 5000;
     private static final int MAX_QUEUE_SIZE = 10000;

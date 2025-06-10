@@ -11,13 +11,9 @@ import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Line;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
-import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.RoutingEngine;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.Start;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
@@ -44,14 +40,12 @@ public class MainController implements Initializable {
 
     public boolean isRoutingMode = false;
     public boolean isHeatMapMode = false;
+    public boolean isStopInfoMode = false;
+
     private Stop routingStartPoint;
     private Stop routingEndPoint;
 
-    public final String[] walkpoints = {"StartPoint", "EndPoint"};
-    private static final double WALKING_SPEED_KMH = 5.0;
-
     private boolean selectedByClick = false;
-
 
 
 
@@ -86,26 +80,41 @@ public class MainController implements Initializable {
 
     @FXML
     private ChoiceBox<String> LabelsChoiceBox;
-    private final String[] labels = {"Routing", "Stop Info", "Heat Map"};
+    private final String[] labels = {"Routing", "Stop info", "Heat Map"};
     public void getLabelSelection(ActionEvent event) {
         System.out.println("getLabelSelection");
         String myLabels = LabelsChoiceBox.getValue();
+
         isRoutingMode="Routing".equals(myLabels);
+        map.setIsRoutingMode(isRoutingMode);
+        if(isRoutingMode) {
+            map.setHeatMapRendered(false);
+        }
+
+        isStopInfoMode="Stop info".equals(myLabels);
+        map.setStopInfoMode(isStopInfoMode);
+        if(isStopInfoMode) {
+            map.setHeatMapRendered(false);
+            map.setRouteMapRendered(false);
+        }
+
         isHeatMapMode="Heat Map".equals(myLabels);
-        map.setIsRoutingMode("Routing".equals(myLabels));
-        map.setHeatMapRendered(isRoutingMode ? true : false);
-        System.out.println(isRoutingMode + " " + map.getHeatMapRendered());
-        System.out.println(map.getIsRoutingMode());
+        map.setIsHeatmapMode(isHeatMapMode);
+        if(isHeatMapMode) {
+            map.setRouteMapRendered(false);
+        }
+
+
+        System.out.println("RoutingMode = " + isRoutingMode + "\n" +
+                "HeatMap Mode = " + isHeatMapMode + "\n" +
+                "RouteMapRendered = " + map.getRouteMapRendered() + "\n" +
+                "HeatMapRendered = " + map.getHeatMapRendered());
+
         map.clearRoutingMarkers();
         routingStartPoint = null;
         routingEndPoint   = null;
 
 
-        map.setIsHeatmapMode("Heat Map".equals(myLabels));
-        System.out.println(map.getIsHeatmapMode());
-
-        routingStartPoint = null;
-        routingEndPoint = null;
         map.refreshMarkers();
     }
 
@@ -136,7 +145,7 @@ public class MainController implements Initializable {
     }
 
     @FXML
-    private TextFlow routeTime;
+    private Label routeTime;
     private double routeTimeValue = 0;
 
 
@@ -155,19 +164,20 @@ public class MainController implements Initializable {
         List<Stop> journeyStops = new ArrayList<>();
         for (int i = 0; i < response.size(); i++) {
             Map<String, Object> currentJourney = response.get(i);
-            String mode = (String) currentJourney.get("mode");
+
             Map<String, Object> to = (Map<String, Object>) currentJourney.get("to");
             double lat = (double) to.get("lat");
             double lon = (double) to.get("lon");
     
-            if (mode.equals("ride")) {
+
                 List<Stop> destinationStops = stopDao.findStopsNear(lat, lon, 1);
                 Stop destinationStop = destinationStops.get(0);
                 System.out.println(destinationStop.getStopName());
                 journeyStops.add(destinationStop);
-            }
+
         }
-    
+
+        map.setJourneyStops(journeyStops);
         for (int i = 0; i < journeyStops.size(); i++) {
             String stopName=journeyStops.get(i).getStopName();
             formattedText.append((i + 1))
@@ -178,18 +188,15 @@ public class MainController implements Initializable {
     
         RouteInfo.setText(formattedText.toString());
     }
-    
 
-    private List<String> selectedStations = new ArrayList<>();
 
     private void getStationOnClick(double ReleaseCoordX, double ReleaseCoordY) throws SQLException {
         RoutingService routingService=new RoutingService(new DaoFactory());
 
         Point2D ClickPoint = map.screenToLatLon(ReleaseCoordX, ReleaseCoordY);
-        List<Stop> stops = stopDao.findStopsNear(ClickPoint.getX(), ClickPoint.getY(), 5);
-        if (isRoutingMode) {
+        Stop walkPoint1 = new Stop("-1","Start Point",ClickPoint.getX(), ClickPoint.getY(),-1);
 
-            Stop walkPoint1 = new Stop("-1","Start Point",ClickPoint.getX(), ClickPoint.getY(),-1);
+        if (isRoutingMode && !map.getRouteMapRendered()) {
 
             if (routingStartPoint != null && routingEndPoint != null) {
                         System.out.println("Routing mode if 1");
@@ -215,33 +222,48 @@ public class MainController implements Initializable {
                 
                 try {
                     List<Map<String, Object>> response = routingService.findRoute(routeFrom,to,"11:00",5.0);
+                    System.out.println(response);
                     displayRouteInfo(response);
+                    map.refreshMap();
+                    map.setRouteMapRendered(true);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
-                return;
-            }
-            if(isHeatMapMode){
-                System.out.println("Is Heatmap mode entered");
-
-                map.setSTARTPOINT(walkPoint1);
-                System.out.println("Start point set");
-
-                map.getAllColors();
-                System.out.println("Heatmap colors filled");
-                if(map.heatmapColors==null)
-                    System.out.println("Heatmap colors not filled");
-
             }
 
+        }else if(isHeatMapMode) {
+            System.out.println("Is Heatmap mode entered");
 
+            map.setSTARTPOINT(walkPoint1);
+            System.out.println("Start point set");
 
+            map.getAllColors();
+            map.refreshMap();
+            map.setHeatMapRendered(true);
+            System.out.println("Heatmap colors filled");
+            if(map.heatmapColors==null)
+                System.out.println("Heatmap colors not filled");
 
+        }else if(isStopInfoMode){
+            Stop stop=stopDao.findStopsNear(ClickPoint.getX(), ClickPoint.getY(), 1).getFirst();
+            setStopInfoText(stop);
         }
+        
 
     }
 
-
+    @FXML
+    Button ClearButton = new Button();
+    public void clearMap(ActionEvent e) {
+        if(map.getRouteMapRendered()) {
+            //TODO
+            //method to remove existing highlights
+            map.clearAllHighlights();
+        } else if(map.getHeatMapRendered()) {
+            //TODO
+            //method to remove existing heat map
+        }
+    }
 
     @FXML
     TextArea StopInfo = new TextArea();
@@ -268,12 +290,6 @@ public class MainController implements Initializable {
 
         LabelsChoiceBox.getItems().addAll(labels);
         LabelsChoiceBox.setOnAction(this::getLabelSelection);
-
-
-        // Initialize route choice box
-        routeChoiceBox.getItems().addAll(routeFilters);
-        routeChoiceBox.setValue("All");
-
 
 
         mapContainer.getChildren().clear();
@@ -387,8 +403,8 @@ public class MainController implements Initializable {
             if (selected != null) {
                 Stop stop = stopNameToStopMap.get(selected);
                 if (stop != null) {
-                    map.highlightStop(stop.getStopId(), highlightType);
-                    map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), highlightType);
+                    map.highlightStop(stop.getStopId());
+                    map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
                 }
             }
         });
@@ -408,7 +424,7 @@ public class MainController implements Initializable {
             Stop stop = stopNameToStopMap.get(selectedName);
             if (stop != null) {
                 // Specify "from" as the highlight type
-                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), "from");
+                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
             }
         } else {
             map.clearHighlight("from");
@@ -422,7 +438,7 @@ public class MainController implements Initializable {
             Stop stop = stopNameToStopMap.get(selectedName);
             if (stop != null) {
                 // Specify "to" as the highlight type
-                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId(), "to");
+                map.centerMap(stop.getLat(), stop.getLon(), stop.getStopId());
             }
         } else {
             map.clearHighlight("to");
@@ -450,11 +466,15 @@ public class MainController implements Initializable {
 
     private void displayRouteInfo(List<Map<String, Object>> response) throws SQLException {
         setRouteInfoText(response);
+        routeTimeValue = 0;
         for (int i = 0; i < response.size(); i++) {
             Map<String, Object> currentJourney = response.get(i);
             routeTimeValue = routeTimeValue + (double) currentJourney.get("duration");
         }
-        routeTime.getChildren().addAll(new Text("Route Time: " + Math.round(routeTimeValue) + "m"));
+
+
+        routeTime.setText("Route Time: " + Math.round(routeTimeValue) + "m");
     }
+
 
 }

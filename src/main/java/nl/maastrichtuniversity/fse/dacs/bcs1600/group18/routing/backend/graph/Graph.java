@@ -68,5 +68,14 @@ public class Graph {
     public StopNode getNodeByID(String id) {
         return nodes.get(id);
     }
-    
+    public void removeNode(String nodeId) {
+        nodes.remove(nodeId);
+
+        adj_listMap.remove(nodeId);
+
+        for (List<ConnectionEdge> edges : adj_listMap.values()) {
+            edges.removeIf(edge -> edge.getToStopId().equals(nodeId));
+        }
+    }
+
 }

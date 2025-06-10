@@ -1,60 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ChoiceBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ComboBox?>
-<?import javafx.scene.control.ChoiceBox?>
-<?import javafx.scene.text.TextFlow?>
-<?import javafx.scene.control.TextArea?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.layout.Priority?>
-<?import javafx.scene.shape.Rectangle?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane fx:id="root" prefWidth="628.0" prefHeight="573.0"
-            xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.MainController">
+<BorderPane fx:id="root" prefHeight="573.0" prefWidth="628.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend.MainController">
 
     <top>
-        <HBox spacing="10" alignment="CENTER_LEFT"
-              style="-fx-background-color: #fbfdff; -fx-padding: 8 12;">
+        <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-background-color: #fbfdff; -fx-padding: 8 12;">
             <Label text="From:" />
-            <ComboBox fx:id="fromComboBox" promptText="Departure stop" editable="true"
-                      onAction="#handleFromSelection" HBox.hgrow="ALWAYS" />
+            <ComboBox fx:id="fromComboBox" editable="true" onAction="#handleFromSelection" promptText="Departure stop" HBox.hgrow="ALWAYS" />
 
             <Label text="To:" />
-            <ComboBox fx:id="toComboBox" promptText="Destination stop" editable="true"
-                      onAction="#handleToSelection" HBox.hgrow="ALWAYS" />
+            <ComboBox fx:id="toComboBox" editable="true" onAction="#handleToSelection" promptText="Destination stop" HBox.hgrow="ALWAYS" />
+         <Button fx:id="ClearButton" mnemonicParsing="false" onAction="#clearMap" text="Clear" />
 
             <ChoiceBox fx:id="LabelsChoiceBox" />
-            <Button text="Help" onAction="#help" />
+            <Button onAction="#help" text="Help" />
         </HBox>
     </top>
 
     <left>
-        <VBox spacing="10" prefWidth="220"
-              style="-fx-background-color: #f5f9ff; -fx-padding: 12;">
+        <VBox prefWidth="220" spacing="10" style="-fx-background-color: #f5f9ff; -fx-padding: 12;">
             <!-- Route section -->
-            <Label text="Route" style="-fx-font-size: 16px; -fx-font-weight: bold;" />
-            <ChoiceBox fx:id="routeChoiceBox" />
-            <TextFlow fx:id="routeTime" />
+            <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Route" />
+            <Label fx:id="routeTime" />
             <TextArea fx:id="RouteInfo" editable="false" VBox.vgrow="ALWAYS" />
-            <Button text="+" onAction="#extraInfo" maxWidth="Infinity" />
 
             <!-- Stop info section -->
-            <Label text="Stop Info" style="-fx-font-size: 16px; -fx-font-weight: bold;" />
-            <TextArea fx:id="StopInfo" editable="false" VBox.vgrow="ALWAYS" />
+            <Label style="-fx-font-size: 16px; -fx-font-weight: bold;" text="Stop Info" />
+            <TextArea fx:id="StopInfo" editable="false" prefHeight="0.0" prefWidth="196.0" VBox.vgrow="ALWAYS" />
         </VBox>
     </left>
 
     <center>
         <!-- viewOrder pushes map behind the UI chrome so it never covers controls -->
-        <StackPane fx:id="mapContainer" viewOrder="10"
-                   style="-fx-background-color: transparent;"
-                   onMousePressed="#clickCheckPress"
-                   onMouseReleased="#clickCheckRelease" />
+        <StackPane fx:id="mapContainer" onMousePressed="#clickCheckPress" onMouseReleased="#clickCheckRelease" style="-fx-background-color: transparent;" viewOrder="10" />
     </center>
 
 </BorderPane>
