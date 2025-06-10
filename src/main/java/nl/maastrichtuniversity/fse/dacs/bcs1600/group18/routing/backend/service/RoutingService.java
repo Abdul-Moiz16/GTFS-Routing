@@ -33,14 +33,6 @@ public class RoutingService {
         this.routeFormatter = new RouteFormatterServiceImpl();
     }
 
-    // For testing with custom implementations
-    RoutingService(GraphService graphService, PathFinderService pathFinder, 
-                   RouteFormatterService routeFormatter) {
-        this.graphService = graphService;
-        this.pathFinder = pathFinder;
-        this.routeFormatter = routeFormatter;
-    }
-
     public Graph getLatestGraph() {
         return latestGraph;
     }
@@ -82,7 +74,7 @@ public class RoutingService {
         double straightLineDistance = GeoUtils.haversine(
             locationData.fromLat, locationData.fromLon,
             locationData.toLat, locationData.toLon
-        ); // in km
+        ); // km
 
         if (straightLineDistance < 0.2) { // e.g. 200m
             double duration = (straightLineDistance / finalWalkingSpeed) * 60;
@@ -154,8 +146,6 @@ class LocationParser {
     
     private static Double getDoubleValue(Map<?, ?> map, String key) {
         Object value = map.get(key);
-        //System.err.printf("Extracting key '%s': value=%s (%s)\n",
-            //key, value, value != null ? value.getClass().getSimpleName() : "null");
 
         if (value instanceof Number) {
             return ((Number) value).doubleValue();
@@ -217,7 +207,7 @@ interface PathFinderService {
 class AStarPathFinderService implements PathFinderService {
     @Override
     public List<String> findShortestPath(Graph graph, String sourceNodeId, String targetNodeId) {
-        return ShortestPathAlgorithms.aStarOnGraph(graph, sourceNodeId, targetNodeId);
+        return ShortestPathAlgorithms.aStar(graph, sourceNodeId, targetNodeId);
     }
 }
 
@@ -271,13 +261,12 @@ class RouteFormatterServiceImpl implements RouteFormatterService {
                                               LocalTime startTime) {
         Map<String, Object> step = new HashMap<>();
         
-        // Set common fields
-        step.put("mode", edge.getMode() == RouteType.WALK ? "walk" : "ride");
+        step.put("mode", edge.getMode() == RouteType.WALK ? "walk" : (edge.getMode() == RouteType.TRANSIT ? "transit" : "ride"));
         step.put("to", Map.of("lat", toNode.getLatitude(), "lon", toNode.getLongitude()));
         step.put("duration", edge.getDistance());
         step.put("startTime", startTime.format(DateTimeFormatter.ofPattern("HH:mm")));
         
-        // For transit edges, add additional info
+        // For transit/ride edges, add additional info
         if (edge.getMode() != RouteType.WALK) {
             step.put("stop", toNode.getName());
             

@@ -1,4 +1,4 @@
-package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.frontend;
+package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.algorithms;
 
 import java.sql.SQLException;
 import java.time.LocalTime;
@@ -12,8 +12,6 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.St
 
 public class HeatMapBuilder {
     private static final double WALKING_SPEED_KMH = 5.0;
-    private final Graph graph;
-    private final GraphBuilder graphBuilder;
     private final CompleteNetworkGraphBuilder completeNetworkGraphBuilder;
 
     // Color mapping configuration parameters
@@ -28,10 +26,6 @@ public class HeatMapBuilder {
         System.out.println(1);
         this.daoFactory = daoFactory;
         System.out.println(2);
-        this.graphBuilder = new GraphBuilder(daoFactory);
-        System.out.println(3);
-        this.graph = new Graph();
-        System.out.println(4);
         this.completeNetworkGraphBuilder = new CompleteNetworkGraphBuilder(daoFactory);
     }
 
@@ -78,8 +72,7 @@ public class HeatMapBuilder {
     public Map<String, Color> generateColorMapFromLocation(Stop walkpoint) throws SQLException {
         // All other stops in the system will be potential destinations
         List<Stop> allStops = daoFactory.getStopDao().findAll();
-        List<Stop> nearStartStops = daoFactory.getStopDao().findStopsNear(walkpoint.getLat(), walkpoint.getLon(), 1);
-        List<Stop> nearEndStops = daoFactory.getStopDao().findStopsNear(walkpoint.getLat(), walkpoint.getLon(), 100);
+
         System.out.println("generateColorMapFromLocation");
 
         // Build graph incrementally from start point and nearby stops

@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.io.File;
 
+import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.algorithms.HeatMapBuilder;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.StopDao;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
@@ -340,8 +341,6 @@ public class HelsinkiOfflineMapComponent extends StackPane {
 
 
     private void updateBusStops() {
-
-
             mapPane.getChildren().removeIf(node ->
                     node instanceof Circle && node.getUserData() instanceof Stop);
 

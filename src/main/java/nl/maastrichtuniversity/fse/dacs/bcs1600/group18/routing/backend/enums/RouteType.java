@@ -3,14 +3,12 @@ package nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.enums;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * GTFS route_type enumeration: core (0-7, 11-12) plus the
- * full Hierarchical Vehicle Type (HVT) extension (100-1702).
- */
 public enum RouteType {
+    //
     TRANSIT(-2),
     WALK(-1),
-    // --- Core GTFS -----------------------------------------------------------
+
+    // Core GTFS
     TRAM(0),
     SUBWAY(1),
     RAIL(2),
@@ -22,8 +20,7 @@ public enum RouteType {
     TROLLEYBUS(11),
     MONORAIL(12),
 
-    // --- Extended / HVT ------------------------------------------------------
-    /* 100-117 : railway family */
+    // railway family
     RAILWAY_SERVICE(100),
     HIGH_SPEED_RAIL_SERVICE(101),
     LONG_DISTANCE_TRAINS(102),
@@ -43,7 +40,7 @@ public enum RouteType {
     RACK_AND_PINION_RAILWAY(116),
     ADDITIONAL_RAIL_SERVICE(117),
 
-    /* 200-209 : coach family */
+    // coach family
     COACH_SERVICE(200),
     INTERNATIONAL_COACH_SERVICE(201),
     NATIONAL_COACH_SERVICE(202),
@@ -55,7 +52,7 @@ public enum RouteType {
     COMMUTER_COACH_SERVICE(208),
     ALL_COACH_SERVICES(209),
 
-    /* 400-405 : urban rail / metro */
+    // urban rail / metro
     URBAN_RAILWAY_SERVICE(400),
     METRO_SERVICE(401),
     UNDERGROUND_SERVICE(402),
@@ -63,7 +60,7 @@ public enum RouteType {
     ALL_URBAN_RAILWAY_SERVICES(404),
     MONORAIL_HVT(405),
 
-    /* 700-716 : bus family */
+    // bus family
     BUS_SERVICE(700),
     REGIONAL_BUS_SERVICE(701),
     EXPRESS_BUS_SERVICE(702),
@@ -82,10 +79,10 @@ public enum RouteType {
     DEMAND_AND_RESPONSE_BUS_SERVICE(715),
     ALL_BUS_SERVICES(716),
 
-    /* 800 : trolleybus (generic) */
+    // trolleybus (generic)
     TROLLEYBUS_SERVICE(800),
 
-    /* 900-906 : tram family */
+    // tram family 
     TRAM_SERVICE(900),
     CITY_TRAM_SERVICE(901),
     LOCAL_TRAM_SERVICE(902),
@@ -94,16 +91,16 @@ public enum RouteType {
     SHUTTLE_TRAM_SERVICE(905),
     ALL_TRAM_SERVICES(906),
 
-    /* 1000 : water transport (generic) */
+    // water transport (generic)
     WATER_TRANSPORT_SERVICE(1000),
 
-    /* 1100 : air transport (generic) */
+    // air transport (generic)
     AIR_SERVICE(1100),
 
-    /* 1200 : ferry (generic) */
+    // ferry (generic)
     FERRY_SERVICE_HVT(1200),
 
-    /* 1300-1307 : aerial-lift family */
+    // aerial-lift family
     AERIAL_LIFT_SERVICE(1300),
     TELECABIN_SERVICE(1301),
     CABLE_CAR_SERVICE(1302),
@@ -113,10 +110,10 @@ public enum RouteType {
     SMALL_TELECABIN_SERVICE(1306),
     ALL_TELECABIN_SERVICES(1307),
 
-    /* 1400 : funicular (generic) */
+    // funicular (generic)
     FUNICULAR_SERVICE_HVT(1400),
 
-    /* 1500-1507 : taxi / hire family */
+    // taxi / hire family
     TAXI_SERVICE(1500),
     COMMUNAL_TAXI_SERVICE(1501),
     WATER_TAXI_SERVICE(1502),
@@ -126,21 +123,17 @@ public enum RouteType {
     PRIVATE_HIRE_SERVICE_VEHICLE(1506),
     ALL_TAXI_SERVICES(1507),
 
-    /* 1700-1702 : miscellaneous / heritage */
+    // miscellaneous / heritage
     MISCELLANEOUS_SERVICE(1700),
     HORSE_DRAWN_CARRIAGE(1702);
 
-    // ------------------------------------------------------------------------
 
-    /** The integer value as it appears in routes.txt → route_type */
     public final int gtfsCode;
 
     RouteType(int code) { this.gtfsCode = code; }
 
-    /**
-     * Converts an extended/HVT route type to its core GTFS equivalent.
-     * Returns the same route type if it's already a core type or has no core equivalent.
-     */
+    // Converts an extended/HVT route type to its core GTFS equivalent.
+    // Returns the same route type if it's already a core type or has no core equivalent.
     public RouteType toCoreType() {
         // Core types remain unchanged
         if (gtfsCode <= 12) {
@@ -168,11 +161,10 @@ public enum RouteType {
             return FUNICULAR; // Funicular
         }
         
-        // No core equivalent
         return this;
     }
 
-    /** Fast lookup for sparse integer keys. */
+    // Fast lookup for sparse integer keys.
     private static final Map<Integer, RouteType> BY_CODE = new HashMap<>();
     static {
         for (RouteType rt : values()) {

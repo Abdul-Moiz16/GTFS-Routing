@@ -18,22 +18,6 @@ public class RouteDao implements Dao<Route,String> {
 
     @Override
     public void bulkLoad(String filePath) throws SQLException {
-        // Connection connection = DbConnection.getInstance();
-        // String path=filePath.replace("\\", "/");
-        // String sql = "LOAD DATA LOCAL INFILE ? " +
-        //              "INTO TABLE routes " +
-        //              "FIELDS TERMINATED BY ',' " +
-        //              "ENCLOSED BY '\"' " +
-        //              "LINES TERMINATED BY '\\n' " +
-        //              "IGNORE 1 ROWS " + // Skip the header row
-        //              "(route_id, agency_id, route_short_name, route_long_name, route_type);";
-
-        // try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-        //     stmt.setString(1, path);
-        //     stmt.execute();
-        // } catch (SQLException e) {
-        //     throw new SQLException("Error loading routes file: " + e.getMessage(), e);
-        // }
         try{
             GtfsLoader loader=new GtfsLoader(DbConnection.getInstance());
             loader.load(new File(filePath),"routes" , Set.of("route_id", "agency_id", "route_short_name", "route_long_name", "route_type"));
