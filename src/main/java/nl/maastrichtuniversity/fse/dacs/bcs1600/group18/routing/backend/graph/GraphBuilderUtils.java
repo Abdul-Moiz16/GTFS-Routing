@@ -190,7 +190,7 @@ public class GraphBuilderUtils {
         List<Stop> newStopSet=new ArrayList<>();
         try {
             boolean found=false;
-            while (found==false) {
+            while (found==false || maxWalkingDistance<4) {
                 maxWalkingDistance=maxWalkingDistance+0.2;
                 stops=daoFactory.getStopDao().findStopsNear(startLat, startLon, maxWalkingDistance);
                 if(!stops.isEmpty()){
