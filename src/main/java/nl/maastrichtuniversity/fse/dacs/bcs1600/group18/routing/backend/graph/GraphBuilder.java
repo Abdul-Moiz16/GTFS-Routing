@@ -44,8 +44,17 @@ public class GraphBuilder {
                 startLat, startLon, destLat, destLon);
 
         double maxWalkingDistance = 1.0; // km
+
         List<Stop> nearStartStops = daoFactory.getStopDao().findStopsNear(startLat, startLon, maxWalkingDistance);
         List<Stop> nearEndStops = daoFactory.getStopDao().findStopsNear(destLat, destLon, maxWalkingDistance);
+        
+        if(nearEndStops.isEmpty()){
+            nearEndStops=GraphBuilderUtils.computeStopsUntilFound(nearEndStops, maxWalkingDistance, daoFactory, startLat, startLon);
+        }
+
+        if(nearStartStops.isEmpty()){
+            nearStartStops=GraphBuilderUtils.computeStopsUntilFound(nearStartStops, maxWalkingDistance, daoFactory, startLat, startLon);
+        }
 
         System.err.println("Found " + nearStartStops.size() + " stops near start, " +
                 nearEndStops.size() + " stops near destination");

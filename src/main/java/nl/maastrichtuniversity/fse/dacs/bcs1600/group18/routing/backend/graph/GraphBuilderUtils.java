@@ -186,4 +186,21 @@ public class GraphBuilderUtils {
         
         return batches;
     }
+    public static List<Stop> computeStopsUntilFound(List<Stop> stops, double maxWalkingDistance,DaoFactory daoFactory, double startLat, double startLon){
+        List<Stop> newStopSet=new ArrayList<>();
+        try {
+            boolean found=false;
+            while (found==false) {
+                maxWalkingDistance=maxWalkingDistance+0.2;
+                stops=daoFactory.getStopDao().findStopsNear(startLat, startLon, maxWalkingDistance);
+                if(!stops.isEmpty()){
+                    newStopSet.addAll(stops);
+                    found=true;
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return newStopSet;
+    }
 }
