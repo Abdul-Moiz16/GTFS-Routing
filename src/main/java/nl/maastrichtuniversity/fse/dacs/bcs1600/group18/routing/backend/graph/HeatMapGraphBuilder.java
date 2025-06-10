@@ -7,7 +7,7 @@ import java.util.*;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.dao.DaoFactory;
 import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.Stop;
 
-public class CompleteNetworkGraphBuilder {
+public class HeatMapGraphBuilder {
     private final DaoFactory daoFactory;
     private final Map<String, Stop> stopMap = new HashMap<>();
 
@@ -19,7 +19,7 @@ public class CompleteNetworkGraphBuilder {
     private static final int LARGE_GRAPH_THRESHOLD = 5000;
     private static final int MAX_QUEUE_SIZE = 10000;
 
-    public CompleteNetworkGraphBuilder(DaoFactory daoFactory) {
+    public HeatMapGraphBuilder(DaoFactory daoFactory) {
         this.daoFactory = daoFactory;
     }
 

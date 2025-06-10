@@ -12,7 +12,7 @@ import nl.maastrichtuniversity.fse.dacs.bcs1600.group18.routing.backend.model.St
 
 public class HeatMapBuilder {
     private static final double WALKING_SPEED_KMH = 5.0;
-    private final CompleteNetworkGraphBuilder completeNetworkGraphBuilder;
+    private final HeatMapGraphBuilder completeNetworkGraphBuilder;
 
     // Color mapping configuration parameters
     private static final double GREEN_MAX = 30.0;   // Max x for full bright green
@@ -26,7 +26,7 @@ public class HeatMapBuilder {
         System.out.println(1);
         this.daoFactory = daoFactory;
         System.out.println(2);
-        this.completeNetworkGraphBuilder = new CompleteNetworkGraphBuilder(daoFactory);
+        this.completeNetworkGraphBuilder = new HeatMapGraphBuilder(daoFactory);
     }
 
     /**
