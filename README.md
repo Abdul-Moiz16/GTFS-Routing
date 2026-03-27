@@ -99,8 +99,8 @@ The application requires the following environment variables:
 **Values:**
 
 ```
-ROUTING_ENGINE_MYSQL_JDBC=jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true
-ROUTING_ENGINE_STORAGE_DIRECTORY=/Users/paddu/Uni_Projects/group18/src/tmp
+ROUTING_ENGINE_MYSQL_JDBC=jdbc:mysql://<DB_USER>:<DB_PASSWORD>@localhost:3306/routing_engine?allowLoadLocalInfile=true
+ROUTING_ENGINE_STORAGE_DIRECTORY=/path/to/your/storage/directory
 ```
 
 #### Maven Command Line
@@ -108,7 +108,7 @@ ROUTING_ENGINE_STORAGE_DIRECTORY=/Users/paddu/Uni_Projects/group18/src/tmp
 **Set for Single Command**
 
 ```bash
-ROUTING_ENGINE_MYSQL_JDBC="jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true" ROUTING_ENGINE_STORAGE_DIRECTORY="/Users/paddu/Uni_Projects/group18/src/tmp" mvn javafx:run
+ROUTING_ENGINE_MYSQL_JDBC="jdbc:mysql://<DB_USER>:<DB_PASSWORD>@localhost:3306/routing_engine?allowLoadLocalInfile=true" ROUTING_ENGINE_STORAGE_DIRECTORY="/path/to/your/storage/directory" mvn javafx:run
 ```
 
 #### IntelliJ IDEA
@@ -120,9 +120,9 @@ ROUTING_ENGINE_MYSQL_JDBC="jdbc:mysql://routingengine:Secur3passWord@localhost:3
 3. In the **Environment variables** field, click the browse button (📁)
 4. Click the **+** button to add new variables:
    - Name: `ROUTING_ENGINE_MYSQL_JDBC`
-   - Value: `jdbc:mysql://routingengine:Secur3passWord@localhost:3306/routing_engine?allowLoadLocalInfile=true`
+   - Value: `jdbc:mysql://<DB_USER>:<DB_PASSWORD>@localhost:3306/routing_engine?allowLoadLocalInfile=true`
    - Name: `ROUTING_ENGINE_STORAGE_DIRECTORY`
-   - Value: `/Users/paddu/Uni_Projects/group18/src/tmp`
+   - Value: `/path/to/your/storage/directory`
 5. Click **OK** to save
 
 ##### Method 2: Maven Tool Window

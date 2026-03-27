@@ -44,10 +44,10 @@ public class ZipUtils {
     public static void main(String[] args) {
         try {
             // Zip files
-            String zipFileName = "/Users/paddu/Downloads/hsl.zip";
+            String zipFileName = "/path/to/your/gtfs.zip";
 
             // Unzip files
-            String destinationFolder = "/Users/paddu/Uni_Projects/group18/routing-engine/src/tmp";
+            String destinationFolder = "/path/to/your/destination/folder";
             unzip(zipFileName, destinationFolder);
             System.err.println("Files unzipped successfully.");
         } catch (IOException e) {
